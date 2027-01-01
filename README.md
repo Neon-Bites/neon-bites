@@ -4,7 +4,7 @@ A bright, cartoony cooking game by the sea. Cook, drag the food to hungry custom
 
 <p align="center"><img src="download/screenshot.jpg" width="640" alt="The start screen of Neon Bites"></p>
 
-<p align="center"><a href="https://github.com/Robindahood-ux/neon-bites/raw/main/download/NeonBites.apk"><img src="download/button.png" width="340" alt="Download for Android"></a></p>
+<p align="center"><a href="https://github.com/Neon-Bites/neon-bites/raw/main/download/NeonBites.apk"><img src="download/button.png" width="340" alt="Download for Android"></a></p>
 
 <p align="center"><b>Version <!--v-->3.29<!--/v--></b>, free, 31 MB, for Android 7 or newer</p>
 

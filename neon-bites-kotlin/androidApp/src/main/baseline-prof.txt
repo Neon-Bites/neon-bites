@@ -1,0 +1,4 @@
+HSPLcom/neonbites/**;->**(**)**
+HSPLcom/neonbites/**;-><init>(**)**
+HSPLcom/neonbites/**;-><clinit>()V
+Lcom/neonbites/**;

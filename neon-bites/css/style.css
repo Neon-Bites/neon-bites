@@ -1,0 +1,6 @@
+@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fredoka";font-weight:600;src:url(fredoka.woff2) format("woff2");font-display:swap}
+/* The canvas fills the window; only very long or tall windows still show a little of this background. */
+html,body{margin:0;height:100%;background:#07020f;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;touch-action:none;box-shadow:0 0 40px #0006}

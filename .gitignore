@@ -1,0 +1,30 @@
+# only the game itself goes into the repository
+/*
+!/.gitignore
+!/neon-bites/
+!/neon-bites-godot/
+!/neon-bites-kotlin/
+!/neon-bites-android/
+!/art3d/
+!/release.sh
+!/README.md
+# secret signing key: never upload this
+*.keystore
+*.jks
+key.properties
+# made by the build
+.gradle/
+.godot/
+.kotlin/
+build/
+__pycache__/
+/art3d/venv/
+/art3d/out/
+/neon-bites-kotlin/tests/shots/
+/neon-bites-kotlin/tests/twin/
+*.apk
+*.aab
+*.zip
+*.idsig
+local.properties
+/neon-bites-android/assets/

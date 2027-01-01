@@ -1,0 +1,11 @@
+#!/bin/bash
+# Builds the Kotlin Android app from the game code:  ./build.sh  ->  releases/NeonBites-Native.apk
+#   SAME=1 ./build.sh keeps the version number
+set -e; cd "$(dirname "$0")"; export ANDROID_HOME=${ANDROID_HOME:-/home/user/.android-sdk}
+tools/assets.sh                                    # pictures, sounds and icons
+(cd tools && node convert.js) | grep converted     # the game rules, from ../neon-bites
+[ -n "$SAME" ] || echo $(($(cat version.txt) + 1)) > version.txt
+G=${GRADLE:-gradle}; mkdir -p build ../releases
+$G --console=plain -q :androidApp:assembleRelease > build/release.log 2>&1 || { grep "^e:\|went wrong" -A4 build/release.log | head -20; exit 1; }
+cp androidApp/build/outputs/apk/release/androidApp-release.apk ../releases/NeonBites-Native.apk
+echo "Kotlin app version 3.$(cat version.txt) ready"

@@ -288,9 +288,9 @@ func extras():
 ## the SHOP: buy boosts by tapping, use them in a shift
 func shop():
 	await booted(); fresh(); Save.data.difficulty = "easy"; Save.data.coins = 1000.0; App.go("title"); await wait(0.6); await shot("s_title"); ok("open", press("SHOP") and App.screen == "shop", App.screen); await wait(0.6)
-	for x in [200, 480, 760]: tap(x, 254); await wait(0.1)
+	for x in [200, 480, 760]: tap(x, 309); await wait(0.1)
 	ok("one of each", Boosts.have("time") == 1 and Boosts.have("cash") == 1 and Boosts.have("calm") == 1, Save.data.boosts); ok("paid", Save.data.coins < 1000, Save.data.coins); await wait(0.4); await shot("s_shop")
-	var was = Save.data.coins; tap(200, 416); await wait(0.1); ok("packs give nothing yet", Save.data.coins == was)
+	ok("nothing for real money", UI.buttons.size() == 4, UI.buttons.size())
 	App.startLevel(1.0); var g = App.game; ok("30 s longer", g.time > g.diff.time + 28, g.time); await wait(0.6); await shot("s_intro")
 	var c = Customer.new(0, g.slotX[0], ["hotdog"], 30.0); c.reg = {"name": "x"}; c.who = 1.0; c.food = 0.5; g.pay(c, false); ok("used up", Boosts.have("cash") == 0, Save.data.boosts); g.pay(c, false); ok("only one used", Boosts.have("time") == 0)
 	App.go("title"); print(n, " checks ", bad, " failed")

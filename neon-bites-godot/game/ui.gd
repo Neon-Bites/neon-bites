@@ -454,163 +454,158 @@ static func build(app = null, _p1 = null):
 				if G.t(Boosts.buy(b_2)):
 					Sfx.play("cash")
 					build(App)
-			btn((78.0 + (i_6 * 280.0)), 232.0, 244.0, 42.0, ("FULL" if G.t(full) else GUI.num(Boosts.cost(b_2))), _t46, C.get("green"), {"disabled": (not G.t(Boosts.canBuy(b_2))), "size": 24.0, "icon": ("check" if G.t(full) else "coin")})
+			btn((78.0 + (i_6 * 280.0)), 288.0, 244.0, 42.0, ("FULL" if G.t(full) else GUI.num(Boosts.cost(b_2))), _t46, C.get("green"), {"disabled": (not G.t(Boosts.canBuy(b_2))), "size": 24.0, "icon": ("check" if G.t(full) else "coin")})
 		G.forEach(Boosts.ITEMS, _t47)
-		var _t49 = func(p, i_7):
-			var _t48 = func():
-				pass
-			return btn((78.0 + (i_7 * 280.0)), 399.0, 244.0, 36.0, "SOON", _t48, "#b5a999", {"disabled": true, "size": 20.0, "icon": "lock"})
-		G.forEach(Boosts.PACKS, _t49)
-		var _t50 = func():
+		var _t48 = func():
 			return App.go("title")
-		btn(370.0, 478.0, 220.0, 52.0, "BACK", _t50, "#ffffff", {"size": 23.0, "icon": "back"})
+		btn(370.0, 404.0, 220.0, 52.0, "BACK", _t48, "#ffffff", {"size": 23.0, "icon": "back"})
 	elif _t2 == "regulars":
 		if (friend >= 0.0):
-			var _t51 = func():
+			var _t49 = func():
 				friend = -1.0
 				build(App)
-			btn(370.0, 444.0, 220.0, 52.0, "BACK", _t51, "#ffffff", {"size": 23.0, "icon": "back"})
+			btn(370.0, 444.0, 220.0, 52.0, "BACK", _t49, "#ffffff", {"size": 23.0, "icon": "back"})
 		else:
-			var _t53 = func(i_8, k_3):
-				var r = G.i(Regulars.LIST, i_8)
-				if G.t(Regulars.visits(i_8)):
-					var _t52 = func():
-						friend = i_8
-						Regulars.read(i_8)
+			var _t51 = func(i_7, k_3):
+				var r = G.i(Regulars.LIST, i_7)
+				if G.t(Regulars.visits(i_7)):
+					var _t50 = func():
+						friend = i_7
+						Regulars.read(i_7)
 						build(App)
-					btn((42.0 + (fmod(k_3, 3.0) * 296.0)), (88.0 + (floor((k_3 / 3.0)) * 122.0)), 286.0, 90.0, r.get("name"), _t52, "#ffffff", {"draw": drawNothing, "alert": Regulars.fresh(i_8)})
-			G.forEach(Regulars.here(), _t53)
-			var _t54 = func():
+					btn((42.0 + (fmod(k_3, 3.0) * 296.0)), (88.0 + (floor((k_3 / 3.0)) * 122.0)), 286.0, 90.0, r.get("name"), _t50, "#ffffff", {"draw": drawNothing, "alert": Regulars.fresh(i_7)})
+			G.forEach(Regulars.here(), _t51)
+			var _t52 = func():
 				return App.go("title")
-			btn(370.0, 478.0, 220.0, 52.0, "BACK", _t54, "#ffffff", {"size": 23.0, "icon": "back"})
+			btn(370.0, 478.0, 220.0, 52.0, "BACK", _t52, "#ffffff", {"size": 23.0, "icon": "back"})
 	elif _t2 == "confirmReset":
-		var _t55 = func():
+		var _t53 = func():
 			Save.reset()
 			App.go("title")
-		btn(300.0, 318.0, 172.0, 60.0, "ERASE", _t55, C.get("red"), {"size": 24.0, "icon": "trash"})
-		var _t56 = func():
+		btn(300.0, 318.0, 172.0, 60.0, "ERASE", _t53, C.get("red"), {"size": 24.0, "icon": "trash"})
+		var _t54 = func():
 			return App.go("title")
-		btn(488.0, 318.0, 172.0, 60.0, "KEEP", _t56, C.get("green"), {"size": 24.0, "icon": "check"})
+		btn(488.0, 318.0, 172.0, 60.0, "KEEP", _t54, C.get("green"), {"size": 24.0, "icon": "check"})
 	elif _t2 == "levels":
 		var pages = max(1.0, ceil(((Save.data.get("unlocked") + 2.0) / 12.0)))
 		page = max(0.0, min((pages - 1.0), page))
-		for i_9 in range(0, G.up(12.0)):
-			var lv = (((page * 12.0) + i_9) + 1.0)
-			var x_3 = (126.0 + (fmod(i_9, 6.0) * 120.0))
-			var y_3 = (128.0 + (floor((i_9 / 6.0)) * 146.0))
+		for i_8 in range(0, G.up(12.0)):
+			var lv = (((page * 12.0) + i_8) + 1.0)
+			var x_3 = (126.0 + (fmod(i_8, 6.0) * 120.0))
+			var y_3 = (128.0 + (floor((i_8 / 6.0)) * 146.0))
 			var open = (lv <= Save.data.get("unlocked"))
-			var _t57 = func():
+			var _t55 = func():
 				return App.loadLevel(lv)
-			btn(x_3, y_3, 108.0, 128.0, (G.s(lv)), _t57, (C.get("green") if G.eq(lv, Save.data.get("unlocked")) else "#ffb31a"), {"disabled": (not G.t(open)), "stars": (G.i(Save.data.get("stars"), lv) if G.t(G.i(Save.data.get("stars"), lv)) else 0.0), "draw": drawLevel, "pulse": G.eq(lv, Save.data.get("unlocked"))})
+			btn(x_3, y_3, 108.0, 128.0, (G.s(lv)), _t55, (C.get("green") if G.eq(lv, Save.data.get("unlocked")) else "#ffb31a"), {"disabled": (not G.t(open)), "stars": (G.i(Save.data.get("stars"), lv) if G.t(G.i(Save.data.get("stars"), lv)) else 0.0), "draw": drawLevel, "pulse": G.eq(lv, Save.data.get("unlocked"))})
 		if (page > 0.0):
-			var _t58 = func():
+			var _t56 = func():
 				page -= 1.0
 				build(App)
-			btn(34.0, 240.0, 56.0, 56.0, "", _t58, C.get("cyan"), {"icon": "prev", "round": true})
+			btn(34.0, 240.0, 56.0, 56.0, "", _t56, C.get("cyan"), {"icon": "prev", "round": true})
 		if (page < (pages - 1.0)):
-			var _t59 = func():
+			var _t57 = func():
 				page += 1.0
 				build(App)
-			btn((W - 90.0), 240.0, 56.0, 56.0, "", _t59, C.get("cyan"), {"icon": "next", "round": true})
-		var _t60 = func():
+			btn((W - 90.0), 240.0, 56.0, 56.0, "", _t57, C.get("cyan"), {"icon": "next", "round": true})
+		var _t58 = func():
 			return App.go("title")
-		btn(380.0, 456.0, 200.0, 54.0, "BACK", _t60, "#ffffff", {"size": 24.0, "icon": "back"})
+		btn(380.0, 456.0, 200.0, 54.0, "BACK", _t58, "#ffffff", {"size": 24.0, "icon": "back"})
 	elif _t2 == "playing":
-		var _t61 = func():
+		var _t59 = func():
 			return App.go("paused")
-		btn((W - 60.0), 7.0, 48.0, 40.0, "", _t61, "#ff5a4a", {"icon": "pause"})
+		btn((W - 60.0), 7.0, 48.0, 40.0, "", _t59, "#ff5a4a", {"icon": "pause"})
 	elif _t2 == "paused":
-		var _t62 = func():
+		var _t60 = func():
 			return App.go("playing")
-		btn(330.0, 184.0, 300.0, 66.0, "RESUME", _t62, C.get("green"), {"size": 30.0, "icon": "play", "pulse": true})
-		var _t63 = func():
+		btn(330.0, 184.0, 300.0, 66.0, "RESUME", _t60, C.get("green"), {"size": 30.0, "icon": "play", "pulse": true})
+		var _t61 = func():
 			return App.loadLevel(App.game.get("level"), (App.game.get("twist") != ""))
-		btn(330.0, 260.0, 300.0, 52.0, "RESTART LEVEL", _t63, C.get("yellow"), {"size": 22.0, "icon": "retry"})
-		var _t64 = func():
+		btn(330.0, 260.0, 300.0, 52.0, "RESTART LEVEL", _t61, C.get("yellow"), {"size": 22.0, "icon": "retry"})
+		var _t62 = func():
 			return App.go("howto")
-		btn(330.0, 322.0, 300.0, 52.0, "HOW TO PLAY", _t64, C.get("cyan"), {"size": 22.0, "icon": "help"})
-		var _t65 = func():
+		btn(330.0, 322.0, 300.0, 52.0, "HOW TO PLAY", _t62, C.get("cyan"), {"size": 22.0, "icon": "help"})
+		var _t63 = func():
 			return openSettings(App)
-		btn(330.0, 384.0, 146.0, 52.0, "SETTINGS", _t65, "#a86af0", {"size": 18.0, "icon": "gear"})
-		var _t66 = func():
+		btn(330.0, 384.0, 146.0, 52.0, "SETTINGS", _t63, "#a86af0", {"size": 18.0, "icon": "gear"})
+		var _t64 = func():
 			return App.go("confirmQuit")
-		btn(484.0, 384.0, 146.0, 52.0, "MAIN MENU", _t66, C.get("pink"), {"size": 18.0, "icon": "home"})
+		btn(484.0, 384.0, 146.0, 52.0, "MAIN MENU", _t64, C.get("pink"), {"size": 18.0, "icon": "home"})
 	elif _t2 == "settings":
-		var _t67 = func():
+		var _t65 = func():
 			Save.flipMusic()
 			build(App)
-		btn(618.0, 196.0, 92.0, 48.0, ("OFF" if G.t(Sfx.musicOff) else "ON"), _t67, ("#ffffff" if G.t(Sfx.musicOff) else C.get("green")), {"size": 22.0})
-		var _t68 = func():
+		btn(618.0, 196.0, 92.0, 48.0, ("OFF" if G.t(Sfx.musicOff) else "ON"), _t65, ("#ffffff" if G.t(Sfx.musicOff) else C.get("green")), {"size": 22.0})
+		var _t66 = func():
 			Save.flipSound()
 			build(App)
 			Sfx.play("ding")
-		btn(618.0, 306.0, 92.0, 48.0, ("OFF" if G.t(Sfx.muted) else "ON"), _t68, ("#ffffff" if G.t(Sfx.muted) else C.get("green")), {"size": 22.0})
-		var _t69 = func():
+		btn(618.0, 306.0, 92.0, 48.0, ("OFF" if G.t(Sfx.muted) else "ON"), _t66, ("#ffffff" if G.t(Sfx.muted) else C.get("green")), {"size": 22.0})
+		var _t67 = func():
 			return App.go(App.from)
-		btn((254.0 if (App.from == "title") else 370.0), 410.0, 220.0, 54.0, "BACK", _t69, "#ffffff", {"size": 24.0, "icon": "back"})
+		btn((254.0 if (App.from == "title") else 370.0), 410.0, 220.0, 54.0, "BACK", _t67, "#ffffff", {"size": 24.0, "icon": "back"})
 		if (App.from == "title"):
-			var _t70 = func():
+			var _t68 = func():
 				return Secrets.open(App)
-			btn(486.0, 410.0, 220.0, 54.0, "SECRET CODE", _t70, "#a86af0", {"size": 21.0, "icon": "lock", "alert": Secrets.news()})
+			btn(486.0, 410.0, 220.0, 54.0, "SECRET CODE", _t68, "#a86af0", {"size": 21.0, "icon": "lock", "alert": Secrets.news()})
 	elif _t2 == "confirmQuit":
-		var _t71 = func():
+		var _t69 = func():
 			return App.go("title")
-		btn(262.0, 318.0, 210.0, 60.0, "MAIN MENU", _t71, C.get("pink"), {"size": 22.0, "icon": "home"})
-		var _t72 = func():
+		btn(262.0, 318.0, 210.0, 60.0, "MAIN MENU", _t69, C.get("pink"), {"size": 22.0, "icon": "home"})
+		var _t70 = func():
 			return App.go("paused")
-		btn(488.0, 318.0, 210.0, 60.0, "KEEP PLAYING", _t72, C.get("green"), {"size": 21.0, "icon": "play"})
+		btn(488.0, 318.0, 210.0, 60.0, "KEEP PLAYING", _t70, C.get("green"), {"size": 21.0, "icon": "play"})
 	elif _t2 == "howto":
-		var _t73 = func():
+		var _t71 = func():
 			return App.go("paused")
-		btn(380.0, 474.0, 200.0, 52.0, "BACK", _t73, "#ffffff", {"size": 24.0, "icon": "back"})
+		btn(380.0, 474.0, 200.0, 52.0, "BACK", _t71, "#ffffff", {"size": 24.0, "icon": "back"})
 	elif _t2 == "results":
 		var g = App.game
 		var won = (g.get("earned") >= g.get("target"))
 		var y_4 = (112.0 if G.t(won) else 142.0)
 		if G.t(won):
-			var _t74 = func():
+			var _t72 = func():
 				return App.loadLevel((g.get("level") + 1.0))
-			btn(622.0, y_4, 264.0, 76.0, "NEXT LEVEL", _t74, C.get("green"), {"size": 28.0, "icon": "play", "pulse": true})
+			btn(622.0, y_4, 264.0, 76.0, "NEXT LEVEL", _t72, C.get("green"), {"size": 28.0, "icon": "play", "pulse": true})
 			y_4 += 90.0
-		var _t75 = func():
+		var _t73 = func():
 			return App.loadLevel(g.get("level"), ((g.get("twist") != "") and (not G.t(won))))
-		btn(622.0, y_4, 264.0, 64.0, "PLAY AGAIN", _t75, C.get("yellow"), {"size": 24.0, "icon": "retry", "pulse": (not G.t(won))})
+		btn(622.0, y_4, 264.0, 64.0, "PLAY AGAIN", _t73, C.get("yellow"), {"size": 24.0, "icon": "retry", "pulse": (not G.t(won))})
 		y_4 += 78.0
-		var _t76 = func():
+		var _t74 = func():
 			return App.go("upgrades")
-		btn(622.0, y_4, 264.0, 64.0, "UPGRADES", _t76, C.get("cyan"), {"size": 24.0, "icon": "upgrade", "alert": canUpgrade()})
+		btn(622.0, y_4, 264.0, 64.0, "UPGRADES", _t74, C.get("cyan"), {"size": 24.0, "icon": "upgrade", "alert": canUpgrade()})
 		y_4 += 78.0
 		var prize = Missions.anyReady()
-		var _t77 = func():
+		var _t75 = func():
 			return App.go("title")
-		btn(622.0, y_4, (128.0 if G.t(prize) else 264.0), 54.0, ("MENU" if G.t(prize) else "MAIN MENU"), _t77, "#ffffff", {"size": 20.0, "icon": "home", "alert": (canBuyShop() if G.t(canBuyShop()) else Awards.ready())})
+		btn(622.0, y_4, (128.0 if G.t(prize) else 264.0), 54.0, ("MENU" if G.t(prize) else "MAIN MENU"), _t75, "#ffffff", {"size": 20.0, "icon": "home", "alert": (canBuyShop() if G.t(canBuyShop()) else Awards.ready())})
 		if G.t(prize):
-			var _t78 = func():
+			var _t76 = func():
 				return Missions.open(App, "results")
-			btn(758.0, y_4, 128.0, 54.0, "MISSION", _t78, "#12a8a0", {"size": 16.0, "icon": "mission", "iconSize": 13.0, "alert": true, "pulse": true})
+			btn(758.0, y_4, 128.0, 54.0, "MISSION", _t76, "#12a8a0", {"size": 16.0, "icon": "mission", "iconSize": 13.0, "alert": true, "pulse": true})
 	elif _t2 == "upgrades":
-		var _t82 = func(_t79, i_10):
-			var key = G.at(_t79, 0)
-			var u = G.at(_t79, 1)
+		var _t80 = func(_t77, i_9):
+			var key = G.at(_t77, 0)
+			var u = G.at(_t77, 1)
 			var lvl = Save.upg(key)
 			var max_ = (lvl >= G.n(u.get("costs")))
 			var cost = G.i(u.get("costs"), lvl)
 			if G.t(max_):
 				return
-			var _t80 = upgSpot(i_10)
-			var x_4 = G.at(_t80, 0)
-			var y_5 = G.at(_t80, 1)
-			var w_2 = G.at(_t80, 2)
-			var _t81 = func():
+			var _t78 = upgSpot(i_9)
+			var x_4 = G.at(_t78, 0)
+			var y_5 = G.at(_t78, 1)
+			var w_2 = G.at(_t78, 2)
+			var _t79 = func():
 				Save.data.coins -= cost
 				Save.setUpg(key, (lvl + 1.0))
 				Sfx.play("cash")
 				build(App)
-			btn(((x_4 + w_2) - 124.0), (y_5 + 50.0), 116.0, 35.0, GUI.num(cost), _t81, C.get("green"), {"disabled": (Save.data.get("coins") < cost), "size": 20.0, "icon": "coin", "alert": (Save.data.get("coins") >= cost)})
-		G.forEach(CONFIG.shopUpgrades(), _t82)
-		var _t83 = func():
+			btn(((x_4 + w_2) - 124.0), (y_5 + 50.0), 116.0, 35.0, GUI.num(cost), _t79, C.get("green"), {"disabled": (Save.data.get("coins") < cost), "size": 20.0, "icon": "coin", "alert": (Save.data.get("coins") >= cost)})
+		G.forEach(CONFIG.shopUpgrades(), _t80)
+		var _t81 = func():
 			return (App.go("results") if (G.t(App.game) and G.t(App.game.get("over"))) else App.go("title"))
-		btn(370.0, 478.0, 220.0, 52.0, ("CONTINUE" if (G.t(App.game) and G.t(App.game.get("over"))) else "BACK"), _t83, "#ffffff", {"size": 23.0, "icon": ("play" if (G.t(App.game) and G.t(App.game.get("over"))) else "back")})
+		btn(370.0, 478.0, 220.0, 52.0, ("CONTINUE" if (G.t(App.game) and G.t(App.game.get("over"))) else "BACK"), _t81, "#ffffff", {"size": 23.0, "icon": ("play" if (G.t(App.game) and G.t(App.game.get("over"))) else "back")})
 
 static func openSettings(app = null):
 	App.from = App.screen
@@ -940,25 +935,17 @@ static func drawAwards(ctx = null, TX = null):
 	G.forEach(Boosts.PRIZES, _t6)
 
 static func drawShop(ctx = null, TX = null):
-	GUI.box(ctx, 24.0, 40.0, 912.0, 428.0, "SHOP", "#ff8a1a")
-	Sprites.Art_text(ctx, "Boosts work in your next shift", 70.0, 79.0, 17.0, TX, "left", 0.0, 600.0)
+	GUI.box(ctx, 24.0, 96.0, 912.0, 268.0, "SHOP", "#ff8a1a")
+	Sprites.Art_text(ctx, "Boosts work in your next shift", 70.0, 135.0, 17.0, TX, "left", 0.0, 600.0)
 	var _t1 = func(b, i):
 		var x = (67.0 + (i * 280.0))
 		var n = Boosts.have(b.get("key"))
-		GUI.card(ctx, x, 98.0, (280.0 - 14.0), 190.0, (n > 0.0))
-		badge(ctx, (x + 46.0), 142.0, b.get("icon"))
-		GUI.fit(ctx, b.get("name"), (x + 84.0), 132.0, 21.0, 170.0, "#d8560e", "left")
-		Sprites.Art_text(ctx, (("You have " + G.s(n)) if G.t(n) else "You have none"), (x + 84.0), 155.0, 15.5, ("#2a8a1a" if G.t(n) else "#a07a50"), "left", 0.0, 600.0)
-		GUI.fit(ctx, b.get("desc"), (x + 133.0), 201.0, 18.0, 244.0, TX, "center", 0.0, 600.0)
+		GUI.card(ctx, x, 154.0, (280.0 - 14.0), 190.0, (n > 0.0))
+		badge(ctx, (x + 46.0), 198.0, b.get("icon"))
+		GUI.fit(ctx, b.get("name"), (x + 84.0), 188.0, 21.0, 170.0, "#d8560e", "left")
+		Sprites.Art_text(ctx, (("You have " + G.s(n)) if G.t(n) else "You have none"), (x + 84.0), 211.0, 15.5, ("#2a8a1a" if G.t(n) else "#a07a50"), "left", 0.0, 600.0)
+		GUI.fit(ctx, b.get("desc"), (x + 133.0), 257.0, 18.0, 244.0, TX, "center", 0.0, 600.0)
 	G.forEach(Boosts.ITEMS, _t1)
-	Sprites.Art_text(ctx, "SHELL PACKS", 480.0, 308.0, 18.0, "#d8560e", "center", 0.0, 900.0)
-	var _t2 = func(p, i_2):
-		var x_2 = (67.0 + (i_2 * 280.0))
-		GUI.card(ctx, x_2, 324.0, (280.0 - 14.0), 124.0)
-		badge(ctx, (x_2 + 44.0), 361.0, "coin")
-		GUI.fit(ctx, p.get("name"), (x_2 + 82.0), 350.0, 17.0, 174.0, "#d8560e", "left")
-		Sprites.Art_text(ctx, ("+" + G.s(GUI.num(p.get("shells"))) + " shells"), (x_2 + 82.0), 374.0, 18.0, TX, "left", 0.0, 900.0)
-	G.forEach(Boosts.PACKS, _t2)
 
 static func drawChallenge(ctx = null, g = null, x = null, y = null, w = null, end = null):
 	var c = g.get("challenge")

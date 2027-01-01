@@ -11,16 +11,12 @@ object Boosts {
     lateinit var ITEMS: Arr
     lateinit var PRIZES: Arr
     lateinit var MEGA: Obj
-    var OPEN: Boolean = false
-    lateinit var PACKS: Arr
 
     fun setup() {
         MAX = 9.0
         ITEMS = arr(obj("key" to "time", "name" to "EXTRA TIME", "icon" to "clock", "desc" to "30 seconds longer", "say" to "+30 SECONDS", "cost" to 0.4, "sec" to 30.0), obj("key" to "cash", "name" to "MONEY BOOST", "icon" to "coin", "desc" to "every order pays +50%", "say" to "ORDERS PAY +50%", "cost" to 0.8, "pay" to 1.5), obj("key" to "calm", "name" to "CALM CROWD", "icon" to "heart", "desc" to "customers wait 40% longer", "say" to "CALM CUSTOMERS", "cost" to 0.4, "patience" to 1.4))
         PRIZES = arr(obj("key" to "double", "name" to "DOUBLE MONEY", "icon" to "coin", "desc" to "2x money for one whole shift", "say" to "2x MONEY", "pay" to 2.0), obj("key" to "gold", "name" to "GOLD RUSH", "icon" to "star", "desc" to "3x money for 60 seconds, from your first sale", "say" to "3x MONEY, 60s", "pay" to 3.0, "sec" to 60.0))
         MEGA = obj("key" to "mega", "name" to "10x MONEY", "icon" to "trophy", "desc" to "10x money for one whole shift", "say" to "10x MONEY", "pay" to 10.0)
-        OPEN = false
-        PACKS = arr(obj("name" to "HANDFUL OF SHELLS", "shells" to 1000.0), obj("name" to "BUCKET OF SHELLS", "shells" to 5000.0), obj("name" to "TREASURE CHEST", "shells" to 15000.0))
     }
 
     fun item(key: String?): Obj? {

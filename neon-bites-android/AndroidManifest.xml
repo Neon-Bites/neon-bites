@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.neonbites.game" android:versionCode="48" android:versionName="1.48">
+    package="com.neonbites.game" android:versionCode="49" android:versionName="1.49">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <application android:label="Neon Bites" android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" android:hardwareAccelerated="true">

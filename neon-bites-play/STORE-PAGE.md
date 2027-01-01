@@ -1,6 +1,6 @@
 # Google Play: what to type and upload
 
-Everything here matches version 3.31 of the game. If the game gets ads, purchases or internet features later, the answers in steps 3 and 4 must change.
+Everything here matches the newest version of the game. If the game gets ads, purchases or internet features later, the answers in steps 3 and 4 must change.
 
 ## 1. Create the app
 | Question | Answer |

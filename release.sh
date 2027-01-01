@@ -22,4 +22,5 @@ cp neon-bites-android/NeonBites.apk releases/NeonBites.apk
 rm -f releases/NeonBites-PC.zip && zip -qr releases/NeonBites-PC.zip neon-bites
 ./neon-bites-godot/build.sh            # first: it also makes the pictures the Kotlin app uses
 ./neon-bites-kotlin/build.sh
+rm -f releases/NeonBites-Google-Play.zip; zip -qj releases/NeonBites-Google-Play.zip releases/NeonBites-Play.aab neon-bites-play/STORE-PAGE.md; (cd neon-bites-play; zip -qr ../releases/NeonBites-Google-Play.zip pictures screenshots)          # all that Google Play needs
 echo "Version 1.$V ready:"; ls -la releases

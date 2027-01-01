@@ -489,21 +489,14 @@ object UI {
                     val b = (_b as Obj)
                     val i = num(_i)
                     val full: Boolean = (Boosts.have(b.s("key")) >= Boosts.MAX)
-                    UI.btn((78.0 + (i * 280.0)), 232.0, 244.0, 42.0, (if (full) "FULL" else GUI.num2(Boosts.cost(b))), { 
+                    UI.btn((78.0 + (i * 280.0)), 288.0, 244.0, 42.0, (if (full) "FULL" else GUI.num2(Boosts.cost(b))), { 
                         if (Boosts.buy(b)) {
                             Sfx.play("cash", null)
                             UI.build(null)
                         }
                     }, C.s("green"), obj("disabled" to !Boosts.canBuy(b), "size" to 24.0, "icon" to (if (full) "check" else "coin")))
                 }
-                Boosts.PACKS.forEach { _p, _i ->
-                    val p = (_p as Obj)
-                    val i = num(_i)
-                    UI.btn((78.0 + (i * 280.0)), 399.0, 244.0, 36.0, "SOON", { 
-
-                    }, "#b5a999", obj("disabled" to true, "size" to 20.0, "icon" to "lock"))
-                }
-                UI.btn(370.0, 478.0, 220.0, 52.0, "BACK", { App.go("title") }, "#ffffff", obj("size" to 23.0, "icon" to "back"))
+                UI.btn(370.0, 404.0, 220.0, 52.0, "BACK", { App.go("title") }, "#ffffff", obj("size" to 23.0, "icon" to "back"))
             }
             "regulars" -> {
                 if ((UI.friend >= 0.0)) {
@@ -1037,28 +1030,18 @@ object UI {
     }
 
     fun drawShop(ctx: Ctx, TX: String) {
-        GUI.box(ctx, 24.0, 40.0, 912.0, 428.0, "SHOP", "#ff8a1a")
-        Sprites.Art_text(ctx, "Boosts work in your next shift", 70.0, 79.0, 17.0, TX, "left", 0.0, 600.0)
+        GUI.box(ctx, 24.0, 96.0, 912.0, 268.0, "SHOP", "#ff8a1a")
+        Sprites.Art_text(ctx, "Boosts work in your next shift", 70.0, 135.0, 17.0, TX, "left", 0.0, 600.0)
         Boosts.ITEMS.forEach { _b, _i ->
             val b = (_b as Obj)
             val i = num(_i)
             val x: Double = (67.0 + (i * 280.0))
             val n: Double = Boosts.have(b.s("key"))
-            GUI.card(ctx, x, 98.0, (280.0 - 14.0), 190.0, (n > 0.0))
-            UI.badge(ctx, (x + 46.0), 142.0, b.s("icon"))
-            GUI.fit(ctx, b.s("name"), (x + 84.0), 132.0, 21.0, 170.0, "#d8560e", "left")
-            Sprites.Art_text(ctx, (if (truthy(n)) "You have ${str(n)}" else "You have none"), (x + 84.0), 155.0, 15.5, (if (truthy(n)) "#2a8a1a" else "#a07a50"), "left", 0.0, 600.0)
-            GUI.fit(ctx, b.s("desc"), (x + 133.0), 201.0, 18.0, 244.0, TX, "center", 0.0, 600.0)
-        }
-        Sprites.Art_text(ctx, "SHELL PACKS", 480.0, 308.0, 18.0, "#d8560e", "center", 0.0, 900.0)
-        Boosts.PACKS.forEach { _p, _i ->
-            val p = (_p as Obj)
-            val i = num(_i)
-            val x: Double = (67.0 + (i * 280.0))
-            GUI.card(ctx, x, 324.0, (280.0 - 14.0), 124.0, null)
-            UI.badge(ctx, (x + 44.0), 361.0, "coin")
-            GUI.fit(ctx, p.s("name"), (x + 82.0), 350.0, 17.0, 174.0, "#d8560e", "left")
-            Sprites.Art_text(ctx, "+${GUI.num2(p.d("shells"))} shells", (x + 82.0), 374.0, 18.0, TX, "left", 0.0, 900.0)
+            GUI.card(ctx, x, 154.0, (280.0 - 14.0), 190.0, (n > 0.0))
+            UI.badge(ctx, (x + 46.0), 198.0, b.s("icon"))
+            GUI.fit(ctx, b.s("name"), (x + 84.0), 188.0, 21.0, 170.0, "#d8560e", "left")
+            Sprites.Art_text(ctx, (if (truthy(n)) "You have ${str(n)}" else "You have none"), (x + 84.0), 211.0, 15.5, (if (truthy(n)) "#2a8a1a" else "#a07a50"), "left", 0.0, 600.0)
+            GUI.fit(ctx, b.s("desc"), (x + 133.0), 257.0, 18.0, 244.0, TX, "center", 0.0, 600.0)
         }
     }
 

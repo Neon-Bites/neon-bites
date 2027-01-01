@@ -27,14 +27,6 @@ const Boosts = {
   ],
   /* Only from js/secrets.js. Runs by itself in the next shift, and any other money boost is kept for later. */
   MEGA: { key: 'mega', name: '10x MONEY', icon: 'trophy', desc: '10x money for one whole shift', say: '10x MONEY', pay: 10 },
-  /* Shell packs for real money. They need the store's own payment system, so nothing can be bought
-     until the game is on Google Play: OPEN stays false and the cards say SOON. */
-  OPEN: false,
-  PACKS: [
-    { name: 'HANDFUL OF SHELLS', shells: 1000 },
-    { name: 'BUCKET OF SHELLS', shells: 5000 },
-    { name: 'TREASURE CHEST', shells: 15000 },
-  ],
 
   item(key) {
     return key === 'mega' ? this.MEGA : this.ITEMS.find(b => b.key === key) || this.prize(key);

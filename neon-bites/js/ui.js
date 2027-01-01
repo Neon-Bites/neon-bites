@@ -517,7 +517,7 @@ const UI = {
           const full = Boosts.have(b.key) >= Boosts.MAX;
           this.btn(
             78 + i * 280,
-            232,
+            288,
             244,
             42,
             full ? 'FULL' : GUI.num(Boosts.cost(b)),
@@ -531,10 +531,7 @@ const UI = {
             { disabled: !Boosts.canBuy(b), size: 24, icon: full ? 'check' : 'coin' },
           );
         });
-        Boosts.PACKS.forEach((p, i) =>
-          this.btn(78 + i * 280, 399, 244, 36, 'SOON', () => {}, '#b5a999', { disabled: true, size: 20, icon: 'lock' }),
-        );
-        this.btn(370, 478, 220, 52, 'BACK', () => app.go('title'), '#ffffff', { size: 23, icon: 'back' });
+        this.btn(370, 404, 220, 52, 'BACK', () => app.go('title'), '#ffffff', { size: 23, icon: 'back' });
         break;
       case 'regulars':
         if (this.friend >= 0) {
@@ -1181,24 +1178,16 @@ const UI = {
   },
 
   drawShop(ctx, TX) {
-    GUI.box(ctx, 24, 40, 912, 428, 'SHOP', '#ff8a1a');
-    Art.text(ctx, 'Boosts work in your next shift', 70, 79, 17, TX, 'left', 0, 600);
+    GUI.box(ctx, 24, 96, 912, 268, 'SHOP', '#ff8a1a');
+    Art.text(ctx, 'Boosts work in your next shift', 70, 135, 17, TX, 'left', 0, 600);
     Boosts.ITEMS.forEach((b, i) => {
       const x = 67 + i * 280,
         n = Boosts.have(b.key);
-      GUI.card(ctx, x, 98, 280 - 14, 190, n > 0);
-      this.badge(ctx, x + 46, 142, b.icon);
-      GUI.fit(ctx, b.name, x + 84, 132, 21, 170, '#d8560e', 'left');
-      Art.text(ctx, n ? `You have ${n}` : 'You have none', x + 84, 155, 15.5, n ? '#2a8a1a' : '#a07a50', 'left', 0, 600);
-      GUI.fit(ctx, b.desc, x + 133, 201, 18, 244, TX, 'center', 0, 600);
-    });
-    Art.text(ctx, 'SHELL PACKS', 480, 308, 18, '#d8560e', 'center', 0, 900);
-    Boosts.PACKS.forEach((p, i) => {
-      const x = 67 + i * 280;
-      GUI.card(ctx, x, 324, 280 - 14, 124);
-      this.badge(ctx, x + 44, 361, 'coin');
-      GUI.fit(ctx, p.name, x + 82, 350, 17, 174, '#d8560e', 'left');
-      Art.text(ctx, `+${GUI.num(p.shells)} shells`, x + 82, 374, 18, TX, 'left', 0, 900);
+      GUI.card(ctx, x, 154, 280 - 14, 190, n > 0);
+      this.badge(ctx, x + 46, 198, b.icon);
+      GUI.fit(ctx, b.name, x + 84, 188, 21, 170, '#d8560e', 'left');
+      Art.text(ctx, n ? `You have ${n}` : 'You have none', x + 84, 211, 15.5, n ? '#2a8a1a' : '#a07a50', 'left', 0, 600);
+      GUI.fit(ctx, b.desc, x + 133, 257, 18, 244, TX, 'center', 0, 600);
     });
   },
 

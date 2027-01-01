@@ -22,6 +22,7 @@ Android may warn you because the game does not come from the Play Store. To upda
 | `neon-bites-kotlin` | The Android app. Its game rules are converted from `neon-bites`. |
 | `neon-bites-godot` | The Windows PC version, also converted from `neon-bites`. |
 | `neon-bites-android` | An older Android build that wraps the web version. |
+| `neon-bites-play` | The Google Play page: texts, answers and pictures. |
 | `art3d` | The scripts that make the pictures in Blender. |
 | `release.sh` | Builds everything into `releases/`. |
 

@@ -8,6 +8,8 @@
 !/art3d/
 !/release.sh
 !/README.md
+!/PRIVACY.md
+!/neon-bites-play/
 !/.prettierrc.json
 !/.github/
 # secret signing key: never upload this

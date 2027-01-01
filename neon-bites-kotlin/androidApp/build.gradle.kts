@@ -2,8 +2,8 @@ plugins { id("com.android.application"); kotlin("android") }
 val keyPass = rootProject.file("../neon-bites-android/key.properties").let { if (it.exists()) it.readText().substringAfter("password=").trim() else "" }          // kept out of the repository, like the key itself
 val build = rootProject.file("version.txt").readText().trim().toInt()
 android {
-    namespace = "com.neonbites.app"; compileSdk = 35
-    defaultConfig { applicationId = "com.neonbites.app"; minSdk = 24; targetSdk = 35; versionCode = build; versionName = "3.$build" }
+    namespace = "com.neonbites.app"; compileSdk = 36
+    defaultConfig { applicationId = "com.neonbites.app"; minSdk = 24; targetSdk = 36; versionCode = build; versionName = "3.$build" }
     sourceSets["main"].assets.srcDir(rootProject.file("assets"))
     androidResources { noCompress += listOf("ogg", "wav", "webp") }
     signingConfigs { create("own") { storeFile = rootProject.file("../neon-bites-android/neonbites.keystore"); storePassword = keyPass; keyAlias = "neonbites"; keyPassword = keyPass } }

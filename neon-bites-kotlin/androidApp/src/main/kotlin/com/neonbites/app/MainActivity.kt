@@ -8,6 +8,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.window.OnBackInvokedDispatcher
 
 /** The one screen of the app: full screen, sideways, with the game in it. */
 class MainActivity : Activity() {
@@ -19,12 +20,13 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         view = GameView(this); setContentView(view); view.requestFocus(); wholeScreen()
+        if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { view.back() }
     }
     override fun onResume() { super.onResume(); wholeScreen(); view.resume() }
     override fun onPause() { view.pause(); super.onPause() }
     override fun onWindowFocusChanged(has: Boolean) { super.onWindowFocusChanged(has); if (has) wholeScreen() }
 
-    @Deprecated("still how this works on every Android version we support")
+    @Deprecated("only Android 12 and older come here; newer ones use the callback in onCreate")
     override fun onBackPressed() = view.back()
 
     @Suppress("DEPRECATION")

@@ -22,6 +22,4 @@ cp neon-bites-android/NeonBites.apk releases/NeonBites.apk
 rm -f releases/NeonBites-PC.zip && zip -qr releases/NeonBites-PC.zip neon-bites
 ./neon-bites-godot/build.sh            # first: it also makes the pictures the Kotlin app uses
 ./neon-bites-kotlin/build.sh
-# the download on the GitHub page
-mkdir -p download; cp releases/NeonBites-Native.apk download/NeonBites.apk; sed -i "s#<!--v-->[^<]*<!--/v-->#<!--v-->3.$(cat neon-bites-kotlin/version.txt)<!--/v-->#" README.md
 echo "Version 1.$V ready:"; ls -la releases

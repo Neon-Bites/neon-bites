@@ -8,6 +8,7 @@
 !/art3d/
 !/release.sh
 !/README.md
+!/download/
 # secret signing key: never upload this
 *.keystore
 *.jks
@@ -28,3 +29,4 @@ __pycache__/
 *.idsig
 local.properties
 /neon-bites-android/assets/
+!/download/NeonBites.apk

@@ -2,6 +2,19 @@
 
 A bright, cartoony cooking game by the sea. Cook, drag the food to hungry customers, keep the combo going, and grow from one hot dog stand to 17 restaurants.
 
+<p align="center"><img src="download/screenshot.jpg" width="640" alt="The start screen of Neon Bites"></p>
+
+<p align="center"><a href="https://github.com/Robindahood-ux/neon-bites/raw/main/download/NeonBites.apk"><img src="download/button.png" width="340" alt="Download for Android"></a></p>
+
+<p align="center"><b>Version <!--v-->3.29<!--/v--></b>, free, 31 MB, for Android 7 or newer</p>
+
+## How to install it
+1. On your Android phone, tap the green button above.
+2. Open **NeonBites.apk** when the download is done.
+3. If Android asks, allow your browser to install apps, then tap **Install**.
+
+Android may warn you because the game does not come from the Play Store. To update, download it again and install it over the old one. You keep your progress.
+
 ## What is in here
 | Folder | What it is |
 |---|---|
@@ -10,6 +23,7 @@ A bright, cartoony cooking game by the sea. Cook, drag the food to hungry custom
 | `neon-bites-godot` | The Windows PC version, also converted from `neon-bites`. |
 | `neon-bites-android` | An older Android build that wraps the web version. |
 | `art3d` | The scripts that make the pictures in Blender. |
+| `download` | The newest Android app, ready to install. |
 | `release.sh` | Builds everything into `releases/`. |
 
 The signing key for the Android app is not in this repository, on purpose. Without `neonbites.keystore` and `key.properties` in `neon-bites-android`, the Android builds can't be signed.

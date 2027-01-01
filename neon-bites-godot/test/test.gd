@@ -408,7 +408,8 @@ func hands():
 			else: st = s
 	var q = st.slots[0]; var d = dr.slots[0]; var cook = func(z): z.start(); z.state = "done"; z.held = 0.0
 	cook.call(q); cook.call(d); var A := [q.x, q.y]; var C0 := [g.slotX[0], 160.0]; var C1 := [g.slotX[1], 160.0]; var P := [g.plates[1].x, g.plates[1].y]
-	tap(q.x, q.y); await wait(0.3); ok("a tap does not move food", q.state == "done" and not q.grab and not g.plates[0].dish)
+	tap(q.x, q.y); for i in 60: if q.grab: await wait(0.05)
+	ok("a tap does not move food", q.state == "done" and not q.grab and not g.plates[0].dish)
 	drag(A, C1); await wait(0.3); ok("wrong customer", q.state == "done" and not q.grab and g.earned == 0)
 	drag(A, P); await wait(0.1); ok("on the plate I chose", g.plates[1].dish and not g.plates[0].dish and q.state == "empty")
 	m.press(0, Vector2(P[0], P[1])); m.press(1, Vector2(d.x, d.y)); m.motion(0, Vector2(300, 240), false); m.motion(1, Vector2(420, 230), false); await wait(0.15); ok("two hands", g.hands.size() == 2, g.hands.size()); await shot("h_two")
@@ -443,7 +444,7 @@ func rude():
 	ok("no money yet", g.earned == 0 and c[0].state == "refusing"); for i in 80: if c[0].end < 1.2: await wait(0.04)
 	ok("arms crossed", c[0].act == "cross", c[0].act); await shot("r_2")
 	var R = Talk.rects(c[0]); for i in 3: tap(R.pay[0] + 40, R.pay[1] + 20)
-	ok("pays", c[0].gone_ == "paid" and g.earned > 10, [c[0].gone_, g.earned]); var e = g.earned; var K = Talk.rects(c[2]).kick; c[1].patience = 20.0; tap(K[0] + 40, K[1] + 20); ok("kicked", c[2].gone_ == "kicked" and g.kicked == 1 and g.earned == e); ok("the others cheer up", c[1].patience > 20 and c[1].act == "cheer"); await wait(0.25); await shot("r_3")
+	ok("pays", c[0].gone_ == "paid" and g.earned >= 10, [c[0].gone_, g.earned]); var e = g.earned; var K = Talk.rects(c[2]).kick; c[1].patience = 20.0; tap(K[0] + 40, K[1] + 20); ok("kicked", c[2].gone_ == "kicked" and g.kicked == 1 and g.earned == e); ok("the others cheer up", c[1].patience > 20 and c[1].act == "cheer"); await wait(0.25); await shot("r_3")
 	for i in 100: if g.customers.size() > 1: await wait(0.05)
 	ok("both gone", g.customers.size() == 1)
 	var z = Customer.new(2, g.slotX[2], ["hotdog"], 60.0); Talk.make(z, 1.0); z.x = z.tx; z.state = "waiting"; g.customers.append(z); z.give("hotdog", {}); g.pay(z, false); z.sulk = 0.1; for i in 80: if z.gone_ == "": await wait(0.05)

@@ -100,7 +100,6 @@ func update(dt = null, _p1 = null, _p2 = null):
 	self.wiggle = max(0.0, (self.wiggle - (dt * 3.0)))
 
 func draw(ctx = null, t = null, game = null):
-	var C = CONFIG.COLORS
 	var x = (self.x + ((sin((t * 60.0)) * 6.0) * self.wiggle))
 	var k = min(1.0, (self.halfW / 52.0))
 	ctx.save()

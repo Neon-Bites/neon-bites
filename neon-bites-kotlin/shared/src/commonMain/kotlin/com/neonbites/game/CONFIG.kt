@@ -7,11 +7,9 @@ import com.neonbites.engine.*
 import kotlin.math.*
 
 object CONFIG {
-    lateinit var GAME_NAME: String
     var W: Double = 0.0
     var H: Double = 0.0
     lateinit var CURRENCY: String
-    var LEVEL_TIME: Double = 0.0
     var EARN: Double = 0.0
     lateinit var starsAt: Arr
     var INTRO: Double = 0.0
@@ -36,7 +34,6 @@ object CONFIG {
     var BASE_PLATES: Double = 0.0
     lateinit var UPGRADES: Obj
     lateinit var WARMER: Obj
-    lateinit var SPRITES: Obj
     lateinit var COLORS: Obj
     lateinit var SHOPS: Obj
     lateinit var VIEW: Obj
@@ -61,11 +58,9 @@ object CONFIG {
     var MENU: Arr? = null
 
     fun setup() {
-        GAME_NAME = "Neon Bites"
         W = 960.0
         H = 540.0
         CURRENCY = "¤"
-        LEVEL_TIME = 60.0
         EARN = 0.5
         starsAt = arr(1.0, 1.75, 2.75)
         INTRO = 2.6
@@ -90,8 +85,7 @@ object CONFIG {
         BASE_PLATES = 2.0
         UPGRADES = obj("speed" to obj("name" to "Turbo burners", "desc" to "Everything cooks faster", "costs" to arr(80.0, 180.0, 320.0), "mult" to arr(1.0, 0.8, 0.65, 0.5)), "plates" to obj("name" to "Extra plate", "desc" to "Assemble more at once", "costs" to arr(100.0, 240.0)), "value" to obj("name" to "Premium menu", "desc" to "Every item sells for more", "costs" to arr(120.0, 260.0, 440.0)), "refill" to obj("name" to "Auto-refill", "desc" to "Drink machine restarts itself", "costs" to arr(160.0)), "patience" to obj("name" to "Comfy benches", "desc" to "Customers wait 15% longer", "costs" to arr(140.0, 300.0, 520.0), "mult" to arr(1.0, 1.15, 1.3, 1.45)), "tips" to obj("name" to "Tip jar", "desc" to "Happy customers tip more", "costs" to arr(120.0, 280.0, 480.0)), "nonstick" to obj("name" to "Non-stick pans", "desc" to "Food takes longer to burn", "costs" to arr(140.0, 320.0), "mult" to arr(1.0, 1.35, 1.7)), "fever" to obj("name" to "Party lights", "desc" to "Fever (Double Tips) lasts +4s", "costs" to arr(180.0, 400.0)), "keepwarm" to obj("name" to "Better warmer", "desc" to "Warmer food lasts longer", "costs" to arr(100.0, 220.0, 380.0), "mult" to arr(1.0, 1.4, 1.8, 2.2)), "autobin" to obj("name" to "Auto-bin", "desc" to "Spoiled food bins itself", "costs" to arr(200.0)), "pay" to obj("name" to "Famous chef", "desc" to "Customers pay 5% more", "costs" to arr(180.0, 360.0, 640.0, 1040.0, 1600.0), "mult" to arr(1.0, 1.05, 1.1, 1.15, 1.2, 1.25)))
         WARMER = obj("fresh" to 18.0, "cold" to 9.0, "reheat" to 1.8, "again" to 9.0, "box" to 1.5)
-        SPRITES = obj()
-        COLORS = obj("bg" to "#14082b", "bg2" to "#25104a", "pink" to "#ff2e88", "cyan" to "#22e4ff", "yellow" to "#ffe14d", "purple" to "#8a4fff", "green" to "#39ff88", "red" to "#ff3b3b", "white" to "#ffffff", "ink" to "#0b0418", "steel" to "#3a3355", "steel2" to "#4c4470")
+        COLORS = obj("pink" to "#ff2e88", "cyan" to "#22e4ff", "yellow" to "#ffe14d", "green" to "#39ff88", "red" to "#ff3b3b", "white" to "#ffffff", "ink" to "#0b0418", "steel" to "#3a3355")
         CONFIG.SHOPS = obj("beach" to obj("layout" to obj("theme" to "steel", "cookLeft" to true, "plates" to 0.0, "drinks" to 458.0, "rack" to 648.0, "trash" to 804.0), "name" to "Bun Intended", "tagline" to "build burgers bun-by-bun by the sea", "cost" to 3200.0, "difficulty" to "MEDIUM", "color" to "#ff9a1a", "icon" to "burger", "tint" to (null as String?), "main" to "burger", "food" to obj("name" to "Smash burger", "value" to 12.0), "toppings" to arr("cheese", "lettuce", "tomato"), "cook" to obj("id" to "grill", "label" to "GRILL", "color" to "#ff5a36", "produces" to "patty", "cookTime" to 4.0, "burnTime" to 5.0, "twist" to "flip", "flipWindow" to 3.0), "bar" to obj("label" to "BURGER BAR", "color" to "#e8822a", "gives" to "bun")), "pizza" to obj("layout" to obj("theme" to "stone", "cookLeft" to false, "plates" to 506.0, "drinks" to 10.0, "rack" to 200.0, "trash" to 356.0), "name" to "Slice Slice Baby", "tagline" to "wood-fired pizza on the pier", "cost" to 2200.0, "difficulty" to "MEDIUM", "color" to "#e8262a", "icon" to "pizza", "tint" to "rgba(255,120,40,.18)", "main" to "pizza", "food" to obj("name" to "Pizza", "value" to 11.0), "toppings" to arr("pepperoni", "mushroom", "olive"), "cook" to obj("id" to "oven", "base" to "oven", "label" to "PIZZA OVEN", "color" to "#c0392b", "produces" to "pizza", "cookTime" to 4.5, "burnTime" to 5.0, "twist" to "flip", "flipWindow" to 3.0, "flipLabel" to "TURN!"), "bar" to obj("label" to "PIZZA TOPPINGS", "color" to "#c0392b")), "taco" to obj("layout" to obj("theme" to "tile", "cookLeft" to true, "plates" to 196.0, "drinks" to 10.0, "rack" to 650.0, "trash" to 806.0), "name" to "Taco 'Bout It", "tagline" to "spicy tacos on the cliffs", "cost" to 4500.0, "difficulty" to "HARD", "color" to "#2fbf6a", "icon" to "taco", "tint" to "rgba(255,60,140,.14)", "foodShare" to 0.8, "main" to "taco", "food" to obj("name" to "Street taco", "value" to 13.0), "toppings" to arr("salsa", "guac", "sourcream"), "cook" to obj("id" to "plancha", "base" to "grill", "label" to "TACO GRILL", "color" to "#ff5a36", "produces" to "taco", "cookTime" to 3.8, "burnTime" to 4.5, "twist" to "flip", "flipWindow" to 2.6), "bar" to obj("label" to "TACO TOPPINGS", "color" to "#2fbf6a")), "ramen" to obj("layout" to obj("theme" to "wood", "cookLeft" to false, "plates" to 316.0, "drinks" to 764.0, "rack" to 10.0, "trash" to 166.0), "name" to "Oodles of Noodles", "tagline" to "midnight noodles in the harbour", "cost" to 6000.0, "difficulty" to "HARD", "color" to "#ff2e88", "icon" to "ramen", "tint" to "rgba(80,40,160,.22)", "main" to "ramen", "food" to obj("name" to "Midnight ramen", "value" to 14.0), "toppings" to arr("egg", "nori", "pork"), "cook" to obj("id" to "ramen", "base" to "pot", "label" to "RAMEN POT", "color" to "#ff2e88", "r" to 42.0, "produces" to "ramen", "cookTime" to 5.0, "burnTime" to 8.0, "twist" to "stir", "stirAt" to 0.4, "stirWindow" to 2.5, "burntLabel" to "SOGGY", "startLabel" to "BOIL", "wet" to true), "bar" to obj("label" to "RAMEN TOPPINGS", "color" to "#ff2e88")), "hotdog" to obj("layout" to obj("theme" to "steel", "cookLeft" to true, "plates" to 506.0, "drinks" to 10.0, "rack" to 200.0, "trash" to 356.0), "name" to "Top Dog", "tagline" to "snappy dogs by the boats", "cost" to 0.0, "difficulty" to "EASY", "color" to "#e8402a", "icon" to "hotdog", "tint" to "rgba(255,200,60,.14)", "main" to "hotdog", "food" to obj("name" to "Hot dog", "value" to 9.0), "toppings" to arr("ketchup", "mustard", "onion"), "cook" to obj("id" to "roller", "base" to "grill", "label" to "HOT DOG GRILL", "color" to "#e8402a", "produces" to "hotdog", "cookTime" to 3.0, "burnTime" to 6.5, "twist" to "flip", "flipWindow" to 3.8, "flipLabel" to "ROLL!"), "bar" to obj("label" to "SAUCE BAR", "color" to "#e8a01a")), "donut" to obj("layout" to obj("theme" to "tile", "cookLeft" to false, "plates" to 0.0, "drinks" to 458.0, "rack" to 648.0, "trash" to 804.0), "name" to "Glaze of Glory", "tagline" to "glazed rings on the boardwalk", "cost" to 1200.0, "difficulty" to "EASY", "color" to "#ff7ac0", "icon" to "donut", "tint" to "rgba(255,120,200,.16)", "main" to "donut", "food" to obj("name" to "Donut", "value" to 10.0), "toppings" to arr("chocolate", "pinkglaze", "sprinkles"), "cook" to obj("id" to "donutfryer", "base" to "fryer", "label" to "DONUT FRYER", "color" to "#ff7ac0", "produces" to "donut", "cookTime" to 3.2, "burnTime" to 5.8, "twist" to "flip", "flipWindow" to 3.4), "bar" to obj("label" to "GLAZE BAR", "color" to "#ff7ac0")), "sushi" to obj("layout" to obj("theme" to "wood", "cookLeft" to true, "plates" to 196.0, "drinks" to 10.0, "rack" to 650.0, "trash" to 806.0), "name" to "How We Roll", "tagline" to "fresh rolls on the water", "cost" to 7500.0, "difficulty" to "EXPERT", "color" to "#2fb8c8", "icon" to "sushi", "tint" to "rgba(40,120,200,.18)", "main" to "sushi", "food" to obj("name" to "Sushi roll", "value" to 16.0), "toppings" to arr("salmon", "avocado", "roe"), "cook" to obj("id" to "ricepot", "base" to "pot", "r" to 42.0, "label" to "SUSHI RICE", "color" to "#2fb8c8", "produces" to "sushi", "cookTime" to 4.6, "burnTime" to 7.0, "twist" to "stir", "stirAt" to 0.45, "stirWindow" to 2.2, "burntLabel" to "MUSHY", "startLabel" to "COOK", "wet" to true), "bar" to obj("label" to "FISH BAR", "color" to "#2fb8c8")))
         CONFIG.VIEW = obj("x" to 0.0, "y" to 0.0, "MAX_X" to 200.0, "MAX_Y" to 100.0)
         CONFIG.DRINKS_STATION = (CONFIG.STATIONS.find { _s, _ ->
@@ -201,16 +195,16 @@ object CONFIG {
     }
 
     fun fill(ctx: Ctx) {
-        val _t132 = CONFIG.VIEW
-        val x: Any? = _t132["x"]
-        val y: Double? = (_t132["y"] as Double?)
+        val _t126 = CONFIG.VIEW
+        val x: Any? = _t126["x"]
+        val y: Double? = (_t126["y"] as Double?)
         ctx.fillRect((-num(x)), (-num(y)), (CONFIG.W + (2.0 * num(x))), (CONFIG.H + (2.0 * num(y))))
     }
 
     fun cover(ctx: Ctx, cy: Double, f: () -> Unit) {
-        val _t133 = CONFIG.VIEW
-        val x: Any? = _t133["x"]
-        val y: Double? = (_t133["y"] as Double?)
+        val _t127 = CONFIG.VIEW
+        val x: Any? = _t127["x"]
+        val y: Double? = (_t127["y"] as Double?)
         val k: Double = maxOf((1.0 + ((2.0 * num(x)) / CONFIG.W)), ((cy + num(y)) / cy))
         ctx.save()
         if ((k > 1.0)) {
@@ -240,22 +234,22 @@ object CONFIG {
         val dx: Double = (L.d("drinks") - num(D!!["x"]))
         val shift: (Arr?) -> Arr = { a_: Arr? ->
             var a: Arr? = a_
-            a!!.map { _t140, _ ->
-                val _t141 = (_t140 as Arr)
-                val x: Double = _t141.d(0)
-                val y: Double = _t141.d(1)
-                val f: String? = (_t141[2] as String?)
+            a!!.map { _t134, _ ->
+                val _t135 = (_t134 as Arr)
+                val x: Double = _t135.d(0)
+                val y: Double = _t135.d(1)
+                val f: String? = (_t135[2] as String?)
                 arr((x + dx), y, f)
             }
         }
         val fl: Arr = CONFIG.flavorList()
-        val taps: Arr? = (if ((fl.len == 3.0)) (D!!["hardSlots"] as Arr?) else (D!!["slots"] as Arr?)!!.map { _t160, _i ->
-            val _t161 = (_t160 as Arr)
-            val x: Double = _t161.d(0)
-            val y: Double = _t161.d(1)
-            val f: String? = (_t161[2] as String?)
+        val taps: Arr? = (if ((fl.len == 3.0)) (D!!["hardSlots"] as Arr?) else (D!!["slots"] as Arr?)!!.map { _t154, _i ->
+            val _t155 = (_t154 as Arr)
+            val x: Double = _t155.d(0)
+            val y: Double = _t155.d(1)
+            val f: String? = (_t155[2] as String?)
             val i = num(_i)
-            arr(x, y, (fl[i] as String?).let { _t165 -> if (truthy(_t165)) _t165 else f })
+            arr(x, y, (fl[i] as String?).let { _t159 -> if (truthy(_t159)) _t159 else f })
         })
         val drinks: Obj = merged(D, obj("x" to L.d("drinks"), "slots" to shift(taps)))
         val list: Arr = arr(cook, drinks, merged(CONFIG.TRASH_STATION, obj("x" to L.d("trash"))))
@@ -277,15 +271,15 @@ object CONFIG {
     }
 
     fun reheatWord(): String {
-        return (obj("icecream" to "CHILL", "sushi" to "FRESHEN")[str((Save.data["shop"] as String?))] as String?).let { _t167 -> if (truthy(_t167)) _t167!! else "REHEAT" }
+        return (obj("icecream" to "CHILL", "sushi" to "FRESHEN")[str((Save.data["shop"] as String?))] as String?).let { _t161 -> if (truthy(_t161)) _t161!! else "REHEAT" }
     }
 
     fun coldBox(): String {
-        return (obj("icecream" to "FREEZER", "sushi" to "FRIDGE")[str((Save.data["shop"] as String?))] as String?).let { _t169 -> if (truthy(_t169)) _t169!! else "" }
+        return (obj("icecream" to "FREEZER", "sushi" to "FRIDGE")[str((Save.data["shop"] as String?))] as String?).let { _t163 -> if (truthy(_t163)) _t163!! else "" }
     }
 
     fun keeper(): String {
-        return CONFIG.coldBox().let { _t171 -> if (truthy(_t171)) _t171 else "WARMER" }
+        return CONFIG.coldBox().let { _t165 -> if (truthy(_t165)) _t165 else "WARMER" }
     }
 
     fun ruinKind(): String {
@@ -306,14 +300,14 @@ object CONFIG {
 
     fun shopUpgrades(): Arr {
         val su: Obj = ((CONFIG.SHOP_UPGRADES[str((Save.data["shop"] as String?))] as Obj?) ?: CONFIG.SHOP_UPGRADES.o("beach"))
-        val _t172 = ((CONFIG.WARMER_UPGRADES[str((Save.data["shop"] as String?))] as Arr?) ?: CONFIG.WARMER_UPGRADES.a("beach"))
-        val keep: String = _t172.s(0)
-        val bin: String = _t172.s(1)
-        val names: Obj = merged(su.o("names"), obj("keepwarm" to arr(keep, (if (truthy(CONFIG.coldBox())) "${(if ((CONFIG.coldBox() == "FREEZER")) "Freezer" else "Fridge")} food stays fresh longer" else CONFIG.UPGRADES.o("keepwarm").s("desc"))), "autobin" to arr(bin, CONFIG.UPGRADES.o("autobin").s("desc")), "pay" to arr((CONFIG.PAY_UPGRADES[str((Save.data["shop"] as String?))] as String?).let { _t180 -> if (truthy(_t180)) _t180!! else CONFIG.UPGRADES.o("pay").s("name") }, CONFIG.UPGRADES.o("pay").s("desc"))))
-        return CONFIG.UPGRADES.entries().map { _t181, _ ->
-            val _t182 = (_t181 as Arr)
-            val k: String = _t182.s(0)
-            val u: Obj = _t182.o(1)
+        val _t166 = ((CONFIG.WARMER_UPGRADES[str((Save.data["shop"] as String?))] as Arr?) ?: CONFIG.WARMER_UPGRADES.a("beach"))
+        val keep: String = _t166.s(0)
+        val bin: String = _t166.s(1)
+        val names: Obj = merged(su.o("names"), obj("keepwarm" to arr(keep, (if (truthy(CONFIG.coldBox())) "${(if ((CONFIG.coldBox() == "FREEZER")) "Freezer" else "Fridge")} food stays fresh longer" else CONFIG.UPGRADES.o("keepwarm").s("desc"))), "autobin" to arr(bin, CONFIG.UPGRADES.o("autobin").s("desc")), "pay" to arr((CONFIG.PAY_UPGRADES[str((Save.data["shop"] as String?))] as String?).let { _t174 -> if (truthy(_t174)) _t174!! else CONFIG.UPGRADES.o("pay").s("name") }, CONFIG.UPGRADES.o("pay").s("desc"))))
+        return CONFIG.UPGRADES.entries().map { _t175, _ ->
+            val _t176 = (_t175 as Arr)
+            val k: String = _t176.s(0)
+            val u: Obj = _t176.o(1)
             arr(k, merged(u, obj("name" to ((names[k] as Arr?)!![0] as String?), "desc" to ((names[k] as Arr?)!![1] as String?), "costs" to u.a("costs").map { _c, _ ->
                 val c = num(_c)
                 (floor(((c * su.d("costMult")) / 5.0) + 0.5) * 5.0)

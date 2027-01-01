@@ -18,11 +18,11 @@ object Daily {
     fun day(): Double = floor((Host.unixSeconds() / 60.0 + Host.zoneMinutes()) / 1440.0)
 
     fun taken(): Double {
-        return (Save.data["giftN"] as Double?).let { _t262 -> if (truthy(_t262)) num(_t262) else 0.0 }
+        return (Save.data["giftN"] as Double?).let { _t256 -> if (truthy(_t256)) num(_t256) else 0.0 }
     }
 
     fun ready(): Boolean {
-        val last: Double = (Save.data["giftDay"] as Double?).let { _t264 -> if (truthy(_t264)) num(_t264) else 0.0 }
+        val last: Double = (Save.data["giftDay"] as Double?).let { _t258 -> if (truthy(_t258)) num(_t258) else 0.0 }
         val now: Double = Daily.day()
         return ((now > last) || (now < (last - 1.0)))
     }

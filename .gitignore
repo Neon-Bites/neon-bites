@@ -8,6 +8,7 @@
 !/art3d/
 !/release.sh
 !/README.md
+!/.prettierrc.json
 !/.github/
 # secret signing key: never upload this
 *.keystore

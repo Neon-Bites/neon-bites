@@ -7,13 +7,9 @@ import com.neonbites.engine.*
 import kotlin.math.*
 
 object Art {
-    lateinit var C: Obj
-    lateinit var images: Obj
-    lateinit var THEMES: Obj
 
     fun setup() {
-        C = CONFIG.COLORS
-        images = obj()
+
     }
 
     fun rr(ctx: Ctx, x: Any?, y: Double?, w: Any?, h: Double?, r: Double) {

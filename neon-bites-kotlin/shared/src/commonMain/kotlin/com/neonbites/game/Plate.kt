@@ -35,7 +35,7 @@ class Plate(x: Double, y: Double, halfW: Double) : Entity() {
 
     override val ready: Boolean?
         get() {
-            return (if ((this.dish != null)) (!same(this.dish!!["id"], "burger")).let { _t439 -> if (truthy(_t439)) _t439 else (this.dish!!["patty"] as Boolean?) } else null)
+            return (if ((this.dish != null)) (!same(this.dish!!["id"], "burger")).let { _t433 -> if (truthy(_t433)) _t433 else (this.dish!!["patty"] as Boolean?) } else null)
         }
 
     val old: Boolean?
@@ -108,7 +108,6 @@ class Plate(x: Double, y: Double, halfW: Double) : Entity() {
     }
 
     override fun draw(ctx: Ctx, t: Double, game: Game?) {
-        val C: Obj = CONFIG.COLORS
         val x: Double = (num(this.x) + ((sin((t * 60.0)) * 6.0) * this.wiggle))
         val k: Double = minOf(1.0, (this.halfW / 52.0))
         ctx.save()

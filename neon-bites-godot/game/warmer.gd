@@ -182,7 +182,7 @@ func draw(ctx = null, t = null, game = null):
 	var x = (self.x + ox)
 	var y = self.y
 	var cold = (CONFIG.coldBox() != "")
-	SkinArt.Art_tray_2(ctx, x, y, self.w, self.h, CONFIG.keeper(), ("#2a9cf0" if G.t(cold) else "#ff7a1a"))
+	SkinArt.Art_tray(ctx, x, y, self.w, self.h, CONFIG.keeper(), ("#2a9cf0" if G.t(cold) else "#ff7a1a"))
 	Art.rr(ctx, (x + 10.0), (y + 28.0), (self.w - 20.0), 10.0, 5.0)
 	ctx.fillStyle = SkinArt.lin(ctx, 0.0, (y + 28.0), 0.0, (y + 38.0), [[0.0, "#c4ccd6"], [1.0, "#5a6474"]])
 	ctx.fill()

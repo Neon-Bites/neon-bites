@@ -73,9 +73,8 @@ func update(dt = null, _p1 = null, _p2 = null):
 
 func draw(ctx = null, t = null, game = null):
 	if self.drawPic(ctx, t, game) != false: return
-	var C = CONFIG.COLORS
 	var ox = ((sin((t * 60.0)) * 5.0) * self.wiggle)
-	SkinArt.Art_tray_2(ctx, (self.x + ox), self.y, self.w, self.h, self.label, self.color)
+	SkinArt.Art_tray(ctx, (self.x + ox), self.y, self.w, self.h, self.label, self.color)
 	var _t1 = func(s, i):
 		Art.ellipse(ctx, (s.get("x") + ox), (s.get("y") + 30.0), 20.0, 6.0, "rgba(0,0,0,.18)")
 		if (G.t(G.i(self.cups, i)) and (not G.t(G.i(self.cups, i).get("grab")))):

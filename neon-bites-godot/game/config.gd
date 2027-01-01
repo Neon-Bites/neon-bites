@@ -2,11 +2,9 @@
 class_name CONFIG
 extends RefCounted
 
-static var GAME_NAME
 static var W
 static var H
 static var CURRENCY
-static var LEVEL_TIME
 static var EARN
 static var starsAt
 static var INTRO
@@ -31,7 +29,6 @@ static var RACKS
 static var BASE_PLATES
 static var UPGRADES
 static var WARMER
-static var SPRITES
 static var COLORS
 static var SHOPS
 static var VIEW
@@ -57,11 +54,9 @@ static var MENU
 
 static func setup():
 	pass
-	GAME_NAME = "Neon Bites"
 	W = 960.0
 	H = 540.0
 	CURRENCY = "¤"
-	LEVEL_TIME = 60.0
 	EARN = 0.5
 	starsAt = [1.0, 1.75, 2.75]
 	INTRO = 2.6
@@ -86,8 +81,7 @@ static func setup():
 	BASE_PLATES = 2.0
 	UPGRADES = {"speed": {"name": "Turbo burners", "desc": "Everything cooks faster", "costs": [80.0, 180.0, 320.0], "mult": [1.0, 0.8, 0.65, 0.5]}, "plates": {"name": "Extra plate", "desc": "Assemble more at once", "costs": [100.0, 240.0]}, "value": {"name": "Premium menu", "desc": "Every item sells for more", "costs": [120.0, 260.0, 440.0]}, "refill": {"name": "Auto-refill", "desc": "Drink machine restarts itself", "costs": [160.0]}, "patience": {"name": "Comfy benches", "desc": "Customers wait 15% longer", "costs": [140.0, 300.0, 520.0], "mult": [1.0, 1.15, 1.3, 1.45]}, "tips": {"name": "Tip jar", "desc": "Happy customers tip more", "costs": [120.0, 280.0, 480.0]}, "nonstick": {"name": "Non-stick pans", "desc": "Food takes longer to burn", "costs": [140.0, 320.0], "mult": [1.0, 1.35, 1.7]}, "fever": {"name": "Party lights", "desc": "Fever (Double Tips) lasts +4s", "costs": [180.0, 400.0]}, "keepwarm": {"name": "Better warmer", "desc": "Warmer food lasts longer", "costs": [100.0, 220.0, 380.0], "mult": [1.0, 1.4, 1.8, 2.2]}, "autobin": {"name": "Auto-bin", "desc": "Spoiled food bins itself", "costs": [200.0]}, "pay": {"name": "Famous chef", "desc": "Customers pay 5% more", "costs": [180.0, 360.0, 640.0, 1040.0, 1600.0], "mult": [1.0, 1.05, 1.1, 1.15, 1.2, 1.25]}}
 	WARMER = {"fresh": 18.0, "cold": 9.0, "reheat": 1.8, "again": 9.0, "box": 1.5}
-	SPRITES = {}
-	COLORS = {"bg": "#14082b", "bg2": "#25104a", "pink": "#ff2e88", "cyan": "#22e4ff", "yellow": "#ffe14d", "purple": "#8a4fff", "green": "#39ff88", "red": "#ff3b3b", "white": "#ffffff", "ink": "#0b0418", "steel": "#3a3355", "steel2": "#4c4470"}
+	COLORS = {"pink": "#ff2e88", "cyan": "#22e4ff", "yellow": "#ffe14d", "green": "#39ff88", "red": "#ff3b3b", "white": "#ffffff", "ink": "#0b0418", "steel": "#3a3355"}
 	SHOPS = {"beach": {"layout": {"theme": "steel", "cookLeft": true, "plates": 0.0, "drinks": 458.0, "rack": 648.0, "trash": 804.0}, "name": "Bun Intended", "tagline": "build burgers bun-by-bun by the sea", "cost": 3200.0, "difficulty": "MEDIUM", "color": "#ff9a1a", "icon": "burger", "tint": null, "main": "burger", "food": {"name": "Smash burger", "value": 12.0}, "toppings": ["cheese", "lettuce", "tomato"], "cook": {"id": "grill", "label": "GRILL", "color": "#ff5a36", "produces": "patty", "cookTime": 4.0, "burnTime": 5.0, "twist": "flip", "flipWindow": 3.0}, "bar": {"label": "BURGER BAR", "color": "#e8822a", "gives": "bun"}}, "pizza": {"layout": {"theme": "stone", "cookLeft": false, "plates": 506.0, "drinks": 10.0, "rack": 200.0, "trash": 356.0}, "name": "Slice Slice Baby", "tagline": "wood-fired pizza on the pier", "cost": 2200.0, "difficulty": "MEDIUM", "color": "#e8262a", "icon": "pizza", "tint": "rgba(255,120,40,.18)", "main": "pizza", "food": {"name": "Pizza", "value": 11.0}, "toppings": ["pepperoni", "mushroom", "olive"], "cook": {"id": "oven", "base": "oven", "label": "PIZZA OVEN", "color": "#c0392b", "produces": "pizza", "cookTime": 4.5, "burnTime": 5.0, "twist": "flip", "flipWindow": 3.0, "flipLabel": "TURN!"}, "bar": {"label": "PIZZA TOPPINGS", "color": "#c0392b"}}, "taco": {"layout": {"theme": "tile", "cookLeft": true, "plates": 196.0, "drinks": 10.0, "rack": 650.0, "trash": 806.0}, "name": "Taco 'Bout It", "tagline": "spicy tacos on the cliffs", "cost": 4500.0, "difficulty": "HARD", "color": "#2fbf6a", "icon": "taco", "tint": "rgba(255,60,140,.14)", "foodShare": 0.8, "main": "taco", "food": {"name": "Street taco", "value": 13.0}, "toppings": ["salsa", "guac", "sourcream"], "cook": {"id": "plancha", "base": "grill", "label": "TACO GRILL", "color": "#ff5a36", "produces": "taco", "cookTime": 3.8, "burnTime": 4.5, "twist": "flip", "flipWindow": 2.6}, "bar": {"label": "TACO TOPPINGS", "color": "#2fbf6a"}}, "ramen": {"layout": {"theme": "wood", "cookLeft": false, "plates": 316.0, "drinks": 764.0, "rack": 10.0, "trash": 166.0}, "name": "Oodles of Noodles", "tagline": "midnight noodles in the harbour", "cost": 6000.0, "difficulty": "HARD", "color": "#ff2e88", "icon": "ramen", "tint": "rgba(80,40,160,.22)", "main": "ramen", "food": {"name": "Midnight ramen", "value": 14.0}, "toppings": ["egg", "nori", "pork"], "cook": {"id": "ramen", "base": "pot", "label": "RAMEN POT", "color": "#ff2e88", "r": 42.0, "produces": "ramen", "cookTime": 5.0, "burnTime": 8.0, "twist": "stir", "stirAt": 0.4, "stirWindow": 2.5, "burntLabel": "SOGGY", "startLabel": "BOIL", "wet": true}, "bar": {"label": "RAMEN TOPPINGS", "color": "#ff2e88"}}, "hotdog": {"layout": {"theme": "steel", "cookLeft": true, "plates": 506.0, "drinks": 10.0, "rack": 200.0, "trash": 356.0}, "name": "Top Dog", "tagline": "snappy dogs by the boats", "cost": 0.0, "difficulty": "EASY", "color": "#e8402a", "icon": "hotdog", "tint": "rgba(255,200,60,.14)", "main": "hotdog", "food": {"name": "Hot dog", "value": 9.0}, "toppings": ["ketchup", "mustard", "onion"], "cook": {"id": "roller", "base": "grill", "label": "HOT DOG GRILL", "color": "#e8402a", "produces": "hotdog", "cookTime": 3.0, "burnTime": 6.5, "twist": "flip", "flipWindow": 3.8, "flipLabel": "ROLL!"}, "bar": {"label": "SAUCE BAR", "color": "#e8a01a"}}, "donut": {"layout": {"theme": "tile", "cookLeft": false, "plates": 0.0, "drinks": 458.0, "rack": 648.0, "trash": 804.0}, "name": "Glaze of Glory", "tagline": "glazed rings on the boardwalk", "cost": 1200.0, "difficulty": "EASY", "color": "#ff7ac0", "icon": "donut", "tint": "rgba(255,120,200,.16)", "main": "donut", "food": {"name": "Donut", "value": 10.0}, "toppings": ["chocolate", "pinkglaze", "sprinkles"], "cook": {"id": "donutfryer", "base": "fryer", "label": "DONUT FRYER", "color": "#ff7ac0", "produces": "donut", "cookTime": 3.2, "burnTime": 5.8, "twist": "flip", "flipWindow": 3.4}, "bar": {"label": "GLAZE BAR", "color": "#ff7ac0"}}, "sushi": {"layout": {"theme": "wood", "cookLeft": true, "plates": 196.0, "drinks": 10.0, "rack": 650.0, "trash": 806.0}, "name": "How We Roll", "tagline": "fresh rolls on the water", "cost": 7500.0, "difficulty": "EXPERT", "color": "#2fb8c8", "icon": "sushi", "tint": "rgba(40,120,200,.18)", "main": "sushi", "food": {"name": "Sushi roll", "value": 16.0}, "toppings": ["salmon", "avocado", "roe"], "cook": {"id": "ricepot", "base": "pot", "r": 42.0, "label": "SUSHI RICE", "color": "#2fb8c8", "produces": "sushi", "cookTime": 4.6, "burnTime": 7.0, "twist": "stir", "stirAt": 0.45, "stirWindow": 2.2, "burntLabel": "MUSHY", "startLabel": "COOK", "wet": true}, "bar": {"label": "FISH BAR", "color": "#2fb8c8"}}}
 	VIEW = {"x": 0.0, "y": 0.0, "MAX_X": 200.0, "MAX_Y": 100.0}
 	var _t2 = func(s, _p1):

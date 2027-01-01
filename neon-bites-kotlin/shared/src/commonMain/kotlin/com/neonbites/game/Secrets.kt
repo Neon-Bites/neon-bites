@@ -345,10 +345,10 @@ object Secrets {
             ctx.strokeStyle = "rgba(255,255,255,.8)"
             ctx.stroke()
             ctx.restore()
-            for (_t235 in arr(arr(25.0, 0.9), arr(36.0, 0.5))) {
-                val _t236 = (_t235 as Arr)
-                val r: Double = _t236.d(0)
-                val a: Double = _t236.d(1)
+            for (_t229 in arr(arr(25.0, 0.9), arr(36.0, 0.5))) {
+                val _t230 = (_t229 as Arr)
+                val r: Double = _t230.d(0)
+                val a: Double = _t230.d(1)
                 ctx.beginPath()
                 ctx.ellipse(0.0, 14.0, r, 5.0, 0.0, 0.1, (PI - 0.1))
                 ctx.lineWidth = 3.0
@@ -430,9 +430,9 @@ object Secrets {
             Secrets.codes().forEach { _s, _i ->
                 val s = (_s as Obj)
                 val i = num(_i)
-                val _t237 = Secrets.bookSpot(i)
-                val x: Double = _t237.d(0)
-                val y: Double = _t237.d(1)
+                val _t231 = Secrets.bookSpot(i)
+                val x: Double = _t231.d(0)
+                val y: Double = _t231.d(1)
                 if ((Secrets.noted(s.s("id")) && !(Secrets.has(s.s("id"))))) {
                     UI.btn((x + 344.0), (y + 15.0), 80.0, 38.0, "USE", { Secrets.use(s.s("id")) }, "#39ff88", obj("size" to 20.0, "pulse" to true))
                 }
@@ -454,9 +454,9 @@ object Secrets {
         Secrets.codes().forEach { _s, _i ->
             val s = (_s as Obj)
             val i = num(_i)
-            val _t238 = Secrets.bookSpot(i)
-            val x: Double = _t238.d(0)
-            val y: Double = _t238.d(1)
+            val _t232 = Secrets.bookSpot(i)
+            val x: Double = _t232.d(0)
+            val y: Double = _t232.d(1)
             val used: Boolean = Secrets.has(s.s("id"))
             val got: Boolean = (used || Secrets.noted(s.s("id")))
             val ready: Boolean = (got && !used)
@@ -492,10 +492,10 @@ object Secrets {
             }
         }
         if ((key == "upgrades")) {
-            return CONFIG.shopUpgrades().every { _t239, _ ->
-                val _t240 = (_t239 as Arr)
-                val k: String? = (_t240[0] as String?)
-                val u: Obj = _t240.o(1)
+            return CONFIG.shopUpgrades().every { _t233, _ ->
+                val _t234 = (_t233 as Arr)
+                val k: String? = (_t234[0] as String?)
+                val u: Obj = _t234.o(1)
                 (Save.upg(k) >= u.a("costs").len)
             }
         }
@@ -536,10 +536,10 @@ object Secrets {
                 }
             }
             if ((c.s("key") == "upgrades")) {
-                for (_t241 in CONFIG.shopUpgrades()) {
-                    val _t242 = (_t241 as Arr)
-                    val k: String? = (_t242[0] as String?)
-                    val u: Obj = _t242.o(1)
+                for (_t235 in CONFIG.shopUpgrades()) {
+                    val _t236 = (_t235 as Arr)
+                    val k: String? = (_t236[0] as String?)
+                    val u: Obj = _t236.o(1)
                     if ((Save.upg(k) < u.a("costs").len)) {
                         Save.setUpg(k, u.a("costs").len)
                     }
@@ -598,9 +598,9 @@ object Secrets {
         Secrets.shown().forEach { _c, _i ->
             val c = (_c as Obj)
             val i = num(_i)
-            val _t243 = Secrets.spotOf(i)
-            val x: Double = _t243.d(0)
-            val y: Double = _t243.d(1)
+            val _t237 = Secrets.spotOf(i)
+            val x: Double = _t237.d(0)
+            val y: Double = _t237.d(1)
             val on: Boolean = (!c.b("once") && Secrets.on(c.s("key")))
             val spent: Boolean = (c.b("once") && Secrets.spent(c.s("key")))
             UI.btn((x + 194.0), (y + 38.0), 82.0, 36.0, (if (c.b("once")) (if (spent) "DONE" else "GET") else (if (on) "ON" else "OFF")), { Secrets.cheat(c) }, (if (c.b("once")) "#ffe14d" else (if (on) "#39ff88" else "#ffffff")), obj("size" to 19.0, "disabled" to spent))
@@ -622,9 +622,9 @@ object Secrets {
         Secrets.shown().forEach { _c, _i ->
             val c = (_c as Obj)
             val i = num(_i)
-            val _t244 = Secrets.spotOf(i)
-            val x: Double = _t244.d(0)
-            val y: Double = _t244.d(1)
+            val _t238 = Secrets.spotOf(i)
+            val x: Double = _t238.d(0)
+            val y: Double = _t238.d(1)
             GUI.card(ctx, x, y, 286.0, 82.0, (!c.b("once") && Secrets.on(c.s("key"))))
             UI.badge(ctx, (x + 36.0), (y + 41.0), c.s("icon"))
             GUI.fit(ctx, Secrets.cheatName(c), (x + 72.0), (y + 20.0), 18.0, 204.0, "#8a2ac8", "left")

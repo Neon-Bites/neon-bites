@@ -220,455 +220,296 @@ static func setup():
 			var py_2 = G.at(_t9, 1)
 			ctx_7.fillRect(px_2, py_2, 4.0, 3.0)
 		shine(ctx_7, -18.0, -14.0, 10.0, 4.0, 0.4)
-	var _t11 = func(ctx_8 = null, o_7 = null):
+	var _t12 = func(ctx_8 = null, o_7 = null):
 		var c_4 = (o_7.get("cook") if o_7.get("cook") != null else 1.0)
-		for dx_3 in [-16.0, 0.0, 16.0]:
-			ctx_8.save()
-			ctx_8.translate(dx_3, 0.0)
-			ctx_8.rotate((dx_3 * 0.01))
-			Art.rr(ctx_8, -9.0, -22.0, 18.0, 40.0, 7.0)
-			ctx_8.fillStyle = ("#2a1a10" if G.t(o_7.get("burnt")) else lin(ctx_8, 0.0, -22.0, 0.0, 18.0, [[0.0, Art.lerpColor("#fff0c0", "#ffc860", c_4)], [1.0, Art.lerpColor("#f2d090", "#c07020", c_4)]]))
-			ctx_8.fill()
-			ctx_8.lineWidth = 2.0
-			ctx_8.strokeStyle = OUT
-			ctx_8.stroke()
-			ctx_8.fillStyle = "#4caf3a"
-			ctx_8.fillRect(-4.0, -12.0, 3.0, 3.0)
-			ctx_8.fillRect(2.0, -2.0, 3.0, 3.0)
-			ctx_8.restore()
-		shine(ctx_8, -18.0, -14.0, 3.0, 8.0, 0.4)
-	var _t13 = func(ctx_9 = null):
-		ell(ctx_9, 0.0, -4.0, 44.0, 14.0, "#f6d36a", OUT)
-		ctx_9.strokeStyle = "#ffe58a"
-		ctx_9.lineWidth = 3.0
-		for i_4 in range(0, G.up(6.0)):
-			ctx_9.beginPath()
-			ctx_9.ellipse((-4.0 + (fmod(i_4, 3.0) * 6.0)), -6.0, (30.0 - (i_4 * 3.0)), (9.0 - i_4), (i_4 * 0.4), 0.0, (PI * 1.6))
-			ctx_9.stroke()
-		ell(ctx_9, 0.0, -8.0, 18.0, 7.0, "#e0402a")
-		for _t12 in [[-14.0, -10.0], [12.0, -8.0], [0.0, -14.0]]:
-			var mx = G.at(_t12, 0)
-			var my = G.at(_t12, 1)
-			ell(ctx_9, mx, my, 6.0, 5.0, rad(ctx_9, mx, my, 7.0, [[0.0, "#a86030"], [1.0, "#5a2a10"]], -2.0, -2.0))
-		ctx_9.beginPath()
-		ctx_9.moveTo(-45.0, -4.0)
-		ctx_9.lineTo(45.0, -4.0)
-		ctx_9.quadraticCurveTo(42.0, 34.0, 0.0, 34.0)
-		ctx_9.quadraticCurveTo(-42.0, 34.0, -45.0, -4.0)
-		ctx_9.fillStyle = lin(ctx_9, -45.0, 0.0, 45.0, 0.0, [[0.0, "#d8e2ea"], [0.35, "#ffffff"], [1.0, "#9aa8b6"]])
-		ctx_9.fill()
-		ctx_9.lineWidth = 2.5
-		ctx_9.strokeStyle = "#4a5464"
-		ctx_9.stroke()
-		ctx_9.strokeStyle = "#2e9a4a"
-		ctx_9.lineWidth = 3.0
-		ctx_9.beginPath()
-		ctx_9.moveTo(-34.0, 10.0)
-		ctx_9.lineTo(34.0, 10.0)
-		ctx_9.stroke()
-	var _t15 = func(ctx_10 = null, o_8 = null):
+		ctx_8.beginPath()
+		ctx_8.arc(0.0, 14.0, 40.0, PI, 0.0)
+		ctx_8.fillStyle = "#5ac83a"
+		ctx_8.fill()
+		ctx_8.beginPath()
+		ctx_8.arc(0.0, 18.0, 34.0, (PI * 1.05), (PI * 1.95))
+		ctx_8.fillStyle = ("#3a1a10" if G.t(o_7.get("burnt")) else Art.lerpColor("#c86a6a", "#7a3a1a", c_4))
+		ctx_8.lineTo(0.0, 18.0)
+		ctx_8.fill()
+		ell(ctx_8, 0.0, -8.0, 24.0, 8.0, "#7a3a1a")
+		var tops_4 = (o_7.get("tops") if G.t(o_7.get("tops")) else ["salsa", "guac"])
+		var _t11 = func(tp_3, k):
+			return Sprites.Art_topping(ctx_8, tp_3, (-14.0 + (k * 14.0)), (-12.0 - (fmod(k, 2.0) * 4.0)), 0.6)
+		G.forEach(tops_4, _t11)
+		ctx_8.beginPath()
+		ctx_8.arc(0.0, 18.0, 42.0, PI, 0.0)
+		ctx_8.arc(0.0, 18.0, 30.0, 0.0, PI, true)
+		ctx_8.closePath()
+		ctx_8.fillStyle = ("#2a1a10" if G.t(o_7.get("burnt")) else lin(ctx_8, 0.0, -24.0, 0.0, 18.0, [[0.0, Art.lerpColor("#fff0b0", "#ffd25a", c_4)], [1.0, Art.lerpColor("#f0d080", "#d8962a", c_4)]]))
+		ctx_8.fill()
+		ctx_8.lineWidth = 2.5
+		ctx_8.strokeStyle = OUT
+		ctx_8.stroke()
+		shine(ctx_8, -24.0, -6.0, 4.0, 9.0, 0.45)
+	var _t13 = func(ctx_9 = null, o_8 = null):
 		var c_5 = (o_8.get("cook") if o_8.get("cook") != null else 1.0)
-		ctx_10.beginPath()
-		ctx_10.arc(0.0, 14.0, 40.0, PI, 0.0)
-		ctx_10.fillStyle = "#5ac83a"
-		ctx_10.fill()
-		ctx_10.beginPath()
-		ctx_10.arc(0.0, 18.0, 34.0, (PI * 1.05), (PI * 1.95))
-		ctx_10.fillStyle = ("#3a1a10" if G.t(o_8.get("burnt")) else Art.lerpColor("#c86a6a", "#7a3a1a", c_5))
-		ctx_10.lineTo(0.0, 18.0)
-		ctx_10.fill()
-		ell(ctx_10, 0.0, -8.0, 24.0, 8.0, "#7a3a1a")
-		var tops_4 = (o_8.get("tops") if G.t(o_8.get("tops")) else ["salsa", "guac"])
-		var _t14 = func(tp_3, k):
-			return Sprites.Art_topping(ctx_10, tp_3, (-14.0 + (k * 14.0)), (-12.0 - (fmod(k, 2.0) * 4.0)), 0.6)
-		G.forEach(tops_4, _t14)
-		ctx_10.beginPath()
-		ctx_10.arc(0.0, 18.0, 42.0, PI, 0.0)
-		ctx_10.arc(0.0, 18.0, 30.0, 0.0, PI, true)
-		ctx_10.closePath()
-		ctx_10.fillStyle = ("#2a1a10" if G.t(o_8.get("burnt")) else lin(ctx_10, 0.0, -24.0, 0.0, 18.0, [[0.0, Art.lerpColor("#fff0b0", "#ffd25a", c_5)], [1.0, Art.lerpColor("#f0d080", "#d8962a", c_5)]]))
-		ctx_10.fill()
-		ctx_10.lineWidth = 2.5
-		ctx_10.strokeStyle = OUT
-		ctx_10.stroke()
-		shine(ctx_10, -24.0, -6.0, 4.0, 9.0, 0.45)
-	var _t16 = func(ctx_11 = null, o_9 = null):
-		var c_6 = (o_9.get("cook") if o_9.get("cook") != null else 1.0)
-		for i_5 in range(0, G.up(3.0)):
-			ctx_11.save()
-			ctx_11.translate((-14.0 + (i_5 * 14.0)), -8.0)
-			ctx_11.rotate(((i_5 - 1.0) * 0.22))
-			Art.rr(ctx_11, -6.0, -30.0, 12.0, 52.0, 6.0)
-			ctx_11.fillStyle = ("#2a1a10" if G.t(o_9.get("burnt")) else lin(ctx_11, -6.0, 0.0, 6.0, 0.0, [[0.0, Art.lerpColor("#f2d8a0", "#b8641a", c_6)], [0.5, Art.lerpColor("#fff0c8", "#e8a040", c_6)], [1.0, Art.lerpColor("#e0c080", "#8a4410", c_6)]]))
-			ctx_11.fill()
-			ctx_11.lineWidth = 2.0
-			ctx_11.strokeStyle = OUT
-			ctx_11.stroke()
-			ctx_11.strokeStyle = "rgba(90,40,10,.4)"
-			ctx_11.lineWidth = 1.5
-			ctx_11.beginPath()
-			ctx_11.moveTo(0.0, -26.0)
-			ctx_11.lineTo(0.0, 18.0)
-			ctx_11.stroke()
-			ctx_11.fillStyle = "#fff8"
-			for k_2 in range(0, G.up(4.0)):
-				ctx_11.fillRect((-3.0 + (fmod(k_2, 2.0) * 3.0)), (-22.0 + (k_2 * 10.0)), 2.0, 2.0)
-			ctx_11.restore()
-		if G.t(o_9.get("basket")):
-			return
-		ctx_11.beginPath()
-		ctx_11.moveTo(-30.0, 4.0)
-		ctx_11.lineTo(30.0, 4.0)
-		ctx_11.lineTo(22.0, 36.0)
-		ctx_11.lineTo(-22.0, 36.0)
-		ctx_11.closePath()
-		ctx_11.fillStyle = lin(ctx_11, -30.0, 0.0, 30.0, 0.0, [[0.0, "#1a8a4a"], [0.4, "#3ad07a"], [1.0, "#126a3a"]])
-		ctx_11.fill()
-		ctx_11.lineWidth = 2.5
-		ctx_11.strokeStyle = "#0a4a24"
-		ctx_11.stroke()
-	var _t18 = func(ctx_12 = null, o_10 = null):
-		var c_7 = (o_10.get("cook") if o_10.get("cook") != null else 1.0)
-		for _t17 in [[-20.0, 4.0, -0.2], [0.0, -4.0, 0.0], [20.0, 4.0, 0.2]]:
-			var gx = G.at(_t17, 0)
-			var gy = G.at(_t17, 1)
-			var rot = G.at(_t17, 2)
-			ctx_12.save()
-			ctx_12.translate(gx, gy)
-			ctx_12.rotate(rot)
-			ctx_12.beginPath()
-			ctx_12.moveTo(-16.0, 8.0)
-			ctx_12.quadraticCurveTo(-16.0, -20.0, 0.0, -20.0)
-			ctx_12.quadraticCurveTo(16.0, -20.0, 16.0, 8.0)
-			ctx_12.closePath()
-			ctx_12.fillStyle = ("#2a1a10" if G.t(o_10.get("burnt")) else lin(ctx_12, 0.0, -20.0, 0.0, 8.0, [[0.0, "#fff8ea"], [1.0, Art.lerpColor("#f2e6c8", "#d88a2a", c_7)]]))
-			ctx_12.fill()
-			ctx_12.lineWidth = 2.0
-			ctx_12.strokeStyle = OUT
-			ctx_12.stroke()
-			ctx_12.strokeStyle = "rgba(90,46,18,.5)"
-			ctx_12.lineWidth = 1.5
-			var k_3 = -2.0
-			while (k_3 <= 2.0):
-				ctx_12.beginPath()
-				ctx_12.moveTo((k_3 * 5.0), -18.0)
-				ctx_12.lineTo((k_3 * 4.0), -12.0)
-				ctx_12.stroke()
-				# next
-				k_3 += 1.0
-			ctx_12.restore()
-		shine(ctx_12, -6.0, -14.0, 5.0, 3.0, 0.5)
-	var _t19 = func(ctx_13 = null, o_11 = null):
-		var c_8 = (o_11.get("cook") if o_11.get("cook") != null else 1.0)
-		ctx_13.beginPath()
-		ctx_13.moveTo(0.0, -32.0)
-		ctx_13.quadraticCurveTo(10.0, -30.0, 30.0, 10.0)
-		ctx_13.quadraticCurveTo(34.0, 26.0, 16.0, 26.0)
-		ctx_13.lineTo(-16.0, 26.0)
-		ctx_13.quadraticCurveTo(-34.0, 26.0, -30.0, 10.0)
-		ctx_13.quadraticCurveTo(-10.0, -30.0, 0.0, -32.0)
-		ctx_13.closePath()
-		ctx_13.fillStyle = ("#8a7a60" if G.t(o_11.get("burnt")) else rad(ctx_13, 0.0, -4.0, 40.0, [[0.0, "#ffffff"], [1.0, Art.lerpColor("#e8e8f0", "#e6e0d0", c_8)]], -8.0, -10.0))
-		ctx_13.fill()
-		ctx_13.lineWidth = 2.5
-		ctx_13.strokeStyle = "#6a6a7a"
-		ctx_13.stroke()
-		Art.rr(ctx_13, -14.0, 4.0, 28.0, 22.0, 3.0)
-		ctx_13.fillStyle = "#1f3a2a"
-		ctx_13.fill()
-		shine(ctx_13, -10.0, -14.0, 6.0, 4.0, 0.7)
-	var _t20 = func(ctx_14 = null, o_12 = null):
-		var c_9 = (o_12.get("cook") if o_12.get("cook") != null else 1.0)
-		var tops_5 = (o_12.get("tops") if G.t(o_12.get("tops")) else ["ketchup", "mustard"])
-		ell(ctx_14, 0.0, 8.0, 44.0, 16.0, lin(ctx_14, 0.0, -8.0, 0.0, 24.0, [[0.0, "#ffd08a"], [1.0, "#c9792e"]]), OUT)
-		Art.rr(ctx_14, -42.0, -8.0, 84.0, 18.0, 9.0)
-		ctx_14.fillStyle = ("#2a1208" if G.t(o_12.get("burnt")) else lin(ctx_14, 0.0, -8.0, 0.0, 10.0, [[0.0, Art.lerpColor("#f4a0a0", "#d8603a", c_9)], [1.0, Art.lerpColor("#d88080", "#8a2a12", c_9)]]))
-		ctx_14.fill()
-		ctx_14.lineWidth = 2.0
-		ctx_14.strokeStyle = OUT
-		ctx_14.stroke()
-		ell(ctx_14, -16.0, -4.0, 14.0, 3.0, "rgba(255,255,255,.35)")
-		if (not G.t(o_12.get("burnt"))):
-			ctx_14.lineCap = "round"
-			ctx_14.lineWidth = 4.0
+		var tops_5 = (o_8.get("tops") if G.t(o_8.get("tops")) else ["ketchup", "mustard"])
+		ell(ctx_9, 0.0, 8.0, 44.0, 16.0, lin(ctx_9, 0.0, -8.0, 0.0, 24.0, [[0.0, "#ffd08a"], [1.0, "#c9792e"]]), OUT)
+		Art.rr(ctx_9, -42.0, -8.0, 84.0, 18.0, 9.0)
+		ctx_9.fillStyle = ("#2a1208" if G.t(o_8.get("burnt")) else lin(ctx_9, 0.0, -8.0, 0.0, 10.0, [[0.0, Art.lerpColor("#f4a0a0", "#d8603a", c_5)], [1.0, Art.lerpColor("#d88080", "#8a2a12", c_5)]]))
+		ctx_9.fill()
+		ctx_9.lineWidth = 2.0
+		ctx_9.strokeStyle = OUT
+		ctx_9.stroke()
+		ell(ctx_9, -16.0, -4.0, 14.0, 3.0, "rgba(255,255,255,.35)")
+		if (not G.t(o_8.get("burnt"))):
+			ctx_9.lineCap = "round"
+			ctx_9.lineWidth = 4.0
 			if G.includes(tops_5, "ketchup"):
-				ctx_14.strokeStyle = "#d8201a"
-				ctx_14.beginPath()
-				var i_6 = 0.0
-				while (i_6 <= 8.0):
-					ctx_14.lineTo((-34.0 + (i_6 * 8.5)), (-2.0 + (-4.0 if G.t(fmod(i_6, 2.0)) else 2.0)))
+				ctx_9.strokeStyle = "#d8201a"
+				ctx_9.beginPath()
+				var i_4 = 0.0
+				while (i_4 <= 8.0):
+					ctx_9.lineTo((-34.0 + (i_4 * 8.5)), (-2.0 + (-4.0 if G.t(fmod(i_4, 2.0)) else 2.0)))
 					# next
-					i_6 += 1.0
-				ctx_14.stroke()
+					i_4 += 1.0
+				ctx_9.stroke()
 			if G.includes(tops_5, "mustard"):
-				ctx_14.strokeStyle = "#ffd21a"
-				ctx_14.beginPath()
-				var i_7 = 0.0
-				while (i_7 <= 8.0):
-					ctx_14.lineTo((-34.0 + (i_7 * 8.5)), (2.0 + (2.0 if G.t(fmod(i_7, 2.0)) else -4.0)))
+				ctx_9.strokeStyle = "#ffd21a"
+				ctx_9.beginPath()
+				var i_5 = 0.0
+				while (i_5 <= 8.0):
+					ctx_9.lineTo((-34.0 + (i_5 * 8.5)), (2.0 + (2.0 if G.t(fmod(i_5, 2.0)) else -4.0)))
 					# next
-					i_7 += 1.0
-				ctx_14.stroke()
+					i_5 += 1.0
+				ctx_9.stroke()
 			if G.includes(tops_5, "onion"):
-				for i_8 in range(0, G.up(6.0)):
-					ell(ctx_14, (-26.0 + (i_8 * 10.0)), -8.0, 3.5, 2.5, "#fff4e8", "#c8a8d8", 1.0)
-	var _t21 = func(ctx_15 = null, o_13 = null):
-		var c_10 = (o_13.get("cook") if o_13.get("cook") != null else 1.0)
-		var tops_6 = (o_13.get("tops") if G.t(o_13.get("tops")) else ["pinkglaze", "sprinkles"])
-		ell(ctx_15, 0.0, 0.0, 40.0, 30.0, ("#2a1608" if G.t(o_13.get("burnt")) else rad(ctx_15, -8.0, -8.0, 44.0, [[0.0, Art.lerpColor("#fff0c8", "#f0b060", c_10)], [1.0, Art.lerpColor("#e8c890", "#b8681a", c_10)]])), OUT)
-		if (not G.t(o_13.get("burnt"))):
+				for i_6 in range(0, G.up(6.0)):
+					ell(ctx_9, (-26.0 + (i_6 * 10.0)), -8.0, 3.5, 2.5, "#fff4e8", "#c8a8d8", 1.0)
+	var _t14 = func(ctx_10 = null, o_9 = null):
+		var c_6 = (o_9.get("cook") if o_9.get("cook") != null else 1.0)
+		var tops_6 = (o_9.get("tops") if G.t(o_9.get("tops")) else ["pinkglaze", "sprinkles"])
+		ell(ctx_10, 0.0, 0.0, 40.0, 30.0, ("#2a1608" if G.t(o_9.get("burnt")) else rad(ctx_10, -8.0, -8.0, 44.0, [[0.0, Art.lerpColor("#fff0c8", "#f0b060", c_6)], [1.0, Art.lerpColor("#e8c890", "#b8681a", c_6)]])), OUT)
+		if (not G.t(o_9.get("burnt"))):
 			var glaze = ("#6a3a1a" if G.includes(tops_6, "chocolate") else ("#ff8ac8" if G.includes(tops_6, "pinkglaze") else null))
 			if G.t(glaze):
-				ctx_15.beginPath()
-				var i_9 = 0.0
-				while (i_9 <= 16.0):
-					var a = (((i_9 / 16.0) * PI) * 2.0)
-					var rr = (32.0 + (3.0 if G.t(fmod(i_9, 2.0)) else -1.0))
-					ctx_15.lineTo((cos(a) * rr), (((sin(a) * rr) * 0.72) - 2.0))
+				ctx_10.beginPath()
+				var i_7 = 0.0
+				while (i_7 <= 16.0):
+					var a = (((i_7 / 16.0) * PI) * 2.0)
+					var rr = (32.0 + (3.0 if G.t(fmod(i_7, 2.0)) else -1.0))
+					ctx_10.lineTo((cos(a) * rr), (((sin(a) * rr) * 0.72) - 2.0))
 					# next
-					i_9 += 1.0
-				ctx_15.fillStyle = glaze
-				ctx_15.fill()
+					i_7 += 1.0
+				ctx_10.fillStyle = glaze
+				ctx_10.fill()
 			if (G.includes(tops_6, "chocolate") and G.includes(tops_6, "pinkglaze")):
-				ctx_15.strokeStyle = "#ff8ac8"
-				ctx_15.lineWidth = 3.0
-				ctx_15.beginPath()
-				ctx_15.moveTo(-26.0, -10.0)
-				ctx_15.lineTo(-10.0, 6.0)
-				ctx_15.moveTo(4.0, -16.0)
-				ctx_15.lineTo(24.0, 4.0)
-				ctx_15.stroke()
+				ctx_10.strokeStyle = "#ff8ac8"
+				ctx_10.lineWidth = 3.0
+				ctx_10.beginPath()
+				ctx_10.moveTo(-26.0, -10.0)
+				ctx_10.lineTo(-10.0, 6.0)
+				ctx_10.moveTo(4.0, -16.0)
+				ctx_10.lineTo(24.0, 4.0)
+				ctx_10.stroke()
 			if G.includes(tops_6, "sprinkles"):
 				var cols = ["#ff3b6b", "#22c4ff", "#ffe14d", "#39d97a", "#ffffff"]
-				for i_10 in range(0, G.up(16.0)):
-					var a_2 = (i_10 * 2.4)
-					var rr_2 = (18.0 + (fmod(i_10, 3.0) * 5.0))
-					ctx_15.save()
-					ctx_15.translate((cos(a_2) * rr_2), (((sin(a_2) * rr_2) * 0.7) - 2.0))
-					ctx_15.rotate(a_2)
-					ctx_15.fillStyle = G.i(cols, fmod(i_10, 5.0))
-					ctx_15.fillRect(-3.0, -1.0, 6.0, 2.5)
-					ctx_15.restore()
-			shine(ctx_15, -18.0, -14.0, 9.0, 4.0, 0.5)
-		ell(ctx_15, 0.0, -1.0, 11.0, 8.0, "#00000000", OUT, 2.0)
-		ell(ctx_15, 0.0, -1.0, 10.0, 7.0, "rgba(90,46,18,.55)")
-	var _t22 = func(ctx_16 = null, o_14 = null):
-		var tops_7 = (o_14.get("tops") if G.t(o_14.get("tops")) else ["salmon", "avocado"])
-		ell(ctx_16, 0.0, 14.0, 46.0, 14.0, "#3a2414")
-		for dx_4 in [-24.0, 0.0, 24.0]:
-			ell(ctx_16, dx_4, 6.0, 13.0, 6.0, "#1f3a2a")
-			Art.rr(ctx_16, (dx_4 - 13.0), -10.0, 26.0, 16.0, 4.0)
-			ctx_16.fillStyle = "#1f3a2a"
-			ctx_16.fill()
-			ell(ctx_16, dx_4, -10.0, 13.0, 6.0, "#fbfbf4", "#1f3a2a", 2.0)
+				for i_8 in range(0, G.up(16.0)):
+					var a_2 = (i_8 * 2.4)
+					var rr_2 = (18.0 + (fmod(i_8, 3.0) * 5.0))
+					ctx_10.save()
+					ctx_10.translate((cos(a_2) * rr_2), (((sin(a_2) * rr_2) * 0.7) - 2.0))
+					ctx_10.rotate(a_2)
+					ctx_10.fillStyle = G.i(cols, fmod(i_8, 5.0))
+					ctx_10.fillRect(-3.0, -1.0, 6.0, 2.5)
+					ctx_10.restore()
+			shine(ctx_10, -18.0, -14.0, 9.0, 4.0, 0.5)
+		ell(ctx_10, 0.0, -1.0, 11.0, 8.0, "#00000000", OUT, 2.0)
+		ell(ctx_10, 0.0, -1.0, 10.0, 7.0, "rgba(90,46,18,.55)")
+	var _t15 = func(ctx_11 = null, o_10 = null):
+		var tops_7 = (o_10.get("tops") if G.t(o_10.get("tops")) else ["salmon", "avocado"])
+		ell(ctx_11, 0.0, 14.0, 46.0, 14.0, "#3a2414")
+		for dx_3 in [-24.0, 0.0, 24.0]:
+			ell(ctx_11, dx_3, 6.0, 13.0, 6.0, "#1f3a2a")
+			Art.rr(ctx_11, (dx_3 - 13.0), -10.0, 26.0, 16.0, 4.0)
+			ctx_11.fillStyle = "#1f3a2a"
+			ctx_11.fill()
+			ell(ctx_11, dx_3, -10.0, 13.0, 6.0, "#fbfbf4", "#1f3a2a", 2.0)
 			if G.includes(tops_7, "salmon"):
-				ell(ctx_16, (dx_4 - 3.0), -10.0, 5.0, 3.0, "#ff8a5a")
+				ell(ctx_11, (dx_3 - 3.0), -10.0, 5.0, 3.0, "#ff8a5a")
 			if G.includes(tops_7, "avocado"):
-				ell(ctx_16, (dx_4 + 4.0), -9.0, 3.5, 2.5, "#8ac83a")
+				ell(ctx_11, (dx_3 + 4.0), -9.0, 3.5, 2.5, "#8ac83a")
 			if G.includes(tops_7, "roe"):
-				for k_4 in range(0, G.up(4.0)):
-					Art.circle(ctx_16, ((dx_4 - 4.0) + (k_4 * 3.0)), (-12.0 + (fmod(k_4, 2.0) * 2.0)), 1.8, "#ff5a1a")
-	var _t24 = func(ctx_17 = null):
-		ell(ctx_17, 0.0, -4.0, 44.0, 14.0, rad(ctx_17, 0.0, -4.0, 46.0, [[0.0, "#d8402a"], [1.0, "#8a1a10"]], -10.0, -4.0), OUT)
-		for _t23 in [[-20.0, -6.0], [-6.0, -10.0], [10.0, -4.0], [22.0, -8.0], [0.0, 0.0]]:
-			var bx = G.at(_t23, 0)
-			var by = G.at(_t23, 1)
-			ell(ctx_17, bx, by, 5.0, 3.5, "#5a1a10")
-		ell(ctx_17, 8.0, -8.0, 12.0, 5.0, "#fff6e0")
-		ctx_17.fillStyle = "#3a9a3a"
-		ctx_17.fillRect(-14.0, -12.0, 4.0, 3.0)
-		ctx_17.fillRect(18.0, -4.0, 4.0, 3.0)
-		ctx_17.beginPath()
-		ctx_17.moveTo(-45.0, -4.0)
-		ctx_17.lineTo(45.0, -4.0)
-		ctx_17.quadraticCurveTo(42.0, 34.0, 0.0, 34.0)
-		ctx_17.quadraticCurveTo(-42.0, 34.0, -45.0, -4.0)
-		ctx_17.fillStyle = lin(ctx_17, -45.0, 0.0, 45.0, 0.0, [[0.0, "#c86a1a"], [0.35, "#ffb04a"], [1.0, "#9a4a0a"]])
-		ctx_17.fill()
-		ctx_17.lineWidth = 2.5
-		ctx_17.strokeStyle = "#5a2a0a"
-		ctx_17.stroke()
-		ctx_17.fillStyle = "#fff"
-		var i_11 = -3.0
-		while (i_11 <= 3.0):
-			ctx_17.fillRect(((i_11 * 10.0) - 2.0), 10.0, 4.0, 4.0)
-			# next
-			i_11 += 1.0
-		shine(ctx_17, -26.0, 6.0, 8.0, 4.0, 0.5)
-	G.o_assign(food, {"pizza": _t10, "garlic": _t11, "pasta": _t13, "taco": _t15, "churros": _t16, "gyoza": _t18, "onigiri": _t19, "hotdog": _t20, "donut": _t21, "sushi": _t22, "chili": _t24})
+				for k_2 in range(0, G.up(4.0)):
+					Art.circle(ctx_11, ((dx_3 - 4.0) + (k_2 * 3.0)), (-12.0 + (fmod(k_2, 2.0) * 2.0)), 1.8, "#ff5a1a")
+	G.o_assign(food, {"pizza": _t10, "taco": _t12, "hotdog": _t13, "donut": _t14, "sushi": _t15})
 	THEMES = {"steel": {"top": ["#f6f9fc", "#c2cbd6"], "well": ["#7f8b9b", "#c9d1db"], "front": ["#8792a2", "#4a5464"], "edge": "#3e4756", "trim": "#ffffff"}, "stone": {"top": ["#f6f0e8", "#d8cfc2"], "well": ["#6a5a4e", "#8a7868"], "front": ["#b0502e", "#6e2a14"], "edge": "#4a1e0e", "trim": "#f2d0a0"}, "tile": {"top": ["#fff6e0", "#f0d9a8"], "well": ["#3a7a8a", "#6ab0c0"], "front": ["#1f5aa8", "#123a72"], "edge": "#0e2a52", "trim": "#ffd23a"}, "wood": {"top": ["#d8a46a", "#a8703a"], "well": ["#3a2416", "#5a3a22"], "front": ["#6a3a1a", "#3a1e0a"], "edge": "#2a1408", "trim": "#e8c27a"}}
-	Art.THEMES = THEMES
 	OUT_2 = "#5a2e12"
 	DEFAULT = {"crepe": ["strawberry", "chocsauce"], "waffle": ["berries", "cream"], "kebab": ["onion", "tomato"], "dumpling": ["soy", "scallion"], "pho": ["basil", "lime"], "curry": ["naan", "coriander"], "fishchips": ["lemon", "peas"], "bbq": ["bbqsauce", "pickle"], "paella": ["shrimp", "lemon"], "icecream": ["cherry", "sprinkles"]}
-	var _t26 = func(ctx_18 = null, o_15 = null):
+	var _t17 = func(ctx_12 = null, o_11 = null):
+		ctx_12.beginPath()
+		ctx_12.moveTo(-40.0, 20.0)
+		ctx_12.quadraticCurveTo(-30.0, -26.0, 0.0, -30.0)
+		ctx_12.quadraticCurveTo(30.0, -26.0, 40.0, 20.0)
+		ctx_12.closePath()
+		ctx_12.fillStyle = cookCol(o_11, "#fff2cc", "#e8b060")
+		ctx_12.fill()
+		ctx_12.lineWidth = 2.5
+		ctx_12.strokeStyle = OUT_2
+		ctx_12.stroke()
+		ctx_12.fillStyle = "rgba(160,90,20,.35)"
+		for _t16 in [[-18.0, 4.0], [10.0, -10.0], [20.0, 10.0], [-4.0, -18.0]]:
+			var x_2 = G.at(_t16, 0)
+			var y_2 = G.at(_t16, 1)
+			ctx_12.beginPath()
+			ctx_12.arc(x_2, y_2, 3.0, 0.0, 7.0)
+			ctx_12.fill()
+		garnish(ctx_12, o_11, "crepe", [[-12.0, -6.0], [12.0, -4.0], [0.0, 8.0]])
+	var _t18 = func(ctx_13 = null, o_12 = null):
+		Art.rr(ctx_13, -38.0, -30.0, 76.0, 60.0, 10.0)
+		ctx_13.fillStyle = cookCol(o_12, "#fff0b0", "#e8a030")
+		ctx_13.fill()
+		ctx_13.lineWidth = 2.5
+		ctx_13.strokeStyle = OUT_2
+		ctx_13.stroke()
+		ctx_13.strokeStyle = "rgba(120,60,10,.45)"
+		ctx_13.lineWidth = 3.0
+		var i_9 = -2.0
+		while (i_9 <= 2.0):
+			ctx_13.beginPath()
+			ctx_13.moveTo((i_9 * 13.0), -28.0)
+			ctx_13.lineTo((i_9 * 13.0), 28.0)
+			ctx_13.stroke()
+			ctx_13.beginPath()
+			ctx_13.moveTo(-36.0, (i_9 * 11.0))
+			ctx_13.lineTo(36.0, (i_9 * 11.0))
+			ctx_13.stroke()
+			# next
+			i_9 += 1.0
+		garnish(ctx_13, o_12, "waffle", [[-14.0, -8.0], [12.0, -10.0], [0.0, 10.0]], 0.6)
+	var _t19 = func(ctx_14 = null, o_13 = null):
+		ctx_14.beginPath()
+		ctx_14.moveTo(-30.0, -30.0)
+		ctx_14.lineTo(30.0, -30.0)
+		ctx_14.lineTo(10.0, 34.0)
+		ctx_14.lineTo(-10.0, 34.0)
+		ctx_14.closePath()
+		ctx_14.fillStyle = "#f2dca8"
+		ctx_14.fill()
+		ctx_14.lineWidth = 2.5
+		ctx_14.strokeStyle = OUT_2
+		ctx_14.stroke()
+		ell_2(ctx_14, 0.0, -22.0, 26.0, 10.0, cookCol(o_13, "#d88070", "#7a3a1a"), OUT_2, 2.0)
+		for x_3 in [-14.0, 0.0, 14.0]:
+			ell_2(ctx_14, x_3, -24.0, 6.0, 4.0, cookCol(o_13, "#e8a090", "#9a4a20"))
+		garnish(ctx_14, o_13, "kebab", [[-12.0, -30.0], [12.0, -30.0], [0.0, -18.0]], 0.5)
+	var _t21 = func(ctx_15 = null, o_14 = null):
+		ell_2(ctx_15, 0.0, 14.0, 44.0, 14.0, "#c8a060", "#6a4a20")
+		for _t20 in [[-20.0, 0.0], [0.0, -8.0], [20.0, 0.0]]:
+			var x_4 = G.at(_t20, 0)
+			var y_3 = G.at(_t20, 1)
+			ctx_15.beginPath()
+			ctx_15.moveTo((x_4 - 15.0), (y_3 + 8.0))
+			ctx_15.quadraticCurveTo((x_4 - 15.0), (y_3 - 16.0), x_4, (y_3 - 16.0))
+			ctx_15.quadraticCurveTo((x_4 + 15.0), (y_3 - 16.0), (x_4 + 15.0), (y_3 + 8.0))
+			ctx_15.closePath()
+			ctx_15.fillStyle = ("#6a5a4a" if G.t(o_14.get("burnt")) else lin(ctx_15, 0.0, (y_3 - 16.0), 0.0, (y_3 + 8.0), [[0.0, "#ffffff"], [1.0, "#efe6d6"]]))
+			ctx_15.fill()
+			ctx_15.lineWidth = 2.0
+			ctx_15.strokeStyle = "#8a7a60"
+			ctx_15.stroke()
+		garnish(ctx_15, o_14, "dumpling", [[-24.0, 14.0], [24.0, 14.0], [0.0, 10.0]], 0.5)
+	var _t22 = func(ctx_16 = null, o_15 = null):
+		ell_2(ctx_16, 0.0, -4.0, 44.0, 14.0, rad(ctx_16, 0.0, -4.0, 46.0, [[0.0, "#f0c070"], [1.0, "#c08030"]], -10.0, -4.0), OUT_2)
+		ctx_16.strokeStyle = "#fff6dc"
+		ctx_16.lineWidth = 3.0
+		for i_10 in range(0, G.up(5.0)):
+			ctx_16.beginPath()
+			ctx_16.ellipse((-4.0 + (i_10 * 2.0)), -4.0, (26.0 - (i_10 * 4.0)), (7.0 - i_10), 0.2, 0.0, (PI * 1.5))
+			ctx_16.stroke()
+		garnish(ctx_16, o_15, "pho", [[-18.0, -8.0], [16.0, -8.0], [0.0, -2.0]], 0.6)
+		bowl(ctx_16, "#2a7a3a", "#5ad06a", "#1a5a2a")
+	var _t24 = func(ctx_17 = null, o_16 = null):
+		ell_2(ctx_17, 0.0, -4.0, 44.0, 14.0, rad(ctx_17, 0.0, -4.0, 46.0, [[0.0, "#ffb030"], [1.0, "#d86a10"]], -10.0, -4.0), OUT_2)
+		ell_2(ctx_17, 18.0, -6.0, 16.0, 7.0, "#fffaf0")
+		for _t23 in [[-20.0, -6.0], [-6.0, -2.0], [-14.0, -10.0]]:
+			var x_5 = G.at(_t23, 0)
+			var y_4 = G.at(_t23, 1)
+			ell_2(ctx_17, x_5, y_4, 5.0, 4.0, "#a85020")
+		garnish(ctx_17, o_16, "curry", [[-30.0, -14.0], [-4.0, -8.0], [10.0, -2.0]], 0.55)
+		bowl(ctx_17, "#c8a050", "#f0d080", "#8a6a20")
+	var _t25 = func(ctx_18 = null, o_17 = null):
 		ctx_18.beginPath()
-		ctx_18.moveTo(-40.0, 20.0)
-		ctx_18.quadraticCurveTo(-30.0, -26.0, 0.0, -30.0)
-		ctx_18.quadraticCurveTo(30.0, -26.0, 40.0, 20.0)
+		ctx_18.moveTo(-40.0, -6.0)
+		ctx_18.lineTo(40.0, -6.0)
+		ctx_18.lineTo(30.0, 34.0)
+		ctx_18.lineTo(-30.0, 34.0)
 		ctx_18.closePath()
-		ctx_18.fillStyle = cookCol(o_15, "#fff2cc", "#e8b060")
+		ctx_18.fillStyle = "#f4f0e0"
 		ctx_18.fill()
-		ctx_18.lineWidth = 2.5
+		ctx_18.lineWidth = 2.0
+		ctx_18.strokeStyle = "#8a8a7a"
+		ctx_18.stroke()
+		for i_11 in range(0, G.up(6.0)):
+			ctx_18.fillStyle = cookCol(o_17, "#fff5c4", "#f0b030")
+			ctx_18.fillRect((10.0 + (i_11 * 5.0)), (-28.0 + (fmod(i_11, 2.0) * 4.0)), 5.0, 26.0)
+		ctx_18.beginPath()
+		ctx_18.ellipse(-10.0, -10.0, 26.0, 13.0, -0.2, 0.0, 7.0)
+		ctx_18.fillStyle = cookCol(o_17, "#fff0b0", "#d8902a")
+		ctx_18.fill()
+		ctx_18.lineWidth = 2.0
 		ctx_18.strokeStyle = OUT_2
 		ctx_18.stroke()
-		ctx_18.fillStyle = "rgba(160,90,20,.35)"
-		for _t25 in [[-18.0, 4.0], [10.0, -10.0], [20.0, 10.0], [-4.0, -18.0]]:
-			var x_2 = G.at(_t25, 0)
-			var y_2 = G.at(_t25, 1)
-			ctx_18.beginPath()
-			ctx_18.arc(x_2, y_2, 3.0, 0.0, 7.0)
-			ctx_18.fill()
-		garnish(ctx_18, o_15, "crepe", [[-12.0, -6.0], [12.0, -4.0], [0.0, 8.0]])
-	var _t27 = func(ctx_19 = null, o_16 = null):
-		Art.rr(ctx_19, -38.0, -30.0, 76.0, 60.0, 10.0)
-		ctx_19.fillStyle = cookCol(o_16, "#fff0b0", "#e8a030")
+		garnish(ctx_18, o_17, "fishchips", [[-24.0, -16.0], [-4.0, -22.0], [20.0, 8.0]], 0.5)
+	var _t26 = func(ctx_19 = null, o_18 = null):
+		Art.rr(ctx_19, -42.0, -8.0, 84.0, 30.0, 8.0)
+		ctx_19.fillStyle = "#c8905a"
 		ctx_19.fill()
-		ctx_19.lineWidth = 2.5
+		ctx_19.lineWidth = 2.0
 		ctx_19.strokeStyle = OUT_2
 		ctx_19.stroke()
-		ctx_19.strokeStyle = "rgba(120,60,10,.45)"
-		ctx_19.lineWidth = 3.0
-		var i_12 = -2.0
-		while (i_12 <= 2.0):
-			ctx_19.beginPath()
-			ctx_19.moveTo((i_12 * 13.0), -28.0)
-			ctx_19.lineTo((i_12 * 13.0), 28.0)
-			ctx_19.stroke()
-			ctx_19.beginPath()
-			ctx_19.moveTo(-36.0, (i_12 * 11.0))
-			ctx_19.lineTo(36.0, (i_12 * 11.0))
-			ctx_19.stroke()
-			# next
-			i_12 += 1.0
-		garnish(ctx_19, o_16, "waffle", [[-14.0, -8.0], [12.0, -10.0], [0.0, 10.0]], 0.6)
-	var _t28 = func(ctx_20 = null, o_17 = null):
-		ctx_20.beginPath()
-		ctx_20.moveTo(-30.0, -30.0)
-		ctx_20.lineTo(30.0, -30.0)
-		ctx_20.lineTo(10.0, 34.0)
-		ctx_20.lineTo(-10.0, 34.0)
-		ctx_20.closePath()
-		ctx_20.fillStyle = "#f2dca8"
-		ctx_20.fill()
-		ctx_20.lineWidth = 2.5
-		ctx_20.strokeStyle = OUT_2
-		ctx_20.stroke()
-		ell_2(ctx_20, 0.0, -22.0, 26.0, 10.0, cookCol(o_17, "#d88070", "#7a3a1a"), OUT_2, 2.0)
-		for x_3 in [-14.0, 0.0, 14.0]:
-			ell_2(ctx_20, x_3, -24.0, 6.0, 4.0, cookCol(o_17, "#e8a090", "#9a4a20"))
-		garnish(ctx_20, o_17, "kebab", [[-12.0, -30.0], [12.0, -30.0], [0.0, -18.0]], 0.5)
-	var _t30 = func(ctx_21 = null, o_18 = null):
-		ell_2(ctx_21, 0.0, 14.0, 44.0, 14.0, "#c8a060", "#6a4a20")
-		for _t29 in [[-20.0, 0.0], [0.0, -8.0], [20.0, 0.0]]:
-			var x_4 = G.at(_t29, 0)
-			var y_3 = G.at(_t29, 1)
-			ctx_21.beginPath()
-			ctx_21.moveTo((x_4 - 15.0), (y_3 + 8.0))
-			ctx_21.quadraticCurveTo((x_4 - 15.0), (y_3 - 16.0), x_4, (y_3 - 16.0))
-			ctx_21.quadraticCurveTo((x_4 + 15.0), (y_3 - 16.0), (x_4 + 15.0), (y_3 + 8.0))
-			ctx_21.closePath()
-			ctx_21.fillStyle = ("#6a5a4a" if G.t(o_18.get("burnt")) else lin(ctx_21, 0.0, (y_3 - 16.0), 0.0, (y_3 + 8.0), [[0.0, "#ffffff"], [1.0, "#efe6d6"]]))
-			ctx_21.fill()
-			ctx_21.lineWidth = 2.0
-			ctx_21.strokeStyle = "#8a7a60"
-			ctx_21.stroke()
-		garnish(ctx_21, o_18, "dumpling", [[-24.0, 14.0], [24.0, 14.0], [0.0, 10.0]], 0.5)
-	var _t31 = func(ctx_22 = null, o_19 = null):
-		ell_2(ctx_22, 0.0, -4.0, 44.0, 14.0, rad(ctx_22, 0.0, -4.0, 46.0, [[0.0, "#f0c070"], [1.0, "#c08030"]], -10.0, -4.0), OUT_2)
-		ctx_22.strokeStyle = "#fff6dc"
-		ctx_22.lineWidth = 3.0
-		for i_13 in range(0, G.up(5.0)):
-			ctx_22.beginPath()
-			ctx_22.ellipse((-4.0 + (i_13 * 2.0)), -4.0, (26.0 - (i_13 * 4.0)), (7.0 - i_13), 0.2, 0.0, (PI * 1.5))
-			ctx_22.stroke()
-		garnish(ctx_22, o_19, "pho", [[-18.0, -8.0], [16.0, -8.0], [0.0, -2.0]], 0.6)
-		bowl(ctx_22, "#2a7a3a", "#5ad06a", "#1a5a2a")
-	var _t33 = func(ctx_23 = null, o_20 = null):
-		ell_2(ctx_23, 0.0, -4.0, 44.0, 14.0, rad(ctx_23, 0.0, -4.0, 46.0, [[0.0, "#ffb030"], [1.0, "#d86a10"]], -10.0, -4.0), OUT_2)
-		ell_2(ctx_23, 18.0, -6.0, 16.0, 7.0, "#fffaf0")
-		for _t32 in [[-20.0, -6.0], [-6.0, -2.0], [-14.0, -10.0]]:
-			var x_5 = G.at(_t32, 0)
-			var y_4 = G.at(_t32, 1)
-			ell_2(ctx_23, x_5, y_4, 5.0, 4.0, "#a85020")
-		garnish(ctx_23, o_20, "curry", [[-30.0, -14.0], [-4.0, -8.0], [10.0, -2.0]], 0.55)
-		bowl(ctx_23, "#c8a050", "#f0d080", "#8a6a20")
-	var _t34 = func(ctx_24 = null, o_21 = null):
-		ctx_24.beginPath()
-		ctx_24.moveTo(-40.0, -6.0)
-		ctx_24.lineTo(40.0, -6.0)
-		ctx_24.lineTo(30.0, 34.0)
-		ctx_24.lineTo(-30.0, 34.0)
-		ctx_24.closePath()
-		ctx_24.fillStyle = "#f4f0e0"
-		ctx_24.fill()
-		ctx_24.lineWidth = 2.0
-		ctx_24.strokeStyle = "#8a8a7a"
-		ctx_24.stroke()
-		for i_14 in range(0, G.up(6.0)):
-			ctx_24.fillStyle = cookCol(o_21, "#fff5c4", "#f0b030")
-			ctx_24.fillRect((10.0 + (i_14 * 5.0)), (-28.0 + (fmod(i_14, 2.0) * 4.0)), 5.0, 26.0)
-		ctx_24.beginPath()
-		ctx_24.ellipse(-10.0, -10.0, 26.0, 13.0, -0.2, 0.0, 7.0)
-		ctx_24.fillStyle = cookCol(o_21, "#fff0b0", "#d8902a")
-		ctx_24.fill()
-		ctx_24.lineWidth = 2.0
-		ctx_24.strokeStyle = OUT_2
-		ctx_24.stroke()
-		garnish(ctx_24, o_21, "fishchips", [[-24.0, -16.0], [-4.0, -22.0], [20.0, 8.0]], 0.5)
-	var _t35 = func(ctx_25 = null, o_22 = null):
-		Art.rr(ctx_25, -42.0, -8.0, 84.0, 30.0, 8.0)
-		ctx_25.fillStyle = "#c8905a"
-		ctx_25.fill()
-		ctx_25.lineWidth = 2.0
-		ctx_25.strokeStyle = OUT_2
-		ctx_25.stroke()
-		Art.rr(ctx_25, -34.0, -24.0, 68.0, 26.0, 12.0)
-		ctx_25.fillStyle = cookCol(o_22, "#d88070", "#6a2a10")
-		ctx_25.fill()
-		ctx_25.lineWidth = 2.5
-		ctx_25.strokeStyle = "#3a1206"
-		ctx_25.stroke()
-		ctx_25.strokeStyle = "#fff4e0"
-		ctx_25.lineWidth = 4.0
+		Art.rr(ctx_19, -34.0, -24.0, 68.0, 26.0, 12.0)
+		ctx_19.fillStyle = cookCol(o_18, "#d88070", "#6a2a10")
+		ctx_19.fill()
+		ctx_19.lineWidth = 2.5
+		ctx_19.strokeStyle = "#3a1206"
+		ctx_19.stroke()
+		ctx_19.strokeStyle = "#fff4e0"
+		ctx_19.lineWidth = 4.0
 		for x_6 in [-20.0, -6.0, 8.0, 22.0]:
-			ctx_25.beginPath()
-			ctx_25.moveTo(x_6, -26.0)
-			ctx_25.lineTo(x_6, -30.0)
-			ctx_25.stroke()
-		garnish(ctx_25, o_22, "bbq", [[-14.0, -12.0], [24.0, 8.0], [-26.0, 8.0]], 0.55)
-	var _t37 = func(ctx_26 = null, o_23 = null):
-		ell_2(ctx_26, 0.0, 4.0, 46.0, 26.0, "#3a3a3a", "#111")
+			ctx_19.beginPath()
+			ctx_19.moveTo(x_6, -26.0)
+			ctx_19.lineTo(x_6, -30.0)
+			ctx_19.stroke()
+		garnish(ctx_19, o_18, "bbq", [[-14.0, -12.0], [24.0, 8.0], [-26.0, 8.0]], 0.55)
+	var _t28 = func(ctx_20 = null, o_19 = null):
+		ell_2(ctx_20, 0.0, 4.0, 46.0, 26.0, "#3a3a3a", "#111")
 		for x_7 in [-50.0, 50.0]:
-			ctx_26.fillStyle = "#3a3a3a"
-			ctx_26.fillRect((x_7 - 6.0), 0.0, 12.0, 6.0)
-		ell_2(ctx_26, 0.0, 2.0, 40.0, 21.0, ("#5a3a10" if G.t(o_23.get("burnt")) else rad(ctx_26, 0.0, 0.0, 40.0, [[0.0, "#ffd23a"], [1.0, "#f0a010"]])))
-		ctx_26.fillStyle = "#e8402a"
-		for _t36 in [[-20.0, 6.0], [14.0, -6.0], [24.0, 10.0], [-8.0, -10.0]]:
-			var x_8 = G.at(_t36, 0)
-			var y_5 = G.at(_t36, 1)
-			ctx_26.fillRect(x_8, y_5, 6.0, 3.0)
-		garnish(ctx_26, o_23, "paella", [[-16.0, -2.0], [16.0, 4.0], [0.0, 12.0]], 0.6)
-	var _t39 = func(ctx_27 = null, o_24 = null):
-		ctx_27.beginPath()
-		ctx_27.moveTo(-36.0, 0.0)
-		ctx_27.lineTo(36.0, 0.0)
-		ctx_27.lineTo(26.0, 34.0)
-		ctx_27.lineTo(-26.0, 34.0)
-		ctx_27.closePath()
-		ctx_27.fillStyle = lin(ctx_27, -36.0, 0.0, 36.0, 0.0, [[0.0, "#c8e8ff"], [0.4, "#ffffff"], [1.0, "#9ac8e8"]])
-		ctx_27.fill()
-		ctx_27.lineWidth = 2.5
-		ctx_27.strokeStyle = "#4a7a9a"
-		ctx_27.stroke()
-		var c_11 = (o_24.get("cook") if o_24.get("cook") != null else 1.0)
-		var melt = o_24.get("burnt")
-		for _t38 in [[-14.0, -8.0, "#ffb0d0"], [14.0, -8.0, "#fff4dc"], [0.0, -24.0, "#a8e0ff"]]:
-			var x_9 = G.at(_t38, 0)
-			var y_6 = G.at(_t38, 1)
-			var col = G.at(_t38, 2)
-			ell_2(ctx_27, x_9, (y_6 + (10.0 if G.t(melt) else 0.0)), (17.0 * (0.6 + (0.4 * c_11))), ((8.0 if G.t(melt) else 15.0) * (0.6 + (0.4 * c_11))), col, "rgba(0,0,0,.25)", 1.5)
-		garnish(ctx_27, o_24, "icecream", [[0.0, -40.0], [-12.0, -14.0], [12.0, -18.0]], 0.55)
-	F = {"crepe": _t26, "waffle": _t27, "kebab": _t28, "dumpling": _t30, "pho": _t31, "curry": _t33, "fishchips": _t34, "bbq": _t35, "paella": _t37, "icecream": _t39}
+			ctx_20.fillStyle = "#3a3a3a"
+			ctx_20.fillRect((x_7 - 6.0), 0.0, 12.0, 6.0)
+		ell_2(ctx_20, 0.0, 2.0, 40.0, 21.0, ("#5a3a10" if G.t(o_19.get("burnt")) else rad(ctx_20, 0.0, 0.0, 40.0, [[0.0, "#ffd23a"], [1.0, "#f0a010"]])))
+		ctx_20.fillStyle = "#e8402a"
+		for _t27 in [[-20.0, 6.0], [14.0, -6.0], [24.0, 10.0], [-8.0, -10.0]]:
+			var x_8 = G.at(_t27, 0)
+			var y_5 = G.at(_t27, 1)
+			ctx_20.fillRect(x_8, y_5, 6.0, 3.0)
+		garnish(ctx_20, o_19, "paella", [[-16.0, -2.0], [16.0, 4.0], [0.0, 12.0]], 0.6)
+	var _t30 = func(ctx_21 = null, o_20 = null):
+		ctx_21.beginPath()
+		ctx_21.moveTo(-36.0, 0.0)
+		ctx_21.lineTo(36.0, 0.0)
+		ctx_21.lineTo(26.0, 34.0)
+		ctx_21.lineTo(-26.0, 34.0)
+		ctx_21.closePath()
+		ctx_21.fillStyle = lin(ctx_21, -36.0, 0.0, 36.0, 0.0, [[0.0, "#c8e8ff"], [0.4, "#ffffff"], [1.0, "#9ac8e8"]])
+		ctx_21.fill()
+		ctx_21.lineWidth = 2.5
+		ctx_21.strokeStyle = "#4a7a9a"
+		ctx_21.stroke()
+		var c_7 = (o_20.get("cook") if o_20.get("cook") != null else 1.0)
+		var melt = o_20.get("burnt")
+		for _t29 in [[-14.0, -8.0, "#ffb0d0"], [14.0, -8.0, "#fff4dc"], [0.0, -24.0, "#a8e0ff"]]:
+			var x_9 = G.at(_t29, 0)
+			var y_6 = G.at(_t29, 1)
+			var col = G.at(_t29, 2)
+			ell_2(ctx_21, x_9, (y_6 + (10.0 if G.t(melt) else 0.0)), (17.0 * (0.6 + (0.4 * c_7))), ((8.0 if G.t(melt) else 15.0) * (0.6 + (0.4 * c_7))), col, "rgba(0,0,0,.25)", 1.5)
+		garnish(ctx_21, o_20, "icecream", [[0.0, -40.0], [-12.0, -14.0], [12.0, -18.0]], 0.55)
+	F = {"crepe": _t17, "waffle": _t18, "kebab": _t19, "dumpling": _t21, "pho": _t22, "curry": _t24, "fishchips": _t25, "bbq": _t26, "paella": _t28, "icecream": _t30}
 	ICON = {"strawberry": ["berry", "#e8262a", "#ffe14d"], "banana": ["slice", "#fff3a0", "#e8c62a"], "chocsauce": ["drizzle", "#5a2a10", "#3a1a08"], "berries": ["dots", "#4a3ac8", "#e8262a"], "cream": ["swirl", "#ffffff", "#d8dee8"], "syrup": ["drizzle", "#d8901a", "#a8600a"], "chilli": ["pepper", "#e8201a", "#3a9a3a"], "soy": ["drop", "#3a1a08", "#1a0a04"], "chillioil": ["drop", "#e8401a", "#a8200a"], "scallion": ["rings", "#5ad04a", "#2a8a1a"], "basil": ["leaf", "#3aa83a", "#1a6a1a"], "lime": ["slice", "#9ae04a", "#4a9a1a"], "beef": ["strip", "#a8505a", "#6a2a2a"], "naan": ["flat", "#f0d090", "#c08a3a"], "coriander": ["leaf", "#4ac84a", "#2a8a2a"], "yogurt": ["swirl", "#fffaf0", "#e8e0d0"], "lemon": ["slice", "#fff07a", "#e8c62a"], "peas": ["dots", "#6ad04a", "#3a9a2a"], "tartar": ["swirl", "#f4f0d8", "#c8c0a0"], "bbqsauce": ["drizzle", "#6a1a0a", "#3a0a04"], "coleslaw": ["shred", "#f4f0e0", "#e8a050"], "pickle": ["slice", "#7ab03a", "#4a7a1a"], "shrimp": ["shrimp", "#ff8a5a", "#d8502a"], "mussel": ["shell", "#2a2a4a", "#ff9a5a"], "cherry": ["cherry", "#d8101a", "#3a9a3a"]}
 
 static func lin(_ctx = null, x0 = null, y0 = null, x1 = null, y1 = null, stops = null):
@@ -698,11 +539,6 @@ static func shine(ctx = null, x = null, y = null, rx = null, ry = null, a = null
 static func Art_food(ctx = null, id = null, x = null, y = null, s = null, opts = null):
 	if s == null: s = 1.0
 	if opts == null: opts = {}
-	var img = G.i(Art.images, id)
-	if G.t(img):
-		var w = (90.0 * s)
-		ctx.drawImage(img, (x - (w / 2.0)), (y - (w / 2.0)), w, w)
-		return
 	if (not G.t(G.i(food, id))):
 		return
 	ctx.save()
@@ -879,6 +715,46 @@ static func Art_noodles(ctx = null, x = null, y = null, r = null, soggy = null):
 		ctx.stroke()
 	ctx.restore()
 
+static func palm(ctx = null, x = null, y = null, h = null, lean = null, t = null):
+	ctx.save()
+	ctx.translate(x, y)
+	ctx.strokeStyle = "#9a6a3a"
+	ctx.lineWidth = 9.0
+	ctx.lineCap = "round"
+	ctx.beginPath()
+	ctx.moveTo(0.0, 0.0)
+	ctx.quadraticCurveTo((lean * 0.4), ((-h) * 0.6), lean, (-h))
+	ctx.stroke()
+	ctx.translate(lean, (-h))
+	var sway = (sin(((t * 0.8) + x)) * 0.05)
+	for i in range(0, G.up(7.0)):
+		var a = ((((-PI) / 2.0) + ((i - 3.0) * 0.5)) + sway)
+		ctx.save()
+		ctx.rotate((a + (PI / 2.0)))
+		ctx.fillStyle = ("#2f9a3a" if G.t(fmod(i, 2.0)) else "#3fbf4a")
+		ctx.beginPath()
+		ctx.moveTo(0.0, 0.0)
+		ctx.quadraticCurveTo(22.0, -24.0, 6.0, -58.0)
+		ctx.quadraticCurveTo(-10.0, -26.0, 0.0, 0.0)
+		ctx.fill()
+		ctx.restore()
+	ctx.restore()
+
+static func umbrella(ctx = null, x = null, y = null, r = null, c1 = null, c2 = null):
+	ctx.strokeStyle = "#ddd"
+	ctx.lineWidth = 3.0
+	ctx.beginPath()
+	ctx.moveTo(x, y)
+	ctx.lineTo(x, (y + (r * 1.4)))
+	ctx.stroke()
+	for i in range(0, G.up(6.0)):
+		ctx.beginPath()
+		ctx.moveTo(x, y)
+		ctx.arc(x, (y + (r * 0.35)), r, (PI + ((i * PI) / 6.0)), (PI + (((i + 1.0) * PI) / 6.0)))
+		ctx.closePath()
+		ctx.fillStyle = (c1 if G.t(fmod(i, 2.0)) else c2)
+		ctx.fill()
+
 static func Art_person(ctx = null, x = null, y = null, look = null, mood = null, t = null):
 	ctx.save()
 	ctx.translate(x, y)
@@ -950,46 +826,6 @@ static func Art_person(ctx = null, x = null, y = null, look = null, mood = null,
 		Sprites.Art_text(ctx, "💢", 34.0, -44.0, 26.0, "#ff3b3b")
 	ctx.restore()
 
-static func palm(ctx = null, x = null, y = null, h = null, lean = null, t = null):
-	ctx.save()
-	ctx.translate(x, y)
-	ctx.strokeStyle = "#9a6a3a"
-	ctx.lineWidth = 9.0
-	ctx.lineCap = "round"
-	ctx.beginPath()
-	ctx.moveTo(0.0, 0.0)
-	ctx.quadraticCurveTo((lean * 0.4), ((-h) * 0.6), lean, (-h))
-	ctx.stroke()
-	ctx.translate(lean, (-h))
-	var sway = (sin(((t * 0.8) + x)) * 0.05)
-	for i in range(0, G.up(7.0)):
-		var a = ((((-PI) / 2.0) + ((i - 3.0) * 0.5)) + sway)
-		ctx.save()
-		ctx.rotate((a + (PI / 2.0)))
-		ctx.fillStyle = ("#2f9a3a" if G.t(fmod(i, 2.0)) else "#3fbf4a")
-		ctx.beginPath()
-		ctx.moveTo(0.0, 0.0)
-		ctx.quadraticCurveTo(22.0, -24.0, 6.0, -58.0)
-		ctx.quadraticCurveTo(-10.0, -26.0, 0.0, 0.0)
-		ctx.fill()
-		ctx.restore()
-	ctx.restore()
-
-static func umbrella(ctx = null, x = null, y = null, r = null, c1 = null, c2 = null):
-	ctx.strokeStyle = "#ddd"
-	ctx.lineWidth = 3.0
-	ctx.beginPath()
-	ctx.moveTo(x, y)
-	ctx.lineTo(x, (y + (r * 1.4)))
-	ctx.stroke()
-	for i in range(0, G.up(6.0)):
-		ctx.beginPath()
-		ctx.moveTo(x, y)
-		ctx.arc(x, (y + (r * 0.35)), r, (PI + ((i * PI) / 6.0)), (PI + (((i + 1.0) * PI) / 6.0)))
-		ctx.closePath()
-		ctx.fillStyle = (c1 if G.t(fmod(i, 2.0)) else c2)
-		ctx.fill()
-
 static func Art_beach(ctx = null, t = null, bottom = null, fever = null):
 	var W = CONFIG.W
 	ctx.fillStyle = lin(ctx, 0.0, 0.0, 0.0, (bottom * 0.45), [[0.0, ("#ff8ac8" if G.t(fever) else "#3fb6ff")], [1.0, ("#ffd0e8" if G.t(fever) else "#bfeaff")]])
@@ -1045,55 +881,15 @@ static func Art_beach(ctx = null, t = null, bottom = null, fever = null):
 		umbrella(ctx, 620.0, (bottom * 0.6), 28.0, "#ffd23f", "#ffffff")
 		umbrella(ctx, 860.0, (bottom * 0.62), 24.0, "#3fbf4a", "#ffffff")
 
-static func Art_tray(ctx = null, x = null, y = null, w = null, h = null, label = null, color = null):
-	ctx.save()
-	ctx.shadowColor = "rgba(0,0,0,.35)"
-	ctx.shadowBlur = 8.0
-	ctx.shadowOffsetY = 4.0
-	Art.rr(ctx, x, y, w, h, 18.0)
-	ctx.fillStyle = lin(ctx, 0.0, y, 0.0, (y + h), [[0.0, "#f4f7fa"], [0.5, "#c4ccd6"], [1.0, "#8a96a6"]])
-	ctx.fill()
-	ctx.restore()
-	Art.rr(ctx, x, y, w, h, 18.0)
-	ctx.lineWidth = 2.5
-	ctx.strokeStyle = "#5a6474"
-	ctx.stroke()
-	Art.rr(ctx, (x + 8.0), (y + 26.0), (w - 16.0), (h - 34.0), 12.0)
-	ctx.fillStyle = lin(ctx, 0.0, (y + 26.0), 0.0, (y + h), [[0.0, "#8a96a6"], [1.0, "#c9d1db"]])
-	ctx.fill()
-	ctx.font = "800 13px \"Trebuchet MS\", system-ui, sans-serif"
-	var tw = (ctx.measureText(label).get("width") + 18.0)
-	Art.rr(ctx, (x + 10.0), (y + 5.0), tw, 18.0, 9.0)
-	ctx.fillStyle = color
-	ctx.fill()
-	ctx.lineWidth = 1.5
-	ctx.strokeStyle = "rgba(0,0,0,.35)"
-	ctx.stroke()
-	Sprites.Art_text(ctx, label, ((x + 10.0) + (tw / 2.0)), (y + 14.5), 13.0, "#ffffff")
-
 static func Art_plate(ctx = null, x = null, y = null, highlight = null):
 	ell(ctx, x, (y + 4.0), 54.0, 17.0, "rgba(0,0,0,.2)")
 	ell(ctx, x, y, 54.0, 17.0, lin(ctx, 0.0, (y - 17.0), 0.0, (y + 17.0), [[0.0, "#ffffff"], [1.0, "#d6e2ee"]]), (highlight if G.t(highlight) else "#2f7fd8"), (4.0 if G.t(highlight) else 3.0))
 	ell(ctx, x, (y - 1.0), 38.0, 11.0, lin(ctx, 0.0, (y - 11.0), 0.0, (y + 11.0), [[0.0, "#e8f0f8"], [1.0, "#ffffff"]]))
 
-static func Art_counter(ctx = null, y = null, h = null):
-	var W = CONFIG.W
-	ctx.fillStyle = lin(ctx, 0.0, y, 0.0, (y + h), [[0.0, "#d8925a"], [1.0, "#a8602e"]])
-	ctx.fillRect(0.0, y, W, h)
-	ctx.strokeStyle = "rgba(90,40,10,.25)"
-	ctx.lineWidth = 2.0
-	for i in range(1, G.up(5.0)):
-		ctx.beginPath()
-		ctx.moveTo(0.0, (y + ((i * h) / 5.0)))
-		ctx.bezierCurveTo((W * 0.3), ((y + ((i * h) / 5.0)) + 6.0), (W * 0.6), ((y + ((i * h) / 5.0)) - 6.0), W, (y + ((i * h) / 5.0)))
-		ctx.stroke()
-	ctx.fillStyle = lin(ctx, 0.0, (y - 10.0), 0.0, (y + 6.0), [[0.0, "#ffffff"], [1.0, "#9aa6b4"]])
-	ctx.fillRect(0.0, (y - 8.0), W, 12.0)
-
 static func theme():
 	return (G.i(THEMES, CONFIG.THEME) if G.t(G.i(THEMES, CONFIG.THEME)) else THEMES.get("steel"))
 
-static func Art_tray_2(ctx = null, x = null, y = null, w = null, h = null, label = null, color = null):
+static func Art_tray(ctx = null, x = null, y = null, w = null, h = null, label = null, color = null):
 	var T = theme()
 	var fh = 18.0
 	var top = (h - fh)
@@ -1185,7 +981,7 @@ static func Art_tray_2(ctx = null, x = null, y = null, w = null, h = null, label
 	ctx.stroke()
 	Sprites.Art_text(ctx, label, ((x + 10.0) + (tw / 2.0)), (y + 14.5), 13.0, "#ffffff")
 
-static func Art_counter_2(ctx = null, y = null, h = null):
+static func Art_counter(ctx = null, y = null, h = null):
 	var W = CONFIG.W
 	var th = CONFIG.THEME
 	var c = (G.i({"steel": ["#d8925a", "#a8602e"], "stone": ["#f4eee6", "#cfc4b6"], "tile": ["#f8e2b0", "#e0b870"], "wood": ["#9a5a2a", "#5a2e12"]}, th) if G.t(G.i({"steel": ["#d8925a", "#a8602e"], "stone": ["#f4eee6", "#cfc4b6"], "tile": ["#f8e2b0", "#e0b870"], "wood": ["#9a5a2a", "#5a2e12"]}, th)) else ["#d8925a", "#a8602e"])

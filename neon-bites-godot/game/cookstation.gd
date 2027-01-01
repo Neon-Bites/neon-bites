@@ -54,7 +54,7 @@ func update(dt = null, game = null, _p1 = null):
 func draw(ctx = null, t = null, _p1 = null):
 	if self.drawPic(ctx, t, _p1) != false: return
 	var d = self.def
-	SkinArt.Art_tray_2(ctx, d.get("x"), d.get("y"), d.get("w"), d.get("h"), d.get("label"), d.get("color"))
+	SkinArt.Art_tray(ctx, d.get("x"), d.get("y"), d.get("w"), d.get("h"), d.get("label"), d.get("color"))
 	var _t3 = func(s, _p2):
 		return G.m(s, "draw", [ctx, t])
 	G.forEach(self.slots, _t3)
@@ -79,10 +79,7 @@ func drawPic(ctx = null, t = null, _p1 = null):
 	if ((not G.t(Sprites.img(name))) or ((not G.t(drinks)) and (not G.t(Sprites.img(("food_" + G.s(Save.data.get("shop")))))))):
 		return false
 	Sprites.piece(ctx, name, d)
-	if G.t(drinks):
-		Sprites.tag(ctx, d.get("label"), (d.get("x") + (d.get("w") / 2.0)), ((d.get("y") + d.get("h")) - 21.0), d.get("color"), true)
-	else:
-		Sprites.tag(ctx, d.get("label"), (d.get("x") + (d.get("w") / 2.0)), ((d.get("y") + d.get("h")) - 21.0), d.get("color"), true)
+	Sprites.tag(ctx, d.get("label"), (d.get("x") + (d.get("w") / 2.0)), ((d.get("y") + d.get("h")) - 21.0), d.get("color"), true)
 	var _t3 = func(s, _p2):
 		return s.drawArt(ctx, t)
 	G.forEach(self.slots, _t3)

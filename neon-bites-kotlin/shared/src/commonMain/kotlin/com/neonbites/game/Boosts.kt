@@ -43,7 +43,7 @@ object Boosts {
     }
 
     fun have(key: String?): Double {
-        return (((Save.data["boosts"] as Obj?) ?: obj())[str(key)] as Double?).let { _t231 -> if (truthy(_t231)) num(_t231) else 0.0 }
+        return (((Save.data["boosts"] as Obj?) ?: obj())[str(key)] as Double?).let { _t225 -> if (truthy(_t225)) num(_t225) else 0.0 }
     }
 
     fun cost(b: Obj): Double {
@@ -75,7 +75,7 @@ object Boosts {
             game!!.time += 60.0
         }
         val mega: Boolean = (Boosts.have("mega") > 0.0)
-        val armed: String = (Save.data["armed"] as String?).let { _t233 -> if (truthy(_t233)) _t233!! else "" }
+        val armed: String = (Save.data["armed"] as String?).let { _t227 -> if (truthy(_t227)) _t227!! else "" }
         val big: Boolean = (mega || ((armed != "") && (Boosts.have(armed) > 0.0)))
         if (mega) {
             game!!.perks.push("mega")

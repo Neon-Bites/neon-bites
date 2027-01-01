@@ -200,7 +200,7 @@ class Warmer(x: Double) : Entity() {
         val x: Double = (num(this.x) + ox)
         val y: Double? = this.y
         val cold: Boolean = (CONFIG.coldBox() != "")
-        SkinArt.Art_tray2(ctx, x, y, this.w, this.h, CONFIG.keeper(), (if (cold) "#2a9cf0" else "#ff7a1a"))
+        SkinArt.Art_tray(ctx, x, y, this.w, this.h, CONFIG.keeper(), (if (cold) "#2a9cf0" else "#ff7a1a"))
         Art.rr(ctx, (x + 10.0), (num(y) + 28.0), (num(this.w) - 20.0), 10.0, 5.0)
         ctx.fillStyle = SkinArt.lin(ctx, 0.0, (num(y) + 28.0), 0.0, (num(y) + 38.0), arr(arr(0.0, "#c4ccd6"), arr(1.0, "#5a6474")))
         ctx.fill()

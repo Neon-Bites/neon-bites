@@ -122,9 +122,9 @@ class Game(level: Double) : Entity() {
         this.night = 0.0
         this.gull = (null as Gull?)
         this.stolen = 0.0
-        val _t443 = CONFIG.GULL.a("first")
-        val ga: Double = _t443.d(0)
-        val gb: Double = _t443.d(1)
+        val _t437 = CONFIG.GULL.a("first")
+        val ga: Double = _t437.d(0)
+        val gb: Double = _t437.d(1)
         this.gullT = (ga + (random() * (gb - ga)))
         this.slotX = (CONFIG.CUSTOMER_X[str(this.diff.d("customers"))] as Arr?)
         FX.reset()
@@ -234,9 +234,9 @@ class Game(level: Double) : Entity() {
             } else {
                 this.gull = Gull(p!!)
                 Sfx.play("gull", null)
-                val _t444 = CONFIG.GULL.a("every")
-                val a: Double = _t444.d(0)
-                val b: Double = _t444.d(1)
+                val _t438 = CONFIG.GULL.a("every")
+                val a: Double = _t438.d(0)
+                val b: Double = _t438.d(1)
                 this.gullT = ((a + (random() * (b - a))) * (if (party) 0.15 else 1.0))
             }
         }
@@ -265,9 +265,9 @@ class Game(level: Double) : Entity() {
                 Sfx.play("door", (0.94 + (random() * 0.12)))
                 Shift.arrive(this, (this.customers[(this.customers.len - 1.0)] as Customer?))
                 Talk.arrive(this, (this.customers[(this.customers.len - 1.0)] as Customer?))
-                val _t445 = CONFIG.SPAWN_DELAY
-                val a: Double = _t445.d(0)
-                val b: Double = _t445.d(1)
+                val _t439 = CONFIG.SPAWN_DELAY
+                val a: Double = _t439.d(0)
+                val b: Double = _t439.d(1)
                 this.spawnT = (((a + (random() * (b - a))) * Reviews.tier(null)!!.d("spawn")) * (if (Secrets.on("crowd")) 0.2 else 1.0))
             }
         }
@@ -326,7 +326,7 @@ class Game(level: Double) : Entity() {
         for (_o in this.hands) {
             val o = (_o as Obj)
             if (same(o["id"], id)) {
-                o["back"] = o.d("back").let { _t446 -> if (truthy(_t446)) _t446 else 0.01 }
+                o["back"] = o.d("back").let { _t440 -> if (truthy(_t440)) _t440 else 0.01 }
             }
         }
         for (_o in this.hands) {
@@ -505,11 +505,11 @@ class Game(level: Double) : Entity() {
         var near: Double = 1000000000.0
         for (_q in this.targets(h)) {
             val q = (_q as Obj)
-            val _t447 = q.a("r")
-            val a: Any? = _t447[0]
-            val b: Double? = (_t447[1] as Double?)
-            val w: Any? = _t447[2]
-            val k: Double? = (_t447[3] as Double?)
+            val _t441 = q.a("r")
+            val a: Any? = _t441[0]
+            val b: Double? = (_t441[1] as Double?)
+            val w: Any? = _t441[2]
+            val k: Double? = (_t441[3] as Double?)
             val m: Double = 16.0
             if (((((num(x) < (num(a) - m)) || (num(x) > ((num(a) + num(w)) + m))) || (num(y) < (num(b) - m))) || (num(y) > ((num(b) + num(k)) + m)))) {
                 continue
@@ -693,11 +693,11 @@ class Game(level: Double) : Entity() {
                     val q = (_q as Obj)
                     val hit: Boolean? = (if ((on != null)) ((on!!["at"] as Entity?) == (q["at"] as Entity?)) else null)
                     val p: Double = (if ((hit == true)) 4.0 else (1.5 * sin((t * 7.0))))
-                    val _t448 = q.a("r")
-                    val x: Any? = _t448[0]
-                    val y: Double? = (_t448[1] as Double?)
-                    val w: Any? = _t448[2]
-                    val k: Double? = (_t448[3] as Double?)
+                    val _t442 = q.a("r")
+                    val x: Any? = _t442[0]
+                    val y: Double? = (_t442[1] as Double?)
+                    val w: Any? = _t442[2]
+                    val k: Double? = (_t442[3] as Double?)
                     val col: String = (if ((q.s("kind") == "trash")) "#ff6a5a" else "#5dff6a")
                     ctx.save()
                     Art.rr(ctx, (num(x) - p), (num(y) - p), (num(w) + (p * 2.0)), (num(k) + (p * 2.0)), 16.0)
@@ -777,7 +777,7 @@ class Game(level: Double) : Entity() {
         val r: Obj? = c!!.reg
         val quick: Boolean = (num(c!!.frac) > 0.6)
         var tip: Double = ((floor((num(c!!.frac) * 4.0) + 0.5) + (if ((num(c!!.frac) > 0.3)) Save.upg("tips") else 0.0)) + num(c!!.hearts))
-        tip *= ((r!!["tip"] as Double?).let { _t449 -> if (truthy(_t449)) num(_t449) else 1.0 } * num((if (quick) (r!!["fast"] as Double?) else false).let { _t450 -> if (truthy(_t450)) _t450 else 1.0 }))
+        tip *= ((r!!["tip"] as Double?).let { _t443 -> if (truthy(_t443)) num(_t443) else 1.0 } * num((if (quick) (r!!["fast"] as Double?) else false).let { _t444 -> if (truthy(_t444)) _t444 else 1.0 }))
         if ((this.twist == "rich")) {
             tip *= 4.0
         }
@@ -812,7 +812,7 @@ class Game(level: Double) : Entity() {
         Boosts.use(this)
         val mult: Double = minOf(this.comboMax, (1.0 + (this.combo * this.comboStep)))
         this.bestMult = maxOf(this.bestMult, mult)
-        val plain: Double = ((((((((num(plus(base, tip)) * mult) * (r!!["pay"] as Double?).let { _t454 -> if (truthy(_t454)) num(_t454) else 1.0 }) * (if (this.rush) (CONFIG.RUSH.d("pay") * (r!!["night"] as Double?).let { _t456 -> if (truthy(_t456)) num(_t456) else 1.0 }) else 1.0)) * num(Boosts.pay(this))) * Missions.pay()) * CONFIG.EARN) * num(((CONFIG.UPGRADES.o("pay")["mult"] as Arr?)!![Save.upg("pay")] as Double?))) * Styles.pay())
+        val plain: Double = ((((((((num(plus(base, tip)) * mult) * (r!!["pay"] as Double?).let { _t448 -> if (truthy(_t448)) num(_t448) else 1.0 }) * (if (this.rush) (CONFIG.RUSH.d("pay") * (r!!["night"] as Double?).let { _t450 -> if (truthy(_t450)) num(_t450) else 1.0 }) else 1.0)) * num(Boosts.pay(this))) * Missions.pay()) * CONFIG.EARN) * num(((CONFIG.UPGRADES.o("pay")["mult"] as Arr?)!![Save.upg("pay")] as Double?))) * Styles.pay())
         val exact: Double = ((plain * CONFIG.diff().d("pay")) + this.crumbs)
         val total: Double = floor(exact + 0.5)
         this.crumbs = (exact - total)
@@ -847,7 +847,7 @@ class Game(level: Double) : Entity() {
             FX.float((if ((Regulars.hearts(c!!.who) == 3.0)) "Best friends with ${r!!.s("name")}!" else (if ((c!!.food == null)) "${r!!.s("name")} likes it here!" else "${r!!.s("name")} likes your food!")), (CONFIG.W / 2.0), 334.0, "#ff8ac0", 24.0, 2.2)
         }
         if ((this.fever <= 0.0)) {
-            this.heat += ((CONFIG.HEAT_PER_SERVE + (if ((num(c!!.frac) > 0.5)) CONFIG.HEAT_FAST_BONUS else 0.0)) * (r!!["heat"] as Double?).let { _t457 -> if (truthy(_t457)) num(_t457) else 1.0 })
+            this.heat += ((CONFIG.HEAT_PER_SERVE + (if ((num(c!!.frac) > 0.5)) CONFIG.HEAT_FAST_BONUS else 0.0)) * (r!!["heat"] as Double?).let { _t451 -> if (truthy(_t451)) num(_t451) else 1.0 })
             if ((this.heat >= 100.0)) {
                 this.heat = 100.0
                 this.fever = this.feverTime

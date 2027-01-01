@@ -5,15 +5,32 @@ exports.PATCH = {
     ['const k = shop + n;', 'const k = `${shop}${n}`;'],
     ['filter((t, i, a) => a.indexOf(t) === i)', 'reduce((m, t) => m.includes(t) ? m : [...m, t], [])'],
     ["for (const f of ['Lilita One', 'Fredoka']) if (document.fonts) document.fonts.load(`20px \"${f}\"`);", 'const burn = (im, sx, sy, h, shop) => null;'],
-    ["const c = burntCache[k] = document.createElement('canvas'); c.width = 260; c.height = h; const b = c.getContext('2d');\n        b.drawImage(im, sx, sy, 260, h, 0, 0, 260, h); b.globalCompositeOperation = 'source-atop';\n        b.fillStyle = shop === 'icecream' ? 'rgba(205,140,120,.45)' : 'rgba(24,14,10,.74)'; b.fillRect(0, 0, 260, h);", 'burntCache[k] = burn(im, sx, sy, h, shop);'],
+    [`const c = (burntCache[k] = document.createElement('canvas'));
+        c.width = 260;
+        c.height = h;
+        const b = c.getContext('2d');
+        b.drawImage(im, sx, sy, 260, h, 0, 0, 260, h);
+        b.globalCompositeOperation = 'source-atop';
+        b.fillStyle = shop === 'icecream' ? 'rgba(205,140,120,.45)' : 'rgba(24,14,10,.74)';
+        b.fillRect(0, 0, 260, h);`, 'burntCache[k] = burn(im, sx, sy, h, shop);'],
     ["const speck = document.createElement('canvas').getContext('2d');", ''],
-    ['CookSlot.prototype.tap = function (...a) { if (this.state === \'flip\') this.flipAnim = this.def.smoke ? 0.6 : 0.35; return oldTap.apply(this, a); };', ''],
+    [`CookSlot.prototype.tap = function (...a) {
+    if (this.state === 'flip') this.flipAnim = this.def.smoke ? 0.6 : 0.35;
+    return oldTap.apply(this, a);
+  };`, ''],
     ['const oldTap = CookSlot.prototype.tap;', ''],
   ],
-  'entities/station': [["case 'flip': this.flipped = true;", "case 'flip': this.flipAnim = this.def.smoke ? 0.6 : 0.35; this.flipped = true;"]],
+  'entities/station': [["case 'flip':\n        this.flipped = true;", "case 'flip': this.flipAnim = this.def.smoke ? 0.6 : 0.35; this.flipped = true;"]],
   'entities/plate': [["if (!e || (e.state === 'hot' && Secrets.on('warm')) || (e.t -= dt) > 0) return;", "if (!e || (e.state === 'hot' && Secrets.on('warm'))) return; if ((e.t -= dt) > 0) return;"]],
   ui: [["canvas.style.cursor = m && this.hit(...m) ? 'pointer' : 'default';", '']],
-  tutorial: [['const on = (fn, then) => { const old = g[fn]; g[fn] = function (...a) { const r = old.apply(this, a); then(...a); return r; }; };', 'const on = (fn, then) => { g.hooks[fn] = then; };']],
+  tutorial: [[`const on = (fn, then) => {
+      const old = g[fn];
+      g[fn] = function (...a) {
+        const r = old.apply(this, a);
+        then(...a);
+        return r;
+      };
+    };`, 'const on = (fn, then) => { g.hooks[fn] = then; };']],
 };
 const F = (sig, ...l) => `static func ${sig}:\n` + l.map(x => '\t' + x).join('\n') + '\n';
 exports.NATIVE = {
@@ -24,7 +41,6 @@ exports.NATIVE = {
   'Save.load_': F('load_()', 'var f = FileAccess.get_file_as_string("user://save.json")', 'var d = JSON.parse_string(f) if f != "" else null', 'if d is Dictionary:', '\tfor k in d: if d[k] != null: data[k] = d[k]', 'data.owned = data.owned.filter(func(id): return CONFIG.SHOPS.has(id))', 'if not CONFIG.DIFFICULTY.has(data.difficulty): data.difficulty = "normal"',
     'if not data.owned.has("hotdog"): data.owned.append("hotdog")', 'if not data.has("shopUpg"): data["shopUpg"] = {}', 'if not CONFIG.SHOPS.has(data.shop): data.shop = "hotdog"', 'CONFIG.useShop.call(data.shop)', 'Sfx.muted = G.t(data.get("muted")); Sfx.musicOff = G.t(data.get("musicOff"))', 'Sfx.musicVol = float(data.get("musicVol", 0.7)); Sfx.soundVol = float(data.get("soundVol", 0.7))'),
   'Save.write': F('write()', 'if locked: return', 'var f = FileAccess.open("user://save.tmp", FileAccess.WRITE)', 'if f == null: return', 'f.store_string(JSON.stringify(data)); f.close()', '# swapped in one go, so a crash never leaves half a save', 'DirAccess.rename_absolute("user://save.tmp", "user://save.json")'),
-  'Art.loadSprites': F('loadSprites()', 'pass'),
   'Sprites.img': F('img(name = null)', 'if name == null: return null', 'var i = imgs.get(name)', 'if i == null:', '\ti = Pic.open(name)', '\timgs[name] = i', 'return i if i.width > 0 else null'),
   'Sprites.Art_loaded': F('Art_loaded(_town = null)', 'return 1.0'),
   'Sprites.Art_needTown': F('Art_needTown()', 'pass'),

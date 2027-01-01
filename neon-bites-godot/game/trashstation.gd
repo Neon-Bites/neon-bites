@@ -47,8 +47,7 @@ func update(dt = null, _p1 = null, _p2 = null):
 func draw(ctx = null, t = null, game = null):
 	if self.drawPic(ctx, t, game) != false: return
 	var d = self.def
-	var C = CONFIG.COLORS
-	SkinArt.Art_tray_2(ctx, d.get("x"), d.get("y"), d.get("w"), d.get("h"), d.get("label"), "#3a9a4a")
+	SkinArt.Art_tray(ctx, d.get("x"), d.get("y"), d.get("w"), d.get("h"), d.get("label"), "#3a9a4a")
 	var cx = (d.get("x") + (d.get("w") / 2.0))
 	var cy = ((d.get("y") + (d.get("h") / 2.0)) + 6.0)
 	ctx.beginPath()

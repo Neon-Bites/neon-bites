@@ -32,10 +32,10 @@ object Neon {
         c.textAlign = "center"
         c.textBaseline = "middle"
         c.lineJoin = "round"
-        for (_t266 in arr(arr(14.0, 0.12), arr(9.0, 0.2), arr(5.0, 0.45))) {
-            val _t267 = (_t266 as Arr)
-            val w: Double = _t267.d(0)
-            val a: Double = _t267.d(1)
+        for (_t260 in arr(arr(14.0, 0.12), arr(9.0, 0.2), arr(5.0, 0.45))) {
+            val _t261 = (_t260 as Arr)
+            val w: Double = _t261.d(0)
+            val a: Double = _t261.d(1)
             c.globalAlpha = a
             c.lineWidth = w
             c.strokeStyle = col

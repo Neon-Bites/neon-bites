@@ -63,9 +63,8 @@ class Rack(def: Obj) : Entity() {
 
     override fun draw(ctx: Ctx, t: Double, game: Game?) {
         if (drawPic(ctx, t, game) != false) return
-        val C: Obj = CONFIG.COLORS
         val ox: Double = ((sin((t * 60.0)) * 5.0) * this.wiggle)
-        SkinArt.Art_tray2(ctx, (num(this.x) + ox), this.y, this.w, this.h, this.label, this.color)
+        SkinArt.Art_tray(ctx, (num(this.x) + ox), this.y, this.w, this.h, this.label, this.color)
         this.spots.forEach { _s, _i ->
             val s = (_s as Obj)
             val i = num(_i)

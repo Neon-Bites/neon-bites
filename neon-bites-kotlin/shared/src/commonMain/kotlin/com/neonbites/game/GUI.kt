@@ -25,12 +25,12 @@ object GUI {
             c.beginPath()
             c.moveTo(-5.0, 14.0)
             c.lineTo(-17.0, 1.0)
-            for (_t106 in arr(arr(-14.0, -9.0, -21.0, -5.0), arr(-5.0, -16.0, -12.0, -18.0), arr(5.0, -16.0, 0.0, -22.0), arr(14.0, -9.0, 12.0, -18.0), arr(17.0, 1.0, 21.0, -5.0))) {
-                val _t107 = (_t106 as Arr)
-                val x: Double = _t107.d(0)
-                val y: Double = _t107.d(1)
-                val qx: Double = _t107.d(2)
-                val qy: Double = _t107.d(3)
+            for (_t100 in arr(arr(-14.0, -9.0, -21.0, -5.0), arr(-5.0, -16.0, -12.0, -18.0), arr(5.0, -16.0, 0.0, -22.0), arr(14.0, -9.0, 12.0, -18.0), arr(17.0, 1.0, 21.0, -5.0))) {
+                val _t101 = (_t100 as Arr)
+                val x: Double = _t101.d(0)
+                val y: Double = _t101.d(1)
+                val qx: Double = _t101.d(2)
+                val qy: Double = _t101.d(3)
                 c.quadraticCurveTo(qx, qy, x, y)
             }
             c.lineTo(5.0, 14.0)
@@ -226,10 +226,10 @@ object GUI {
             GUI.fs(c, "#c8f0ff", 4.0)
             c.save()
             c.clip()
-            for (_t110 in arr(arr(-7.0, 14.0), arr(5.0, 14.0), arr(-1.0, 6.0), arr(9.0, 7.0), arr(-10.0, 5.0))) {
-                val _t111 = (_t110 as Arr)
-                val x: Double = _t111.d(0)
-                val y: Double = _t111.d(1)
+            for (_t104 in arr(arr(-7.0, 14.0), arr(5.0, 14.0), arr(-1.0, 6.0), arr(9.0, 7.0), arr(-10.0, 5.0))) {
+                val _t105 = (_t104 as Arr)
+                val x: Double = _t105.d(0)
+                val y: Double = _t105.d(1)
                 c.beginPath()
                 c.arc(x, y, 6.0, 0.0, 7.0)
                 c.fillStyle = "#ff8fbc"
@@ -313,10 +313,10 @@ object GUI {
             c.fillRect(-1.3, 6.0, 2.6, 6.0)
         }, "map" to { c_: Ctx, _u1: Boolean? ->
             var c: Ctx = c_
-            for (_t114 in arr("#8ee07a", "#fff3c4", "#7ad0f4").entries()) {
-                val _t115 = (_t114 as Arr)
-                val i: Double = _t115.d(0)
-                val col: String = _t115.s(1)
+            for (_t108 in arr("#8ee07a", "#fff3c4", "#7ad0f4").entries()) {
+                val _t109 = (_t108 as Arr)
+                val i: Double = _t109.d(0)
+                val col: String = _t109.s(1)
                 val x: Double = (-18.0 + (i * 12.0))
                 val d: Double = (if (truthy((i % 2.0))) 4.0 else 0.0)
                 GUI.poly(c, arr(arr(x, (-10.0 + d)), arr((x + 12.0), ((-10.0 + 4.0) - d)), arr((x + 12.0), ((14.0 + 4.0) - d)), arr(x, (14.0 + d))))
@@ -443,10 +443,10 @@ object GUI {
             })
             c.lineCap = "round"
             c.lineJoin = c.lineCap
-            for (_t118 in arr(arr(11.0, GUI.INK), arr(5.0, "#ffffff"))) {
-                val _t119 = (_t118 as Arr)
-                val w: Double = _t119.d(0)
-                val col: String = _t119.s(1)
+            for (_t112 in arr(arr(11.0, GUI.INK), arr(5.0, "#ffffff"))) {
+                val _t113 = (_t112 as Arr)
+                val w: Double = _t113.d(0)
+                val col: String = _t113.s(1)
                 c.beginPath()
                 (d[0] as (Ctx) -> Unit)(c)
                 c.lineWidth = w
@@ -524,10 +524,10 @@ object GUI {
             }, 3.5)
         }, "gear" to { c_: Ctx, _u1: Boolean? ->
             var c: Ctx = c_
-            for (_t122 in arr(arr(3.2, GUI.INK), arr(0.0, "#ffffff"))) {
-                val _t123 = (_t122 as Arr)
-                val d: Double = _t123.d(0)
-                val col: String = _t123.s(1)
+            for (_t116 in arr(arr(3.2, GUI.INK), arr(0.0, "#ffffff"))) {
+                val _t117 = (_t116 as Arr)
+                val d: Double = _t117.d(0)
+                val col: String = _t117.s(1)
                 c.fillStyle = col
                 for (_i in 0 until 8) {
                     val i = _i.toDouble()
@@ -556,10 +556,10 @@ object GUI {
             }
             val dots: (Double) -> Unit = { r_: Double ->
                 var r: Double = r_
-                for (_t130 in arr(arr(-10.0, 11.0), arr(7.0, 7.0))) {
-                    val _t131 = (_t130 as Arr)
-                    val x: Double = _t131.d(0)
-                    val y: Double = _t131.d(1)
+                for (_t124 in arr(arr(-10.0, 11.0), arr(7.0, 7.0))) {
+                    val _t125 = (_t124 as Arr)
+                    val x: Double = _t125.d(0)
+                    val y: Double = _t125.d(1)
                     c.beginPath()
                     c.ellipse(x, y, r, (r * 0.8), -0.3, 0.0, 7.0)
                     c.fill()
@@ -625,10 +625,10 @@ object GUI {
 
     fun poly(c: Ctx, pts: Arr) {
         c.beginPath()
-        pts.forEach { _t278, _i ->
-            val _t279 = (_t278 as Arr)
-            val x: Double = _t279.d(0)
-            val y: Double = _t279.d(1)
+        pts.forEach { _t272, _i ->
+            val _t273 = (_t272 as Arr)
+            val x: Double = _t273.d(0)
+            val y: Double = _t273.d(1)
             val i = num(_i)
             if (truthy(i)) {
                 c.lineTo(x, y)
@@ -653,10 +653,10 @@ object GUI {
     fun line(c: Ctx, draw: (Ctx) -> Unit, w: Double = 6.0) {
         c.lineCap = "round"
         c.lineJoin = c.lineCap
-        for (_t280 in arr(arr((w + 6.0), GUI.INK), arr(w, "#ffffff"))) {
-            val _t281 = (_t280 as Arr)
-            val lw: Double = _t281.d(0)
-            val col: String = _t281.s(1)
+        for (_t274 in arr(arr((w + 6.0), GUI.INK), arr(w, "#ffffff"))) {
+            val _t275 = (_t274 as Arr)
+            val lw: Double = _t275.d(0)
+            val col: String = _t275.s(1)
             c.beginPath()
             draw(c)
             c.lineWidth = lw
@@ -851,7 +851,7 @@ object GUI {
     }
 
     fun Art_button(ctx: Ctx, x: Any?, y: Double?, w: Any?, h: Double?, label: String?, size: Double, color: String?, off: Boolean?, o: Obj = obj()) {
-        val c: String? = (if ((off == true)) "#b5a999" else (GUI.SHADES[str(color)] as String?).let { _t285 -> if (truthy(_t285)) _t285 else color })
+        val c: String? = (if ((off == true)) "#b5a999" else (GUI.SHADES[str(color)] as String?).let { _t279 -> if (truthy(_t279)) _t279 else color })
         val r: Double = (if (((o["round"] as Boolean?) == true)) (num(h) / 2.0) else minOf(20.0, (num(h) * 0.42)))
         val e: Double = maxOf(3.0, (num(h) * 0.1))
         val pale: Boolean = (c == GUI.CREAM)
@@ -892,7 +892,7 @@ object GUI {
             GUI.icon(ctx, (o["icon"] as String?)!!, (num(x) + (num(w) / 2.0)), cy, (num(h) * 0.33), null)
             return
         }
-        val ir: Double = (o["iconSize"] as Double?).let { _t287 -> if (truthy(_t287)) num(_t287) else minOf((num(h) * 0.32), (size * 0.8)) }
+        val ir: Double = (o["iconSize"] as Double?).let { _t281 -> if (truthy(_t281)) num(_t281) else minOf((num(h) * 0.32), (size * 0.8)) }
         val tw: Double = minOf(GUI.width(ctx, label!!, size), ((num(w) - (ir * 2.0)) - 30.0))
         val x0: Double = (num(x) + ((((num(w) - tw) - (ir * 2.0)) - 9.0) / 2.0))
         ctx.save()

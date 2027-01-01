@@ -690,9 +690,7 @@ static func drawLevel(ctx = null, b = null):
 		GUI.icon(ctx, "star", (cx + ((i - 1.0) * 28.0)), (b.get("y") + 99.0), 13.0, (i >= b.get("stars")))
 
 static func drawScreen(ctx = null, app = null, t = null):
-	var C = CONFIG.COLORS
 	var W = CONFIG.W
-	var H = CONFIG.H
 	var INK = GUI.INK
 	var age_2 = age
 	var TX = "#6a3410"
@@ -1537,7 +1535,6 @@ static func glideMap(dt = null, app = null):
 	build(App)
 
 static func drawMap(ctx = null, t = null):
-	var C = CONFIG.COLORS
 	var W = CONFIG.W
 	var H = CONFIG.H
 	var V = CONFIG.VIEW

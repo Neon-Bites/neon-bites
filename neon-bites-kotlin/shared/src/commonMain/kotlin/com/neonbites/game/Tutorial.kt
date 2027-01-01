@@ -139,7 +139,7 @@ Tutorial.g = App.game
         val cup: Any? = ((P["pour"] as Arr?)!!.find { _s, _ ->
             val s = _s
             (!(truthy((prop(s, "flavor") as String?))) || ((prop(s, "flavor") as String?)!! == "cola"))
-        }).let { _t293 -> if (truthy(_t293)) _t293 else (P["pour"] as Arr?)!![0] }
+        }).let { _t287 -> if (truthy(_t287)) _t287 else (P["pour"] as Arr?)!![0] }
         val rack: Rack? = (P["rack"] as Rack?)
         val plate: Plate? = (g!!.plates[0] as Plate?)
         val w: Any? = P["w"]
@@ -236,9 +236,9 @@ Tutorial.g = App.game
                 })
             } as Double?)
             if ((slot != null)) {
-                val _t294 = (Tutorial.queue!!.shift() as Arr?)!!
-                val who: Double = _t294.d(0)
-                val order: Arr = _t294.a(1)
+                val _t288 = (Tutorial.queue!!.shift() as Arr?)!!
+                val who: Double = _t288.d(0)
+                val order: Arr = _t288.a(1)
                 Tutorial.customer(g, who, num(slot), order, R.d("patience"))
                 Tutorial.next_ = 1.4
             }
@@ -488,11 +488,11 @@ Tutorial.g = App.game
             }
             return
         }
-        val _t295 = ((s!!["at"] as (() -> Arr)?)!!())!!
-        val bx: Any? = _t295[0]
-        val by: Double? = (_t295[1] as Double?)
-        val w: Any? = _t295[2]
-        val h: Double? = (_t295[3] as Double?)
+        val _t289 = ((s!!["at"] as (() -> Arr)?)!!())!!
+        val bx: Any? = _t289[0]
+        val by: Double? = (_t289[1] as Double?)
+        val w: Any? = _t289[2]
+        val h: Double? = (_t289[3] as Double?)
         if (((((x >= num(bx)) && (x <= (num(bx) + num(w)))) && (y >= num(by))) && (y <= (num(by) + num(h))))) {
             Tutorial.g!!.tap((num(bx) + (num(w) / 2.0)), (num(by) + (num(h) / 2.0)), id)
             if (((s!!["until"] as (() -> Boolean?)?)!!() == true)) {
@@ -517,11 +517,11 @@ Tutorial.g = App.game
         }))) {
             return
         }
-        val _t296 = ((prop(s, "to") as (() -> Arr)?)!!)()
-        val bx: Any? = _t296[0]
-        val by: Double? = (_t296[1] as Double?)
-        val w: Any? = _t296[2]
-        val h: Double? = (_t296[3] as Double?)
+        val _t290 = ((prop(s, "to") as (() -> Arr)?)!!)()
+        val bx: Any? = _t290[0]
+        val by: Double? = (_t290[1] as Double?)
+        val w: Any? = _t290[2]
+        val h: Double? = (_t290[3] as Double?)
         val on: Boolean = (((((x != null) && (num(x) >= (num(bx) - 20.0))) && (num(x) <= ((num(bx) + num(w)) + 20.0))) && (num(y) >= (num(by) - 20.0))) && (num(y) <= ((num(by) + num(h)) + 20.0)))
         if (on) {
             Tutorial.g!!.letGo((num(bx) + (num(w) / 2.0)), (num(by) + (num(h) / 2.0)), id)
@@ -621,7 +621,7 @@ Tutorial.g = App.game
         if (truthy((o["count"] as String?))) {
             Sprites.Art_text(ctx, (o["count"] as String?)!!, ((x + w) - 16.0), (y + 17.0), 13.0, "#b08a5a", "right", 0.0, 900.0)
         }
-        GUI.wrap(ctx, text, (x + 20.0), ((y + (h / 2.0)) + (if (truthy(o["more"])) -4.0 else 3.0)), (o["size"] as Double?).let { _t298 -> if (truthy(_t298)) num(_t298) else 20.0 }, (w - 40.0), 24.0, "#5a2e12")
+        GUI.wrap(ctx, text, (x + 20.0), ((y + (h / 2.0)) + (if (truthy(o["more"])) -4.0 else 3.0)), (o["size"] as Double?).let { _t292 -> if (truthy(_t292)) num(_t292) else 20.0 }, (w - 40.0), 24.0, "#5a2e12")
         if (truthy(o["more"])) {
             Sprites.Art_text(ctx, o["more"], ((x + w) - 16.0), (((y + h) - 15.0) + (sin((Tutorial.t * 5.0)) * 1.5)), 14.0, "#2a8ad8", "right", 0.0, 900.0)
         }
@@ -641,13 +641,13 @@ Tutorial.g = App.game
         ctx.strokeStyle = GUI.INK
         for (_p in parts) {
             val p = (_p as Arr)
-            p.let { _t299 -> Art.rr(ctx, _t299[0], (_t299[1] as Double?), _t299[2], (_t299[3] as Double?), _t299.d(4)) }
+            p.let { _t293 -> Art.rr(ctx, _t293[0], (_t293[1] as Double?), _t293[2], (_t293[3] as Double?), _t293.d(4)) }
             ctx.stroke()
         }
         ctx.fillStyle = "#ffffff"
         for (_p in parts) {
             val p = (_p as Arr)
-            p.let { _t300 -> Art.rr(ctx, _t300[0], (_t300[1] as Double?), _t300[2], (_t300[3] as Double?), _t300.d(4)) }
+            p.let { _t294 -> Art.rr(ctx, _t294[0], (_t294[1] as Double?), _t294[2], (_t294[3] as Double?), _t294.d(4)) }
             ctx.fill()
         }
         ctx.lineWidth = 2.5
@@ -737,12 +737,12 @@ Tutorial.g = App.game
         ctx.save()
         ctx.beginPath()
         ctx.rect((-(num(V["x"]))), (-(num((V["y"] as Double?)))), (W + (2.0 * num(V["x"]))), (H + (2.0 * num((V["y"] as Double?)))))
-        for (_t301 in holes) {
-            val _t302 = (_t301 as Arr)
-            val x: Any? = _t302[0]
-            val y: Double? = (_t302[1] as Double?)
-            val w: Any? = _t302[2]
-            val h: Double? = (_t302[3] as Double?)
+        for (_t295 in holes) {
+            val _t296 = (_t295 as Arr)
+            val x: Any? = _t296[0]
+            val y: Double? = (_t296[1] as Double?)
+            val w: Any? = _t296[2]
+            val h: Double? = (_t296[3] as Double?)
             ctx.moveTo((num(x) + 10.0), num(y))
             ctx.lineTo(num(x), num(y))
             ctx.lineTo(num(x), (num(y) + num(h)))
@@ -754,7 +754,7 @@ Tutorial.g = App.game
         ctx.fill("evenodd")
         ctx.restore()
         val o: Obj = obj("head" to "CHEF PIP", "count" to "${str((Tutorial.i + 1.0))} / ${str(len(Tutorial.steps))}", "more" to (if (((!((s!!["tap"] as Boolean?) == true) && !((s!!["run"] as Boolean?) == true)) && !(((s!!["to"] as (() -> Arr)?) != null)))) "Tap to continue" else false))
-        val pose: String = (s!!["pose"] as String?).let { _t304 -> if (truthy(_t304)) _t304!! else "point" }
+        val pose: String = (s!!["pose"] as String?).let { _t298 -> if (truthy(_t298)) _t298!! else "point" }
         if (((r != null) && ((num((r!![1] as Double?)) + (num((r!![3] as Double?)) / 2.0)) > 180.0))) {
             val y: Double = minOf(250.0, (if (((num(r!![0]) + num(r!![2])) > 760.0)) (num((r!![1] as Double?)) - 5.0) else 250.0))
             val k: Double = (if ((y < 250.0)) 0.84 else 0.94)
@@ -819,11 +819,11 @@ Tutorial.g = App.game
         GUI.box(ctx, 316.0, 130.0, 520.0, 290.0, "TRIAL GAME", "#2a9cf0")
         Tutorial.guide(ctx, 176.0, (H + num((CONFIG.VIEW["y"] as Double?))), 1.22, "cheer", t, null)
         GUI.wrap(ctx, "Now it's your turn! I'll point if you get stuck.", 576.0, 206.0, 21.0, 440.0, 26.0, "#6a3410", "center")
-        arr(arr("happy", R.a("orders").len, "Customers"), arr("coin", R.d("target"), "Goal"), arr("clock", UI.clock(R.d("time")), "Time")).forEach { _t305, _i ->
-            val _t306 = (_t305 as Arr)
-            val ic: String = _t306.s(0)
-            val v: Any? = _t306[1]
-            val l: String = _t306.s(2)
+        arr(arr("happy", R.a("orders").len, "Customers"), arr("coin", R.d("target"), "Goal"), arr("clock", UI.clock(R.d("time")), "Time")).forEach { _t299, _i ->
+            val _t300 = (_t299 as Arr)
+            val ic: String = _t300.s(0)
+            val v: Any? = _t300[1]
+            val l: String = _t300.s(2)
             val i = num(_i)
             val x: Double = (350.0 + (i * 154.0))
             GUI.card(ctx, x, 252.0, 144.0, 84.0, null)

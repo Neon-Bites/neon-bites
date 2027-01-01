@@ -309,7 +309,7 @@ static func brush(ctx = null, x = null, y = null, p = null):
 static func Art_counter(ctx = null, y = null, h = null):
 	var im = img(floorName())
 	if (not G.t(im)):
-		return SkinArt.Art_counter_2(ctx, y, h)
+		return SkinArt.Art_counter(ctx, y, h)
 	floorPic(ctx, im, (y - 10.0), ((CONFIG.H - y) + 10.0))
 
 static func floorPic(ctx = null, im = null, y = null, h = null):

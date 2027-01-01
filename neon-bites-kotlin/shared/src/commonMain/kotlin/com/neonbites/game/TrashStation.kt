@@ -34,8 +34,7 @@ class TrashStation(def: Obj) : Entity() {
     override fun draw(ctx: Ctx, t: Double, game: Game?) {
         if (drawPic(ctx, t, game) != false) return
         val d: Obj? = this.def
-        val C: Obj = CONFIG.COLORS
-        SkinArt.Art_tray2(ctx, d!!["x"], (d!!["y"] as Double?), d!!["w"], (d!!["h"] as Double?), d!!["label"], "#3a9a4a")
+        SkinArt.Art_tray(ctx, d!!["x"], (d!!["y"] as Double?), d!!["w"], (d!!["h"] as Double?), d!!["label"], "#3a9a4a")
         val cx: Double = (num(d!!["x"]) + (num(d!!["w"]) / 2.0))
         val cy: Double = ((num((d!!["y"] as Double?)) + (num((d!!["h"] as Double?)) / 2.0)) + 6.0)
         ctx.beginPath()

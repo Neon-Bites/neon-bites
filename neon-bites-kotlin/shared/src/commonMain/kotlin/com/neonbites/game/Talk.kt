@@ -56,7 +56,7 @@ object Talk {
     }
 
     fun need(): Double {
-        return (obj("easy" to 3.0, "normal" to 4.0, "hard" to 5.0)[Save.data.s("difficulty")] as Double?).let { _t228 -> if (truthy(_t228)) num(_t228) else 4.0 }
+        return (obj("easy" to 3.0, "normal" to 4.0, "hard" to 5.0)[Save.data.s("difficulty")] as Double?).let { _t222 -> if (truthy(_t222)) num(_t222) else 4.0 }
     }
 
     fun fit(c: Entity?, line: String?): String? {
@@ -69,9 +69,9 @@ object Talk {
             val o = (_o as Obj)
             ((o["id"] as String?) == "soda")
         }) {
-            return (Talk.THIRSTY[str(line)] as String?).let { _t229 -> if (truthy(_t229)) _t229 else line }
+            return (Talk.THIRSTY[str(line)] as String?).let { _t223 -> if (truthy(_t223)) _t223 else line }
         }
-        return ((((Talk.COOL[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[str(line)] as String?)).let { _t230 -> if (truthy(_t230)) _t230 else line }
+        return ((((Talk.COOL[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[str(line)] as String?)).let { _t224 -> if (truthy(_t224)) _t224 else line }
     }
 
     fun pick(list: Arr): String? {

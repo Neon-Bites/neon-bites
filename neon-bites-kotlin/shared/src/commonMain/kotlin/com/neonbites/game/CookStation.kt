@@ -25,11 +25,11 @@ class CookStation(def: Obj) : Entity() {
 
     init {
         this.def = def
-        this.slots = (def["slots"] as Arr?)!!.map { _t427, _ ->
-            val _t428 = (_t427 as Arr)
-            val x: Double = _t428.d(0)
-            val y: Double = _t428.d(1)
-            val flavor: String? = (_t428[2] as String?)
+        this.slots = (def["slots"] as Arr?)!!.map { _t421, _ ->
+            val _t422 = (_t421 as Arr)
+            val x: Double = _t422.d(0)
+            val y: Double = _t422.d(1)
+            val flavor: String? = (_t422[2] as String?)
             CookSlot(this, x, y, flavor)
         }
     }
@@ -44,7 +44,7 @@ class CookStation(def: Obj) : Entity() {
     override fun draw(ctx: Ctx, t: Double, _p2: Game?) {
         if (drawPic(ctx, t) != false) return
         val d: Obj? = this.def
-        SkinArt.Art_tray2(ctx, d!!["x"], (d!!["y"] as Double?), d!!["w"], (d!!["h"] as Double?), d!!["label"], d!!["color"])
+        SkinArt.Art_tray(ctx, d!!["x"], (d!!["y"] as Double?), d!!["w"], (d!!["h"] as Double?), d!!["label"], d!!["color"])
         this.slots!!.forEach { _s, _ ->
             val s = _s
             (s as CookSlot).draw(ctx, t, null)
@@ -78,11 +78,7 @@ class CookStation(def: Obj) : Entity() {
             return false
         }
         Sprites.piece(ctx, name, d)
-        if (drinks) {
-            Sprites.tag(ctx, d!!["label"], (num(d!!["x"]) + (num(d!!["w"]) / 2.0)), ((num((d!!["y"] as Double?)) + num((d!!["h"] as Double?))) - 21.0), d!!["color"], true)
-        } else {
-            Sprites.tag(ctx, d!!["label"], (num(d!!["x"]) + (num(d!!["w"]) / 2.0)), ((num((d!!["y"] as Double?)) + num((d!!["h"] as Double?))) - 21.0), d!!["color"], true)
-        }
+        Sprites.tag(ctx, d!!["label"], (num(d!!["x"]) + (num(d!!["w"]) / 2.0)), ((num((d!!["y"] as Double?)) + num((d!!["h"] as Double?))) - 21.0), d!!["color"], true)
         this.slots!!.forEach { _s, _ ->
             val s = _s
             (s as CookSlot).drawArt(ctx, t)

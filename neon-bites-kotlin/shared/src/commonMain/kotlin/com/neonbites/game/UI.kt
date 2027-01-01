@@ -120,7 +120,7 @@ object UI {
             if (((b["draw"] as ((Ctx, Obj) -> Unit)?) != null)) {
                 ((b["draw"] as ((Ctx, Obj) -> Unit)?)!!)(ctx, b)
             } else {
-                GUI.Art_button(ctx, b["x"], (b["y"] as Double?), b["w"], (b["h"] as Double?), (b["label"] as String?), (b["size"] as Double?).let { _t308 -> if (truthy(_t308)) num(_t308) else 26.0 }, (b["color"] as String?), (b["disabled"] as Boolean?), b)
+                GUI.Art_button(ctx, b["x"], (b["y"] as Double?), b["w"], (b["h"] as Double?), (b["label"] as String?), (b["size"] as Double?).let { _t302 -> if (truthy(_t302)) num(_t302) else 26.0 }, (b["color"] as String?), (b["disabled"] as Boolean?), b)
             }
             if ((((b["alert"] as Boolean?) == true) && (App.screen == "map"))) {
                 UI.drawAlert(ctx, b, t)
@@ -169,9 +169,9 @@ object UI {
     }
 
     fun drawArrow(ctx: Ctx, b: Obj) {
-        val _t309 = (b["arrow"] as Arr?)!!
-        val dx: Double = _t309.d(0)
-        val dy: Double = _t309.d(1)
+        val _t303 = (b["arrow"] as Arr?)!!
+        val dx: Double = _t303.d(0)
+        val dy: Double = _t303.d(1)
         val h: Obj? = App.hold
         val down: Boolean? = (if (((h != null) && !((b["disabled"] as Boolean?) == true))) (if (truthy(dx)) ((h!!["dx"] as Double?) == dx) else ((h!!["dy"] as Double?) == dy)) else (if ((h != null)) !((b["disabled"] as Boolean?) == true) else null))
         val k: Double = (if ((down == true)) 0.92 else 1.0)
@@ -309,20 +309,20 @@ object UI {
                 arr(arr("MAP", "map", C.s("yellow"), { App.openMap() }, UI.canBuyShop()), arr("UPGRADES", "upgrade", C.s("cyan"), { App.go("upgrades") }, UI.canUpgrade()), arr("LEVELS", "levels", "#a86af0", { 
                     UI.page = floor(((Save.data.d("unlocked") - 1.0) / 12.0))
                     App.go("levels")
-                })).forEach { _t310, _i ->
-                    val _t311 = (_t310 as Arr)
-                    val l: String = _t311.s(0)
-                    val icon: String = _t311.s(1)
-                    val c: String = _t311.s(2)
-                    val f: () -> Unit = (_t311[3] as () -> Unit)
-                    val alert: Boolean? = (_t311[4] as Boolean?)
+                })).forEach { _t304, _i ->
+                    val _t305 = (_t304 as Arr)
+                    val l: String = _t305.s(0)
+                    val icon: String = _t305.s(1)
+                    val c: String = _t305.s(2)
+                    val f: () -> Unit = (_t305[3] as () -> Unit)
+                    val alert: Boolean? = (_t305[4] as Boolean?)
                     val i = num(_i)
                     UI.btn((col + (i * 103.0)), 174.0, 94.0, 92.0, l, f, c, obj("size" to 17.0, "icon" to icon, "tile" to true, "alert" to alert))
                 }
-                CONFIG.DIFFICULTY.entries().forEach { _t312, _i ->
-                    val _t313 = (_t312 as Arr)
-                    val k: String = _t313.s(0)
-                    val d: Obj = _t313.o(1)
+                CONFIG.DIFFICULTY.entries().forEach { _t306, _i ->
+                    val _t307 = (_t306 as Arr)
+                    val k: String = _t307.s(0)
+                    val d: Obj = _t307.o(1)
                     val i = num(_i)
                     val on: Boolean = (CONFIG.diff() == d)
                     UI.btn(((col + 14.0) + (i * 92.0)), 312.0, 88.0, 38.0, d.s("label"), { 
@@ -358,10 +358,10 @@ object UI {
                     val top: Double = (-(num((V["y"] as Double?))))
                     val low: Double = (H + num((V["y"] as Double?)))
                     UI.setSigns()
-                    for (_t314 in UI.shopList()) {
-                        val _t315 = (_t314 as Arr)
-                        val id: String = _t315.s(0)
-                        val sh: Obj = _t315.o(1)
+                    for (_t308 in UI.shopList()) {
+                        val _t309 = (_t308 as Arr)
+                        val id: String = _t309.s(0)
+                        val sh: Obj = _t309.o(1)
                         if (!(truthy(UI.signLevel(id, sh)))) {
                             continue
                         }
@@ -397,12 +397,12 @@ object UI {
                         var end: Boolean = end_
                         UI.btn(x, y, w, h, "", (null as (() -> Unit)?), C.s("yellow"), obj("arrow" to arr(dx, dy), "disabled" to end))
                     }
-                    val _t316 = UI.clampMap(-1000000000.0, -1000000000.0)
-                    val x0: Double = _t316.d(0)
-                    val y0: Double = _t316.d(1)
-                    val _t317 = UI.clampMap(1000000000.0, 1000000000.0)
-                    val x1: Double = _t317.d(0)
-                    val y1: Double = _t317.d(1)
+                    val _t310 = UI.clampMap(-1000000000.0, -1000000000.0)
+                    val x0: Double = _t310.d(0)
+                    val y0: Double = _t310.d(1)
+                    val _t311 = UI.clampMap(1000000000.0, 1000000000.0)
+                    val x1: Double = _t311.d(0)
+                    val y1: Double = _t311.d(1)
                     arrow((10.0 - ex), 228.0, 60.0, 84.0, -1.0, 0.0, (UI.mapX <= (x0 + 0.01)))
                     arrow(((W - 70.0) + ex), 228.0, 60.0, 84.0, 1.0, 0.0, (UI.mapX >= (x1 - 0.01)))
                     arrow(((W / 2.0) - 42.0), (top + 8.0), 84.0, 56.0, 0.0, -1.0, (UI.mapY <= (y0 + 0.01)))
@@ -543,7 +543,7 @@ object UI {
                     val x: Double = (126.0 + ((i % 6.0) * 120.0))
                     val y: Double = (128.0 + (floor((i / 6.0)) * 146.0))
                     val open: Boolean = (lv <= Save.data.d("unlocked"))
-                    UI.btn(x, y, 108.0, 128.0, "${str(lv)}", { App.loadLevel(lv) }, (if ((lv == Save.data.d("unlocked"))) C.s("green") else "#ffb31a"), obj("disabled" to !open, "stars" to (Save.data.o("stars")[str(lv)] as Double?).let { _t321 -> if (truthy(_t321)) num(_t321) else 0.0 }, "draw" to { _a0: Ctx, _a1: Obj -> UI.drawLevel(_a0, _a1) }, "pulse" to (lv == Save.data.d("unlocked"))))
+                    UI.btn(x, y, 108.0, 128.0, "${str(lv)}", { App.loadLevel(lv) }, (if ((lv == Save.data.d("unlocked"))) C.s("green") else "#ffb31a"), obj("disabled" to !open, "stars" to (Save.data.o("stars")[str(lv)] as Double?).let { _t315 -> if (truthy(_t315)) num(_t315) else 0.0 }, "draw" to { _a0: Ctx, _a1: Obj -> UI.drawLevel(_a0, _a1) }, "pulse" to (lv == Save.data.d("unlocked"))))
                 }
                 if ((UI.page > 0.0)) {
                     UI.btn(34.0, 240.0, 56.0, 56.0, "", { 
@@ -610,10 +610,10 @@ object UI {
                 }
             }
             "upgrades" -> {
-                CONFIG.shopUpgrades().forEach f@{ _t322, _i ->
-                    val _t323 = (_t322 as Arr)
-                    val key: String? = (_t323[0] as String?)
-                    val u: Obj = _t323.o(1)
+                CONFIG.shopUpgrades().forEach f@{ _t316, _i ->
+                    val _t317 = (_t316 as Arr)
+                    val key: String? = (_t317[0] as String?)
+                    val u: Obj = _t317.o(1)
                     val i = num(_i)
                     val lvl: Double = Save.upg(key)
                     val max: Boolean = (lvl >= u.a("costs").len)
@@ -621,10 +621,10 @@ object UI {
                     if (max) {
                         return@f
                     }
-                    val _t324 = UI.upgSpot(i)
-                    val x: Double = _t324.d(0)
-                    var y: Double = _t324.d(1)
-                    val w: Double = _t324.d(2)
+                    val _t318 = UI.upgSpot(i)
+                    val x: Double = _t318.d(0)
+                    var y: Double = _t318.d(1)
+                    val w: Double = _t318.d(2)
                     UI.btn(((x + w) - 124.0), (y + 50.0), 116.0, 35.0, GUI.num2(cost), { 
                         Save.data["coins"] = num(Save.data["coins"]) - num(cost)
                         Save.setUpg(key, (lvl + 1.0))
@@ -682,15 +682,15 @@ object UI {
     fun drawSettings(ctx: Ctx, TX: String) {
         GUI.box(ctx, 216.0, 118.0, 528.0, 270.0, "SETTINGS", "#a050e8")
         val S: Obj = UI.SL
-        for (_t325 in arr(arr("MUSIC", "music", S.d("music"), Sfx.musicVol, Sfx.musicOff, "music", "nomusic"), arr("SOUND EFFECTS", "sound", S.d("sound"), Sfx.soundVol, Sfx.muted, "sound", "mute"))) {
-            val _t326 = (_t325 as Arr)
-            val name: String = _t326.s(0)
-            val key: String = _t326.s(1)
-            val y: Double = _t326.d(2)
-            val v: Double = _t326.d(3)
-            val off: Boolean = _t326.b(4)
-            val on: String = _t326.s(5)
-            val no: String = _t326.s(6)
+        for (_t319 in arr(arr("MUSIC", "music", S.d("music"), Sfx.musicVol, Sfx.musicOff, "music", "nomusic"), arr("SOUND EFFECTS", "sound", S.d("sound"), Sfx.soundVol, Sfx.muted, "sound", "mute"))) {
+            val _t320 = (_t319 as Arr)
+            val name: String = _t320.s(0)
+            val key: String = _t320.s(1)
+            val y: Double = _t320.d(2)
+            val v: Double = _t320.d(3)
+            val off: Boolean = _t320.b(4)
+            val on: String = _t320.s(5)
+            val no: String = _t320.s(6)
             ctx.beginPath()
             ctx.arc(262.0, (y - 6.0), 24.0, 0.0, 7.0)
             ctx.fillStyle = GUI.gloss(ctx, (if (off) "#b5a999" else "#2a9cf0"), (y - 30.0), 48.0)
@@ -738,9 +738,7 @@ object UI {
     }
 
     fun drawScreen(ctx: Ctx, app: Any? = null, t: Double) {
-        val C: Obj = CONFIG.COLORS
         val W: Double = CONFIG.W
-        val H: Double = CONFIG.H
         val INK: String = GUI.INK
         val age: Double? = UI.age
         val TX: String = "#6a3410"
@@ -769,10 +767,10 @@ object UI {
                 ctx.fill()
                 Sprites.Art_text(ctx, str(sh["name"]).uppercase(), left, 293.0, 27.0, "#ffffff", "center", 7.0, 900.0)
                 Sprites.Art_text(ctx, sh["tagline"], left, 326.0, 17.5, "#5a2408", "center", 0.0, 600.0)
-                for (_t327 in arr(arr((left - 50.0), 70.0), arr((left + 88.0), 40.0))) {
-                    val _t328 = (_t327 as Arr)
-                    val x: Double = _t328.d(0)
-                    val rx: Double = _t328.d(1)
+                for (_t321 in arr(arr((left - 50.0), 70.0), arr((left + 88.0), 40.0))) {
+                    val _t322 = (_t321 as Arr)
+                    val x: Double = _t322.d(0)
+                    val rx: Double = _t322.d(1)
                     ctx.beginPath()
                     ctx.ellipse(x, 456.0, rx, 12.0, 0.0, 0.0, 7.0)
                     ctx.fillStyle = "rgba(90,50,10,.28)"
@@ -900,15 +898,15 @@ object UI {
                     ((d.s("kind") == "cook") && (d.s("id") != "drinks"))
                 }.map f@{ _d, _ ->
                     val d = (_d as Obj)
-                    return@f arr(d["label"], (if (same(d["twist"], "flip")) "Tap to ${(if (((d["smoke"] as Boolean?) == true)) "smoke" else "start")}. Tap ${(d["flipLabel"] as String?).let { _t343 -> if (truthy(_t343)) _t343!! else "FLIP!" }} halfway or it ${CONFIG.ruin()!!.s("verb")}." else "Tap to start. Tap ${(d["stirLabel"] as String?).let { _t344 -> if (truthy(_t344)) _t344!! else "STIR!" }} or it may ${(if (truthy((d["overLabel"] as String?))) "get stuck" else "boil over")}."), "main")
+                    return@f arr(d["label"], (if (same(d["twist"], "flip")) "Tap to ${(if (((d["smoke"] as Boolean?) == true)) "smoke" else "start")}. Tap ${(d["flipLabel"] as String?).let { _t337 -> if (truthy(_t337)) _t337!! else "FLIP!" }} halfway or it ${CONFIG.ruin()!!.s("verb")}." else "Tap to start. Tap ${(d["stirLabel"] as String?).let { _t338 -> if (truthy(_t338)) _t338!! else "STIR!" }} or it may ${(if (truthy((d["overLabel"] as String?))) "get stuck" else "boil over")}."), "main")
                 }
                 val burger: Boolean = same(CONFIG.shop()["main"], "burger")
                 val custom: Boolean = CONFIG.customOrders()
-                cook.concat(arr((if (burger) arr("BURGERS", "Drag a bun onto a plate, then drag a patty onto it.", "plate") else arr("PLATES", "Drag finished food onto a plate.", "plate")), arr("TOPPINGS", (if (custom) "Drag exactly the toppings shown onto the food." else "Play on MEDIUM or HARD to add toppings!"), "topping"), arr("DRINKS", (if (custom) "Tap to pour. Drag the right flavour over." else "Tap to pour. Drag the cup to a customer."), "soda"), arr("SERVE", "Drag finished food to the customer who wants it.", "happy"), arr(CONFIG.keeper(), "Food goes off! Tap ${CONFIG.reheatWord()} once, or bin it.", "clock"), arr("TRASH", "Drag food you do not want into the trash.", "trash"), arr("HEAT", "Serve fast to fill it. Full = Double Tips!", "flame"))).forEach { _t345, _i ->
-                    val _t346 = (_t345 as Arr)
-                    val h: Any? = _t346[0]
-                    val d: String = _t346.s(1)
-                    val ic: String = _t346.s(2)
+                cook.concat(arr((if (burger) arr("BURGERS", "Drag a bun onto a plate, then drag a patty onto it.", "plate") else arr("PLATES", "Drag finished food onto a plate.", "plate")), arr("TOPPINGS", (if (custom) "Drag exactly the toppings shown onto the food." else "Play on MEDIUM or HARD to add toppings!"), "topping"), arr("DRINKS", (if (custom) "Tap to pour. Drag the right flavour over." else "Tap to pour. Drag the cup to a customer."), "soda"), arr("SERVE", "Drag finished food to the customer who wants it.", "happy"), arr(CONFIG.keeper(), "Food goes off! Tap ${CONFIG.reheatWord()} once, or bin it.", "clock"), arr("TRASH", "Drag food you do not want into the trash.", "trash"), arr("HEAT", "Serve fast to fill it. Full = Double Tips!", "flame"))).forEach { _t339, _i ->
+                    val _t340 = (_t339 as Arr)
+                    val h: Any? = _t340[0]
+                    val d: String = _t340.s(1)
+                    val ic: String = _t340.s(2)
                     val i = num(_i)
                     val x: Double = (48.0 + (floor((i / 4.0)) * 436.0))
                     val y: Double = (82.0 + ((i % 4.0) * 90.0))
@@ -934,17 +932,17 @@ object UI {
                 ctx.strokeStyle = INK
                 ctx.stroke()
                 GUI.fit(ctx, "${str(CONFIG.shop()["name"])} only", 139.0, 20.5, 17.0, 208.0, "#ffffff", "center", 5.0)
-                CONFIG.shopUpgrades().forEach { _t347, _i ->
-                    val _t348 = (_t347 as Arr)
-                    val key: String? = (_t348[0] as String?)
-                    val u: Obj = _t348.o(1)
+                CONFIG.shopUpgrades().forEach { _t341, _i ->
+                    val _t342 = (_t341 as Arr)
+                    val key: String? = (_t342[0] as String?)
+                    val u: Obj = _t342.o(1)
                     val i = num(_i)
                     val lvl: Double = Save.upg(key)
                     val n: Double = u.a("costs").len
-                    val _t349 = UI.upgSpot(i)
-                    val x: Double = _t349.d(0)
-                    val y: Double = _t349.d(1)
-                    val cw: Double = _t349.d(2)
+                    val _t343 = UI.upgSpot(i)
+                    val x: Double = _t343.d(0)
+                    val y: Double = _t343.d(1)
+                    val cw: Double = _t343.d(2)
                     val sp: Boolean = !(!(truthy((u["key"] as String?))))
                     GUI.card(ctx, x, y, cw, 90.0, sp)
                     UI.badge(ctx, (x + 36.0), (y + 34.0), (if (sp) "star" else (UI.UPG_ICONS[str(key)] as String?)))
@@ -1118,11 +1116,11 @@ object UI {
         Sprites.Art_text(ctx, "/ ${GUI.num2(g!!.target)}", ((x0 + 58.0) + sw), 204.0, 20.0, "#8a5a2a", "left", 0.0, 900.0)
         val need: Double = (if ((stars < 3.0)) (ceil((g!!.target * num((CONFIG.starsAt[stars] as Double?)))) - g!!.earned) else 0.0)
         GUI.fit(ctx, ((if ((stars == 3.0)) "Perfect shift!" else "${CONFIG.CURRENCY}${GUI.num2(need)} more for ${(if ((stars == 0.0)) "your first star" else "${str((stars + 1.0))} stars")}") + (if ((g!!.boost > 0.0)) "  ·  ${(str((at(CONFIG.diff().s("label"), 0.0) as String?)) + str(CONFIG.diff().s("label").cut(1.0)).lowercase())} bonus +${CONFIG.CURRENCY}${str(g!!.boost)}" else "")), cx, 231.0, 17.0, 500.0, "#8a5a2a", "center", 0.0, 600.0)
-        arr(arr("happy", g!!.served, "Served"), arr("sad", g!!.lost, "Walked out"), arr("trash", (g!!.burnt + g!!.wasted), "Wasted"), arr("coin", GUI.num2(Save.data["coins"]), "Wallet")).forEach { _t350, _i ->
-            val _t351 = (_t350 as Arr)
-            val ic: String = _t351.s(0)
-            val v: Any? = _t351[1]
-            val l: String = _t351.s(2)
+        arr(arr("happy", g!!.served, "Served"), arr("sad", g!!.lost, "Walked out"), arr("trash", (g!!.burnt + g!!.wasted), "Wasted"), arr("coin", GUI.num2(Save.data["coins"]), "Wallet")).forEach { _t344, _i ->
+            val _t345 = (_t344 as Arr)
+            val ic: String = _t345.s(0)
+            val v: Any? = _t345[1]
+            val l: String = _t345.s(2)
             val i = num(_i)
             val x: Double = (66.0 + (i * 130.0))
             GUI.card(ctx, x, 248.0, 122.0, 62.0, null)
@@ -1204,9 +1202,9 @@ object UI {
         val mx: Double = (UI.mapX + (num(x) / num(UI.mapZ)))
         val my: Double = (UI.mapY + (num(y) / num(UI.mapZ)))
         UI.mapZ = z
-        val _t352 = UI.clampMap((mx - (num(x) / num(z))), (my - (num(y) / num(z))))
-        UI.mapX = _t352.d(0)
-        UI.mapY = _t352.d(1)
+        val _t346 = UI.clampMap((mx - (num(x) / num(z))), (my - (num(y) / num(z))))
+        UI.mapX = _t346.d(0)
+        UI.mapY = _t346.d(1)
     }
 
     fun drawNothing(ctx: Ctx, b: Obj) {
@@ -1356,19 +1354,19 @@ object UI {
     }
 
     fun canBuyShop(): Boolean {
-        return UI.shopList().some { _t353, _ ->
-            val _t354 = (_t353 as Arr)
-            val id: String = _t354.s(0)
-            val s: Obj = _t354.o(1)
+        return UI.shopList().some { _t347, _ ->
+            val _t348 = (_t347 as Arr)
+            val id: String = _t348.s(0)
+            val s: Obj = _t348.o(1)
             (!Save.owns(id) && (num(Save.data["coins"]) >= num(s["cost"])))
         }
     }
 
     fun canUpgrade(): Boolean {
-        return CONFIG.shopUpgrades().some { _t355, _ ->
-            val _t356 = (_t355 as Arr)
-            val k: String? = (_t356[0] as String?)
-            val u: Obj = _t356.o(1)
+        return CONFIG.shopUpgrades().some { _t349, _ ->
+            val _t350 = (_t349 as Arr)
+            val k: String? = (_t350[0] as String?)
+            val u: Obj = _t350.o(1)
             ((Save.upg(k) < u.a("costs").len) && (num(Save.data["coins"]) >= num((u.a("costs")[Save.upg(k)] as Double?))))
         }
     }
@@ -1408,12 +1406,12 @@ object UI {
         ctx.restore()
         Sprites.Art_text(ctx, "Cook fast. Serve hot. Light up the beach!", c, 312.0, 23.0, "#ffffff", "center", 5.0, 900.0)
         Tutorial.guide(ctx, 140.0, low, 1.15, "wave", t, null)
-        arr(arr("burger", 806.0, 214.0, 0.95), arr("pizza", 872.0, 318.0, 0.95), arr("hotdog", 800.0, 414.0, 1.0)).forEach { _t357, _i ->
-            val _t358 = (_t357 as Arr)
-            val f: String = _t358.s(0)
-            val x: Double = _t358.d(1)
-            val fy: Double = _t358.d(2)
-            val fs: Double = _t358.d(3)
+        arr(arr("burger", 806.0, 214.0, 0.95), arr("pizza", 872.0, 318.0, 0.95), arr("hotdog", 800.0, 414.0, 1.0)).forEach { _t351, _i ->
+            val _t352 = (_t351 as Arr)
+            val f: String = _t352.s(0)
+            val x: Double = _t352.d(1)
+            val fy: Double = _t352.d(2)
+            val fs: Double = _t352.d(3)
             val i = num(_i)
             Sprites.Art_food(ctx, f, x, (fy + (sin(((t * 2.4) + (i * 2.0))) * 6.0)), fs)
         }
@@ -1441,9 +1439,9 @@ object UI {
     }
 
     fun nextShop(): String? {
-        val n: Arr? = (UI.shopList().find { _t361, _ ->
-            val _t362 = (_t361 as Arr)
-            val id: String = _t362.s(0)
+        val n: Arr? = (UI.shopList().find { _t355, _ ->
+            val _t356 = (_t355 as Arr)
+            val id: String = _t356.s(0)
             !Save.owns(id)
         } as Arr?)
         return (if ((n != null)) n!!.s(0) else null)
@@ -1487,9 +1485,9 @@ object UI {
         val mx: Double = (UI.mapX + (num(x) / num(UI.mapZ)))
         val my: Double = (UI.mapY + (num(y) / num(UI.mapZ)))
         val far: Boolean = (num(UI.mapZ) <= 0.9)
-        val e: Arr? = (UI.shopList().filter { _t365, _ ->
-            val _t366 = (_t365 as Arr)
-            val s: Obj = _t366.o(1)
+        val e: Arr? = (UI.shopList().filter { _t359, _ ->
+            val _t360 = (_t359 as Arr)
+            val s: Obj = _t360.o(1)
             (((abs((mx - num((s["map"] as Obj?)!!["x"]))) < (if (far) 100.0 else 85.0)) && (my > (num(((s["map"] as Obj?)!!["y"] as Double?)) - 160.0))) && (my < (num(((s["map"] as Obj?)!!["y"] as Double?)) + (if (far) 60.0 else 110.0))))
         }.sort { _a, _b ->
             val a = (_a as Arr)
@@ -1505,9 +1503,9 @@ object UI {
 
     fun buildCard(app: Any? = null) {
         val C: Obj = CONFIG.COLORS
-        val _t367 = UI.shopCard!!
-        val id: String? = (_t367["id"] as String?)
-        val bought: Boolean? = (_t367["bought"] as Boolean?)
+        val _t361 = UI.shopCard!!
+        val id: String? = (_t361["id"] as String?)
+        val bought: Boolean? = (_t361["bought"] as Boolean?)
         val sh: Obj? = (CONFIG.SHOPS[str(id)] as Obj?)
         val own: Boolean = Save.owns(id)
         val more: Double = (num(sh!!["cost"]) - num(Save.data["coins"]))
@@ -1543,9 +1541,9 @@ object UI {
             }, C.s("green"), obj("size" to 26.0, "icon" to "coin", "pulse" to true))
         }
         UI.btn(568.0, 398.0, 148.0, 60.0, "CLOSE", { UI.closeCard() }, "#ffffff", obj("size" to 21.0))
-        val list: Arr = UI.shopList().map { _t370, _ ->
-            val _t371 = (_t370 as Arr)
-            val k: String = _t371.s(0)
+        val list: Arr = UI.shopList().map { _t364, _ ->
+            val _t365 = (_t364 as Arr)
+            val k: String = _t365.s(0)
             k
         }
         val i: Double = list.indexOf(id)
@@ -1558,10 +1556,10 @@ object UI {
     }
 
     fun drawCard(ctx: Ctx, t: Double) {
-        val _t372 = UI.shopCard!!
-        val id: String? = (_t372["id"] as String?)
-        val bought: Boolean? = (_t372["bought"] as Boolean?)
-        val t0: Double? = (_t372["t"] as Double?)
+        val _t366 = UI.shopCard!!
+        val id: String? = (_t366["id"] as String?)
+        val bought: Boolean? = (_t366["bought"] as Boolean?)
+        val t0: Double? = (_t366["t"] as Double?)
         val sh: Obj? = (CONFIG.SHOPS[str(id)] as Obj?)
         val own: Boolean = Save.owns(id)
         val coins: Any? = Save.data["coins"]
@@ -1646,9 +1644,9 @@ object UI {
     fun panMap(dx: Double, dy: Double?) {
         UI.zoomGoal = (null as Obj?)
         UI.mapGoal = UI.zoomGoal
-        val _t373 = UI.clampMap((UI.mapX + (dx / num(UI.mapZ))), (UI.mapY + (num(dy) / num(UI.mapZ))))
-        UI.mapX = _t373.d(0)
-        UI.mapY = _t373.d(1)
+        val _t367 = UI.clampMap((UI.mapX + (dx / num(UI.mapZ))), (UI.mapY + (num(dy) / num(UI.mapZ))))
+        UI.mapX = _t367.d(0)
+        UI.mapY = _t367.d(1)
     }
 
     fun centerMap(id: String?) {
@@ -1657,9 +1655,9 @@ object UI {
         UI.zoomGoal = UI.shopCard
         UI.mapGoal = UI.zoomGoal
         UI.mapT = 0.0
-        val _t374 = UI.clampMap((num(m!!["x"]) - ((CONFIG.W / 2.0) / num(UI.mapZ))), (num((m!!["y"] as Double?)) - (((CONFIG.H / 2.0) - 20.0) / num(UI.mapZ))))
-        UI.mapX = _t374.d(0)
-        UI.mapY = _t374.d(1)
+        val _t368 = UI.clampMap((num(m!!["x"]) - ((CONFIG.W / 2.0) / num(UI.mapZ))), (num((m!!["y"] as Double?)) - (((CONFIG.H / 2.0) - 20.0) / num(UI.mapZ))))
+        UI.mapX = _t368.d(0)
+        UI.mapY = _t368.d(1)
     }
 
     fun slideMap(dx: Double, dy: Double): Boolean {
@@ -1693,9 +1691,9 @@ object UI {
                 val y: Double = (UI.mapY + ((H / 2.0) / num(UI.mapZ)))
                 val q: Double = (if (done) 1.0 else k)
                 UI.mapZ = z
-                val _t375 = UI.clampMap(((x + ((num(g!!["cx"]) - x) * q)) - ((W / 2.0) / num(z))), ((y + ((num((g!!["cy"] as Double?)) - y) * q)) - ((H / 2.0) / num(z))))
-                UI.mapX = _t375.d(0)
-                UI.mapY = _t375.d(1)
+                val _t369 = UI.clampMap(((x + ((num(g!!["cx"]) - x) * q)) - ((W / 2.0) / num(z))), ((y + ((num((g!!["cy"] as Double?)) - y) * q)) - ((H / 2.0) / num(z))))
+                UI.mapX = _t369.d(0)
+                UI.mapY = _t369.d(1)
             }
             if (done) {
                 UI.zoomGoal = (null as Obj?)
@@ -1712,25 +1710,24 @@ object UI {
         UI.mapX += (dx * k)
         UI.mapY += (dy * k)
         if ((hypot(dx, dy) < 0.6)) {
-            val _t376 = UI.mapGoal
-            val _t377 = (_t376 as Arr)
-            UI.mapX = _t377.d(0)
-            UI.mapY = _t377.d(1)
+            val _t370 = UI.mapGoal
+            val _t371 = (_t370 as Arr)
+            UI.mapX = _t371.d(0)
+            UI.mapY = _t371.d(1)
             UI.mapGoal = null
         }
         UI.build(null)
     }
 
     fun drawMap(ctx: Ctx, t: Double) {
-        val C: Obj = CONFIG.COLORS
         val W: Double = CONFIG.W
         val H: Double = CONFIG.H
         val V: Obj = CONFIG.VIEW
         val coins: Any? = Save.data["coins"]
         val shops: Arr = UI.shopList()
-        val next: Arr? = (shops.find { _t380, _ ->
-            val _t381 = (_t380 as Arr)
-            val id: String = _t381.s(0)
+        val next: Arr? = (shops.find { _t374, _ ->
+            val _t375 = (_t374 as Arr)
+            val id: String = _t375.s(0)
             !Save.owns(id)
         } as Arr?)
         val over: Arr = arr()
@@ -1749,14 +1746,14 @@ object UI {
             f()
             ctx.restore()
         }
-        for (_t382 in shops.slice().sort { _a, _b ->
+        for (_t376 in shops.slice().sort { _a, _b ->
             val a = (_a as Arr)
             val b = (_b as Arr)
             (num(((a.o(1)["map"] as Obj?)!!["y"] as Double?)) - num(((b.o(1)["map"] as Obj?)!!["y"] as Double?)))
         }) {
-            val _t383 = (_t382 as Arr)
-            val id: String = _t383.s(0)
-            val sh: Obj = _t383.o(1)
+            val _t377 = (_t376 as Arr)
+            val id: String = _t377.s(0)
+            val sh: Obj = _t377.o(1)
             val x: Double = ((num((sh["map"] as Obj?)!!["x"]) - UI.mapX) * num(z))
             val y: Double = ((num(((sh["map"] as Obj?)!!["y"] as Double?)) - UI.mapY) * num(z))
             val own: Boolean = Save.owns(id)
@@ -1769,13 +1766,13 @@ object UI {
             }
             over.push(arr(id, sh, x, y, own))
         }
-        for (_t384 in over) {
-            val _t385 = (_t384 as Arr)
-            val id: String = _t385.s(0)
-            val sh: Obj = _t385.o(1)
-            val x: Double = _t385.d(2)
-            val y: Double = _t385.d(3)
-            val own: Boolean = _t385.b(4)
+        for (_t378 in over) {
+            val _t379 = (_t378 as Arr)
+            val id: String = _t379.s(0)
+            val sh: Obj = _t379.o(1)
+            val x: Double = _t379.d(2)
+            val y: Double = _t379.d(3)
+            val own: Boolean = _t379.b(4)
             val top: Double = (y + (136.0 * (k - num(z))))
             val bottom: Double = (y + (27.0 * (num(z) - k)))
             val sign: Double = UI.signLevel(id, sh)

@@ -271,63 +271,6 @@ object SkinArt {
             }
             SkinArt.shine(ctx, -18.0, -14.0, 10.0, 4.0, 0.4)
         }
-        SkinArt.food["garlic"] = { ctx_: Ctx, o_: Obj ->
-            var ctx: Ctx = ctx_
-            var o: Obj = o_
-            var c: Double = ((o["cook"] as Double?) ?: 1.0)
-            for (_dx in arr(-16.0, 0.0, 16.0)) {
-                val dx = num(_dx)
-                ctx.save()
-                ctx.translate(dx, 0.0)
-                ctx.rotate((dx * 0.01))
-                Art.rr(ctx, -9.0, -22.0, 18.0, 40.0, 7.0)
-                ctx.fillStyle = (if (((o["burnt"] as Boolean?) == true)) "#2a1a10" else SkinArt.lin(ctx, 0.0, -22.0, 0.0, 18.0, arr(arr(0.0, Art.lerpColor("#fff0c0", "#ffc860", c)), arr(1.0, Art.lerpColor("#f2d090", "#c07020", c)))))
-                ctx.fill()
-                ctx.lineWidth = 2.0
-                ctx.strokeStyle = SkinArt.OUT
-                ctx.stroke()
-                ctx.fillStyle = "#4caf3a"
-                ctx.fillRect(-4.0, -12.0, 3.0, 3.0)
-                ctx.fillRect(2.0, -2.0, 3.0, 3.0)
-                ctx.restore()
-            }
-            SkinArt.shine(ctx, -18.0, -14.0, 3.0, 8.0, 0.4)
-        }
-        SkinArt.food["pasta"] = { ctx_: Ctx, _u1: Obj ->
-            var ctx: Ctx = ctx_
-            SkinArt.ell(ctx, 0.0, -4.0, 44.0, 14.0, "#f6d36a", SkinArt.OUT)
-            ctx.strokeStyle = "#ffe58a"
-            ctx.lineWidth = 3.0
-            for (_i in 0 until 6) {
-                val i = _i.toDouble()
-                ctx.beginPath()
-                ctx.ellipse((-4.0 + ((i % 3.0) * 6.0)), -6.0, (30.0 - (i * 3.0)), (9.0 - i), (i * 0.4), 0.0, (PI * 1.6))
-                ctx.stroke()
-            }
-            SkinArt.ell(ctx, 0.0, -8.0, 18.0, 7.0, "#e0402a", null)
-            for (_t26 in arr(arr(-14.0, -10.0), arr(12.0, -8.0), arr(0.0, -14.0))) {
-                val _t27 = (_t26 as Arr)
-                val mx: Double = _t27.d(0)
-                val my: Double = _t27.d(1)
-                SkinArt.ell(ctx, mx, my, 6.0, 5.0, SkinArt.rad(ctx, mx, my, 7.0, arr(arr(0.0, "#a86030"), arr(1.0, "#5a2a10")), -2.0, -2.0), null)
-            }
-            ctx.beginPath()
-            ctx.moveTo(-45.0, -4.0)
-            ctx.lineTo(45.0, -4.0)
-            ctx.quadraticCurveTo(42.0, 34.0, 0.0, 34.0)
-            ctx.quadraticCurveTo(-42.0, 34.0, -45.0, -4.0)
-            ctx.fillStyle = SkinArt.lin(ctx, -45.0, 0.0, 45.0, 0.0, arr(arr(0.0, "#d8e2ea"), arr(0.35, "#ffffff"), arr(1.0, "#9aa8b6")))
-            ctx.fill()
-            ctx.lineWidth = 2.5
-            ctx.strokeStyle = "#4a5464"
-            ctx.stroke()
-            ctx.strokeStyle = "#2e9a4a"
-            ctx.lineWidth = 3.0
-            ctx.beginPath()
-            ctx.moveTo(-34.0, 10.0)
-            ctx.lineTo(34.0, 10.0)
-            ctx.stroke()
-        }
         SkinArt.food["taco"] = { ctx_: Ctx, o_: Obj ->
             var ctx: Ctx = ctx_
             var o: Obj = o_
@@ -358,112 +301,6 @@ object SkinArt {
             ctx.strokeStyle = SkinArt.OUT
             ctx.stroke()
             SkinArt.shine(ctx, -24.0, -6.0, 4.0, 9.0, 0.45)
-        }
-        SkinArt.food["churros"] = f@{ ctx_: Ctx, o_: Obj ->
-            var ctx: Ctx = ctx_
-            var o: Obj = o_
-            var c: Double = ((o["cook"] as Double?) ?: 1.0)
-            for (_i in 0 until 3) {
-                val i = _i.toDouble()
-                ctx.save()
-                ctx.translate((-14.0 + (i * 14.0)), -8.0)
-                ctx.rotate(((i - 1.0) * 0.22))
-                Art.rr(ctx, -6.0, -30.0, 12.0, 52.0, 6.0)
-                ctx.fillStyle = (if (((o["burnt"] as Boolean?) == true)) "#2a1a10" else SkinArt.lin(ctx, -6.0, 0.0, 6.0, 0.0, arr(arr(0.0, Art.lerpColor("#f2d8a0", "#b8641a", c)), arr(0.5, Art.lerpColor("#fff0c8", "#e8a040", c)), arr(1.0, Art.lerpColor("#e0c080", "#8a4410", c)))))
-                ctx.fill()
-                ctx.lineWidth = 2.0
-                ctx.strokeStyle = SkinArt.OUT
-                ctx.stroke()
-                ctx.strokeStyle = "rgba(90,40,10,.4)"
-                ctx.lineWidth = 1.5
-                ctx.beginPath()
-                ctx.moveTo(0.0, -26.0)
-                ctx.lineTo(0.0, 18.0)
-                ctx.stroke()
-                ctx.fillStyle = "#fff8"
-                for (_k in 0 until 4) {
-                    val k = _k.toDouble()
-                    ctx.fillRect((-3.0 + ((k % 2.0) * 3.0)), (-22.0 + (k * 10.0)), 2.0, 2.0)
-                }
-                ctx.restore()
-            }
-            if (((o["basket"] as Boolean?) == true)) {
-                return@f
-            }
-            ctx.beginPath()
-            ctx.moveTo(-30.0, 4.0)
-            ctx.lineTo(30.0, 4.0)
-            ctx.lineTo(22.0, 36.0)
-            ctx.lineTo(-22.0, 36.0)
-            ctx.closePath()
-            ctx.fillStyle = SkinArt.lin(ctx, -30.0, 0.0, 30.0, 0.0, arr(arr(0.0, "#1a8a4a"), arr(0.4, "#3ad07a"), arr(1.0, "#126a3a")))
-            ctx.fill()
-            ctx.lineWidth = 2.5
-            ctx.strokeStyle = "#0a4a24"
-            ctx.stroke()
-            Unit
-        }
-        SkinArt.food["gyoza"] = { ctx_: Ctx, o_: Obj ->
-            var ctx: Ctx = ctx_
-            var o: Obj = o_
-            var c: Double = ((o["cook"] as Double?) ?: 1.0)
-            for (_t28 in arr(arr(-20.0, 4.0, -0.2), arr(0.0, -4.0, 0.0), arr(20.0, 4.0, 0.2))) {
-                val _t29 = (_t28 as Arr)
-                val gx: Double = _t29.d(0)
-                val gy: Double = _t29.d(1)
-                val rot: Double = _t29.d(2)
-                ctx.save()
-                ctx.translate(gx, gy)
-                ctx.rotate(rot)
-                ctx.beginPath()
-                ctx.moveTo(-16.0, 8.0)
-                ctx.quadraticCurveTo(-16.0, -20.0, 0.0, -20.0)
-                ctx.quadraticCurveTo(16.0, -20.0, 16.0, 8.0)
-                ctx.closePath()
-                ctx.fillStyle = (if (((o["burnt"] as Boolean?) == true)) "#2a1a10" else SkinArt.lin(ctx, 0.0, -20.0, 0.0, 8.0, arr(arr(0.0, "#fff8ea"), arr(1.0, Art.lerpColor("#f2e6c8", "#d88a2a", c)))))
-                ctx.fill()
-                ctx.lineWidth = 2.0
-                ctx.strokeStyle = SkinArt.OUT
-                ctx.stroke()
-                ctx.strokeStyle = "rgba(90,46,18,.5)"
-                ctx.lineWidth = 1.5
-                run {
-                    var k: Double = -2.0
-                    while ((k <= 2.0)) {
-                        run body@{
-                            ctx.beginPath()
-                            ctx.moveTo((k * 5.0), -18.0)
-                            ctx.lineTo((k * 4.0), -12.0)
-                            ctx.stroke()
-                        }
-                        k += 1.0
-                    }
-                }
-                ctx.restore()
-            }
-            SkinArt.shine(ctx, -6.0, -14.0, 5.0, 3.0, 0.5)
-        }
-        SkinArt.food["onigiri"] = { ctx_: Ctx, o_: Obj ->
-            var ctx: Ctx = ctx_
-            var o: Obj = o_
-            var c: Double = ((o["cook"] as Double?) ?: 1.0)
-            ctx.beginPath()
-            ctx.moveTo(0.0, -32.0)
-            ctx.quadraticCurveTo(10.0, -30.0, 30.0, 10.0)
-            ctx.quadraticCurveTo(34.0, 26.0, 16.0, 26.0)
-            ctx.lineTo(-16.0, 26.0)
-            ctx.quadraticCurveTo(-34.0, 26.0, -30.0, 10.0)
-            ctx.quadraticCurveTo(-10.0, -30.0, 0.0, -32.0)
-            ctx.closePath()
-            ctx.fillStyle = (if (((o["burnt"] as Boolean?) == true)) "#8a7a60" else SkinArt.rad(ctx, 0.0, -4.0, 40.0, arr(arr(0.0, "#ffffff"), arr(1.0, Art.lerpColor("#e8e8f0", "#e6e0d0", c))), -8.0, -10.0))
-            ctx.fill()
-            ctx.lineWidth = 2.5
-            ctx.strokeStyle = "#6a6a7a"
-            ctx.stroke()
-            Art.rr(ctx, -14.0, 4.0, 28.0, 22.0, 3.0)
-            ctx.fillStyle = "#1f3a2a"
-            ctx.fill()
-            SkinArt.shine(ctx, -10.0, -14.0, 6.0, 4.0, 0.7)
         }
         SkinArt.food["hotdog"] = { ctx_: Ctx, o_: Obj ->
             var ctx: Ctx = ctx_
@@ -581,41 +418,7 @@ object SkinArt {
                 }
             }
         }
-        SkinArt.food["chili"] = { ctx_: Ctx, _u1: Obj ->
-            var ctx: Ctx = ctx_
-            SkinArt.ell(ctx, 0.0, -4.0, 44.0, 14.0, SkinArt.rad(ctx, 0.0, -4.0, 46.0, arr(arr(0.0, "#d8402a"), arr(1.0, "#8a1a10")), -10.0, -4.0), SkinArt.OUT)
-            for (_t30 in arr(arr(-20.0, -6.0), arr(-6.0, -10.0), arr(10.0, -4.0), arr(22.0, -8.0), arr(0.0, 0.0))) {
-                val _t31 = (_t30 as Arr)
-                val bx: Double = _t31.d(0)
-                val by: Double = _t31.d(1)
-                SkinArt.ell(ctx, bx, by, 5.0, 3.5, "#5a1a10", null)
-            }
-            SkinArt.ell(ctx, 8.0, -8.0, 12.0, 5.0, "#fff6e0", null)
-            ctx.fillStyle = "#3a9a3a"
-            ctx.fillRect(-14.0, -12.0, 4.0, 3.0)
-            ctx.fillRect(18.0, -4.0, 4.0, 3.0)
-            ctx.beginPath()
-            ctx.moveTo(-45.0, -4.0)
-            ctx.lineTo(45.0, -4.0)
-            ctx.quadraticCurveTo(42.0, 34.0, 0.0, 34.0)
-            ctx.quadraticCurveTo(-42.0, 34.0, -45.0, -4.0)
-            ctx.fillStyle = SkinArt.lin(ctx, -45.0, 0.0, 45.0, 0.0, arr(arr(0.0, "#c86a1a"), arr(0.35, "#ffb04a"), arr(1.0, "#9a4a0a")))
-            ctx.fill()
-            ctx.lineWidth = 2.5
-            ctx.strokeStyle = "#5a2a0a"
-            ctx.stroke()
-            ctx.fillStyle = "#fff"
-            run {
-                var i: Double = -3.0
-                while ((i <= 3.0)) {
-                    ctx.fillRect(((i * 10.0) - 2.0), 10.0, 4.0, 4.0)
-                    i += 1.0
-                }
-            }
-            SkinArt.shine(ctx, -26.0, 6.0, 8.0, 4.0, 0.5)
-        }
         THEMES = obj("steel" to obj("top" to arr("#f6f9fc", "#c2cbd6"), "well" to arr("#7f8b9b", "#c9d1db"), "front" to arr("#8792a2", "#4a5464"), "edge" to "#3e4756", "trim" to "#ffffff"), "stone" to obj("top" to arr("#f6f0e8", "#d8cfc2"), "well" to arr("#6a5a4e", "#8a7868"), "front" to arr("#b0502e", "#6e2a14"), "edge" to "#4a1e0e", "trim" to "#f2d0a0"), "tile" to obj("top" to arr("#fff6e0", "#f0d9a8"), "well" to arr("#3a7a8a", "#6ab0c0"), "front" to arr("#1f5aa8", "#123a72"), "edge" to "#0e2a52", "trim" to "#ffd23a"), "wood" to obj("top" to arr("#d8a46a", "#a8703a"), "well" to arr("#3a2416", "#5a3a22"), "front" to arr("#6a3a1a", "#3a1e0a"), "edge" to "#2a1408", "trim" to "#e8c27a"))
-        Art.THEMES = SkinArt.THEMES
         OUT2 = "#5a2e12"
         DEFAULT = obj("crepe" to arr("strawberry", "chocsauce"), "waffle" to arr("berries", "cream"), "kebab" to arr("onion", "tomato"), "dumpling" to arr("soy", "scallion"), "pho" to arr("basil", "lime"), "curry" to arr("naan", "coriander"), "fishchips" to arr("lemon", "peas"), "bbq" to arr("bbqsauce", "pickle"), "paella" to arr("shrimp", "lemon"), "icecream" to arr("cherry", "sprinkles"))
         F = obj("crepe" to { ctx_: Ctx, o_: Obj ->
@@ -632,10 +435,10 @@ object SkinArt {
             ctx.strokeStyle = SkinArt.OUT2
             ctx.stroke()
             ctx.fillStyle = "rgba(160,90,20,.35)"
-            for (_t54 in arr(arr(-18.0, 4.0), arr(10.0, -10.0), arr(20.0, 10.0), arr(-4.0, -18.0))) {
-                val _t55 = (_t54 as Arr)
-                val x: Double = _t55.d(0)
-                val y: Double = _t55.d(1)
+            for (_t48 in arr(arr(-18.0, 4.0), arr(10.0, -10.0), arr(20.0, 10.0), arr(-4.0, -18.0))) {
+                val _t49 = (_t48 as Arr)
+                val x: Double = _t49.d(0)
+                val y: Double = _t49.d(1)
                 ctx.beginPath()
                 ctx.arc(x, y, 3.0, 0.0, 7.0)
                 ctx.fill()
@@ -693,10 +496,10 @@ object SkinArt {
             var ctx: Ctx = ctx_
             var o: Obj = o_
             SkinArt.ell2(ctx, 0.0, 14.0, 44.0, 14.0, "#c8a060", "#6a4a20")
-            for (_t58 in arr(arr(-20.0, 0.0), arr(0.0, -8.0), arr(20.0, 0.0))) {
-                val _t59 = (_t58 as Arr)
-                val x: Double = _t59.d(0)
-                val y: Double = _t59.d(1)
+            for (_t52 in arr(arr(-20.0, 0.0), arr(0.0, -8.0), arr(20.0, 0.0))) {
+                val _t53 = (_t52 as Arr)
+                val x: Double = _t53.d(0)
+                val y: Double = _t53.d(1)
                 ctx.beginPath()
                 ctx.moveTo((x - 15.0), (y + 8.0))
                 ctx.quadraticCurveTo((x - 15.0), (y - 16.0), x, (y - 16.0))
@@ -728,10 +531,10 @@ object SkinArt {
             var o: Obj = o_
             SkinArt.ell2(ctx, 0.0, -4.0, 44.0, 14.0, SkinArt.rad(ctx, 0.0, -4.0, 46.0, arr(arr(0.0, "#ffb030"), arr(1.0, "#d86a10")), -10.0, -4.0), SkinArt.OUT2)
             SkinArt.ell2(ctx, 18.0, -6.0, 16.0, 7.0, "#fffaf0", null)
-            for (_t62 in arr(arr(-20.0, -6.0), arr(-6.0, -2.0), arr(-14.0, -10.0))) {
-                val _t63 = (_t62 as Arr)
-                val x: Double = _t63.d(0)
-                val y: Double = _t63.d(1)
+            for (_t56 in arr(arr(-20.0, -6.0), arr(-6.0, -2.0), arr(-14.0, -10.0))) {
+                val _t57 = (_t56 as Arr)
+                val x: Double = _t57.d(0)
+                val y: Double = _t57.d(1)
                 SkinArt.ell2(ctx, x, y, 5.0, 4.0, "#a85020", null)
             }
             SkinArt.garnish(ctx, o, "curry", arr(arr(-30.0, -14.0), arr(-4.0, -8.0), arr(10.0, -2.0)), 0.55)
@@ -799,10 +602,10 @@ object SkinArt {
             }
             SkinArt.ell2(ctx, 0.0, 2.0, 40.0, 21.0, (if (((o["burnt"] as Boolean?) == true)) "#5a3a10" else SkinArt.rad(ctx, 0.0, 0.0, 40.0, arr(arr(0.0, "#ffd23a"), arr(1.0, "#f0a010")))), null)
             ctx.fillStyle = "#e8402a"
-            for (_t66 in arr(arr(-20.0, 6.0), arr(14.0, -6.0), arr(24.0, 10.0), arr(-8.0, -10.0))) {
-                val _t67 = (_t66 as Arr)
-                val x: Double = _t67.d(0)
-                val y: Double = _t67.d(1)
+            for (_t60 in arr(arr(-20.0, 6.0), arr(14.0, -6.0), arr(24.0, 10.0), arr(-8.0, -10.0))) {
+                val _t61 = (_t60 as Arr)
+                val x: Double = _t61.d(0)
+                val y: Double = _t61.d(1)
                 ctx.fillRect(x, y, 6.0, 3.0)
             }
             SkinArt.garnish(ctx, o, "paella", arr(arr(-16.0, -2.0), arr(16.0, 4.0), arr(0.0, 12.0)), 0.6)
@@ -822,11 +625,11 @@ object SkinArt {
             ctx.stroke()
             var c: Double = ((o["cook"] as Double?) ?: 1.0)
             val melt: Boolean? = (o["burnt"] as Boolean?)
-            for (_t70 in arr(arr(-14.0, -8.0, "#ffb0d0"), arr(14.0, -8.0, "#fff4dc"), arr(0.0, -24.0, "#a8e0ff"))) {
-                val _t71 = (_t70 as Arr)
-                val x: Double = _t71.d(0)
-                val y: Double = _t71.d(1)
-                val col: String = _t71.s(2)
+            for (_t64 in arr(arr(-14.0, -8.0, "#ffb0d0"), arr(14.0, -8.0, "#fff4dc"), arr(0.0, -24.0, "#a8e0ff"))) {
+                val _t65 = (_t64 as Arr)
+                val x: Double = _t65.d(0)
+                val y: Double = _t65.d(1)
+                val col: String = _t65.s(2)
                 SkinArt.ell2(ctx, x, (y + (if ((melt == true)) 10.0 else 0.0)), (17.0 * (0.6 + (0.4 * c))), ((if ((melt == true)) 8.0 else 15.0) * (0.6 + (0.4 * c))), col, "rgba(0,0,0,.25)", 1.5)
             }
             SkinArt.garnish(ctx, o, "icecream", arr(arr(0.0, -40.0), arr(-12.0, -14.0), arr(12.0, -18.0)), 0.55)
@@ -857,12 +660,6 @@ object SkinArt {
     }
 
     fun Art_food(ctx: Ctx, id: Any?, x: Double, y: Double?, s: Double = 1.0, opts: Obj = obj()) {
-        val img: Any? = Art.images[str(id)]
-        if (truthy(img)) {
-            val w: Double = (90.0 * s)
-            ctx.drawImage((img as Pic), (x - (w / 2.0)), (num(y) - (w / 2.0)), w, w)
-            return
-        }
         if (!(((SkinArt.food[str(id)] as ((Ctx, Obj) -> Unit)?) != null))) {
             return
         }
@@ -926,10 +723,10 @@ object SkinArt {
         }
         if (same(id, "salsa")) {
             SkinArt.ell(ctx, 0.0, 0.0, 13.0, 11.0, "#e0301a", "#8a1a0a", 2.0)
-            for (_t192 in arr(arr(-5.0, -3.0), arr(4.0, 2.0), arr(-1.0, 5.0))) {
-                val _t193 = (_t192 as Arr)
-                val a: Double = _t193.d(0)
-                val b: Double = _t193.d(1)
+            for (_t186 in arr(arr(-5.0, -3.0), arr(4.0, 2.0), arr(-1.0, 5.0))) {
+                val _t187 = (_t186 as Arr)
+                val a: Double = _t187.d(0)
+                val b: Double = _t187.d(1)
                 SkinArt.ell(ctx, a, b, 2.5, 2.0, "#ffe0a0", null)
             }
             ctx.fillStyle = "#3a9a3a"
@@ -1071,6 +868,52 @@ object SkinArt {
         ctx.restore()
     }
 
+    fun palm(ctx: Ctx, x: Double, y: Double, h: Double, lean: Double, t: Double) {
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.strokeStyle = "#9a6a3a"
+        ctx.lineWidth = 9.0
+        ctx.lineCap = "round"
+        ctx.beginPath()
+        ctx.moveTo(0.0, 0.0)
+        ctx.quadraticCurveTo((lean * 0.4), ((-h) * 0.6), lean, (-h))
+        ctx.stroke()
+        ctx.translate(lean, (-h))
+        val sway: Double = (sin(((t * 0.8) + x)) * 0.05)
+        for (_i in 0 until 7) {
+            val i = _i.toDouble()
+            val a: Double = ((((-PI) / 2.0) + ((i - 3.0) * 0.5)) + sway)
+            ctx.save()
+            ctx.rotate((a + (PI / 2.0)))
+            ctx.fillStyle = (if (truthy((i % 2.0))) "#2f9a3a" else "#3fbf4a")
+            ctx.beginPath()
+            ctx.moveTo(0.0, 0.0)
+            ctx.quadraticCurveTo(22.0, -24.0, 6.0, -58.0)
+            ctx.quadraticCurveTo(-10.0, -26.0, 0.0, 0.0)
+            ctx.fill()
+            ctx.restore()
+        }
+        ctx.restore()
+    }
+
+    fun umbrella(ctx: Ctx, x: Double, y: Double, r: Double, c1: String, c2: String) {
+        ctx.strokeStyle = "#ddd"
+        ctx.lineWidth = 3.0
+        ctx.beginPath()
+        ctx.moveTo(x, y)
+        ctx.lineTo(x, (y + (r * 1.4)))
+        ctx.stroke()
+        for (_i in 0 until 6) {
+            val i = _i.toDouble()
+            ctx.beginPath()
+            ctx.moveTo(x, y)
+            ctx.arc(x, (y + (r * 0.35)), r, (PI + ((i * PI) / 6.0)), (PI + (((i + 1.0) * PI) / 6.0)))
+            ctx.closePath()
+            ctx.fillStyle = (if (truthy((i % 2.0))) c1 else c2)
+            ctx.fill()
+        }
+    }
+
     fun Art_person(ctx: Ctx, x: Double, y: Double, look: Obj, mood: String, t: Double) {
         ctx.save()
         ctx.translate(x, y)
@@ -1153,67 +996,21 @@ object SkinArt {
         ctx.restore()
     }
 
-    fun palm(ctx: Ctx, x: Double, y: Double, h: Double, lean: Double, t: Double) {
-        ctx.save()
-        ctx.translate(x, y)
-        ctx.strokeStyle = "#9a6a3a"
-        ctx.lineWidth = 9.0
-        ctx.lineCap = "round"
-        ctx.beginPath()
-        ctx.moveTo(0.0, 0.0)
-        ctx.quadraticCurveTo((lean * 0.4), ((-h) * 0.6), lean, (-h))
-        ctx.stroke()
-        ctx.translate(lean, (-h))
-        val sway: Double = (sin(((t * 0.8) + x)) * 0.05)
-        for (_i in 0 until 7) {
-            val i = _i.toDouble()
-            val a: Double = ((((-PI) / 2.0) + ((i - 3.0) * 0.5)) + sway)
-            ctx.save()
-            ctx.rotate((a + (PI / 2.0)))
-            ctx.fillStyle = (if (truthy((i % 2.0))) "#2f9a3a" else "#3fbf4a")
-            ctx.beginPath()
-            ctx.moveTo(0.0, 0.0)
-            ctx.quadraticCurveTo(22.0, -24.0, 6.0, -58.0)
-            ctx.quadraticCurveTo(-10.0, -26.0, 0.0, 0.0)
-            ctx.fill()
-            ctx.restore()
-        }
-        ctx.restore()
-    }
-
-    fun umbrella(ctx: Ctx, x: Double, y: Double, r: Double, c1: String, c2: String) {
-        ctx.strokeStyle = "#ddd"
-        ctx.lineWidth = 3.0
-        ctx.beginPath()
-        ctx.moveTo(x, y)
-        ctx.lineTo(x, (y + (r * 1.4)))
-        ctx.stroke()
-        for (_i in 0 until 6) {
-            val i = _i.toDouble()
-            ctx.beginPath()
-            ctx.moveTo(x, y)
-            ctx.arc(x, (y + (r * 0.35)), r, (PI + ((i * PI) / 6.0)), (PI + (((i + 1.0) * PI) / 6.0)))
-            ctx.closePath()
-            ctx.fillStyle = (if (truthy((i % 2.0))) c1 else c2)
-            ctx.fill()
-        }
-    }
-
     fun Art_beach(ctx: Ctx, t: Double, bottom: Double, fever: Boolean) {
         val W: Double = CONFIG.W
         ctx.fillStyle = SkinArt.lin(ctx, 0.0, 0.0, 0.0, (bottom * 0.45), arr(arr(0.0, (if (fever) "#ff8ac8" else "#3fb6ff")), arr(1.0, (if (fever) "#ffd0e8" else "#bfeaff"))))
         ctx.fillRect(0.0, 0.0, W, (bottom * 0.45))
-        for (_t194 in arr(arr(90.0, 120.0, 1.0), arr(400.0, 90.0, 0.8), arr(260.0, 150.0, 0.6))) {
-            val _t195 = (_t194 as Arr)
-            val cx: Double = _t195.d(0)
-            val cy: Double = _t195.d(1)
-            val s: Double = _t195.d(2)
+        for (_t188 in arr(arr(90.0, 120.0, 1.0), arr(400.0, 90.0, 0.8), arr(260.0, 150.0, 0.6))) {
+            val _t189 = (_t188 as Arr)
+            val cx: Double = _t189.d(0)
+            val cy: Double = _t189.d(1)
+            val s: Double = _t189.d(2)
             val dx: Double = (((cx + ((t * 6.0) * s)) % (W + 160.0)) - 80.0)
-            for (_t196 in arr(arr(-30.0, 0.0, 22.0), arr(0.0, -12.0, 28.0), arr(30.0, 0.0, 22.0))) {
-                val _t197 = (_t196 as Arr)
-                val ox: Double = _t197.d(0)
-                val oy: Double = _t197.d(1)
-                val r: Double = _t197.d(2)
+            for (_t190 in arr(arr(-30.0, 0.0, 22.0), arr(0.0, -12.0, 28.0), arr(30.0, 0.0, 22.0))) {
+                val _t191 = (_t190 as Arr)
+                val ox: Double = _t191.d(0)
+                val oy: Double = _t191.d(1)
+                val r: Double = _t191.d(2)
                 SkinArt.ell(ctx, (dx + (ox * s)), (cy + (oy * s)), (r * s), ((r * s) * 0.85), "rgba(255,255,255,.95)", null)
             }
         }
@@ -1276,7 +1073,7 @@ object SkinArt {
         return ((SkinArt.THEMES[str(CONFIG.THEME)] as Obj?) ?: SkinArt.THEMES.o("steel"))
     }
 
-    fun Art_tray2(ctx: Ctx, x: Any?, y: Double?, w: Any?, h: Double?, label: Any?, color: Any?) {
+    fun Art_tray(ctx: Ctx, x: Any?, y: Double?, w: Any?, h: Double?, label: Any?, color: Any?) {
         val T: Obj = SkinArt.theme()
         val fh: Double = 18.0
         val top: Double = (num(h) - fh)
@@ -1383,7 +1180,7 @@ object SkinArt {
         Sprites.Art_text(ctx, label, ((num(x) + 10.0) + (tw / 2.0)), (num(y) + 14.5), 13.0, "#ffffff")
     }
 
-    fun Art_counter2(ctx: Ctx, y: Double, h: Double) {
+    fun Art_counter(ctx: Ctx, y: Double, h: Double) {
         val W: Double = CONFIG.W
         val th: Any? = CONFIG.THEME
         val c: Arr = ((obj("steel" to arr("#d8925a", "#a8602e"), "stone" to arr("#f4eee6", "#cfc4b6"), "tile" to arr("#f8e2b0", "#e0b870"), "wood" to arr("#9a5a2a", "#5a2e12"))[str(th)] as Arr?) ?: arr("#d8925a", "#a8602e"))
@@ -1556,9 +1353,9 @@ object SkinArt {
         ((o["tops"] as Arr?) ?: (SkinArt.DEFAULT[id] as Arr?))!!.forEach { _tp, _k ->
             val tp = _tp
             val k = num(_k)
-            val _t198 = (spots[(k % spots.len)] as Arr?)!!
-            val x: Double = _t198.d(0)
-            val y: Double = _t198.d(1)
+            val _t192 = (spots[(k % spots.len)] as Arr?)!!
+            val x: Double = _t192.d(0)
+            val y: Double = _t192.d(1)
             Sprites.Art_topping(ctx, tp, x, y, s)
         }
     }
@@ -1600,10 +1397,10 @@ object SkinArt {
             SkinArt.Art_topping(ctx, id, x, y, s)
             return
         }
-        val _t199 = ic!!
-        val shape: String = _t199.s(0)
-        val a: String = _t199.s(1)
-        val b: String = _t199.s(2)
+        val _t193 = ic!!
+        val shape: String = _t193.s(0)
+        val a: String = _t193.s(1)
+        val b: String = _t193.s(2)
         ctx.save()
         ctx.translate(x, y)
         ctx.scale(s, s)
@@ -1622,10 +1419,10 @@ object SkinArt {
                 ctx.strokeStyle = "#7a0a0a"
                 ctx.stroke()
                 ctx.fillStyle = b
-                for (_t200 in arr(arr(-4.0, -2.0), arr(4.0, 0.0), arr(0.0, 5.0), arr(-2.0, -6.0), arr(5.0, -6.0))) {
-                    val _t201 = (_t200 as Arr)
-                    val px: Double = _t201.d(0)
-                    val py: Double = _t201.d(1)
+                for (_t194 in arr(arr(-4.0, -2.0), arr(4.0, 0.0), arr(0.0, 5.0), arr(-2.0, -6.0), arr(5.0, -6.0))) {
+                    val _t195 = (_t194 as Arr)
+                    val px: Double = _t195.d(0)
+                    val py: Double = _t195.d(1)
                     ctx.fillRect(px, py, 2.0, 2.0)
                 }
                 ctx.fillStyle = "#3a9a3a"
@@ -1658,10 +1455,10 @@ object SkinArt {
                 ctx.stroke()
             }
             "dots" -> {
-                for (_t202 in arr(arr(-6.0, -4.0), arr(5.0, -5.0), arr(0.0, 4.0), arr(-7.0, 6.0), arr(7.0, 5.0))) {
-                    val _t203 = (_t202 as Arr)
-                    val px: Double = _t203.d(0)
-                    val py: Double = _t203.d(1)
+                for (_t196 in arr(arr(-6.0, -4.0), arr(5.0, -5.0), arr(0.0, 4.0), arr(-7.0, 6.0), arr(7.0, 5.0))) {
+                    val _t197 = (_t196 as Arr)
+                    val px: Double = _t197.d(0)
+                    val py: Double = _t197.d(1)
                     SkinArt.ell2(ctx, px, py, 5.0, 5.0, a, b, 1.5)
                 }
             }
@@ -1697,10 +1494,10 @@ object SkinArt {
                 SkinArt.ell2(ctx, -3.0, 2.0, 2.5, 4.0, "rgba(255,255,255,.4)", null)
             }
             "rings" -> {
-                for (_t204 in arr(arr(-6.0, -3.0), arr(6.0, -3.0), arr(0.0, 6.0))) {
-                    val _t205 = (_t204 as Arr)
-                    val px: Double = _t205.d(0)
-                    val py: Double = _t205.d(1)
+                for (_t198 in arr(arr(-6.0, -3.0), arr(6.0, -3.0), arr(0.0, 6.0))) {
+                    val _t199 = (_t198 as Arr)
+                    val px: Double = _t199.d(0)
+                    val py: Double = _t199.d(1)
                     SkinArt.ell2(ctx, px, py, 6.0, 5.0, null, b, 2.5)
                     SkinArt.ell2(ctx, px, py, 3.0, 2.5, a, null)
                 }
@@ -1735,10 +1532,10 @@ object SkinArt {
             }
             "flat" -> {
                 SkinArt.ell2(ctx, 0.0, 0.0, 13.0, 9.0, a, b, 2.0)
-                for (_t206 in arr(arr(-5.0, -2.0), arr(4.0, 2.0), arr(0.0, -4.0))) {
-                    val _t207 = (_t206 as Arr)
-                    val px: Double = _t207.d(0)
-                    val py: Double = _t207.d(1)
+                for (_t200 in arr(arr(-5.0, -2.0), arr(4.0, 2.0), arr(0.0, -4.0))) {
+                    val _t201 = (_t200 as Arr)
+                    val px: Double = _t201.d(0)
+                    val py: Double = _t201.d(1)
                     SkinArt.ell2(ctx, px, py, 2.5, 1.8, b, null)
                 }
             }

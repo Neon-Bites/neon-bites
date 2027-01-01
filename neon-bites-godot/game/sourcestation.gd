@@ -57,7 +57,7 @@ func update(_p1 = null, _p2 = null, _p3 = null):
 func draw(ctx = null, _p1 = null, _p2 = null):
 	if self.drawPic(ctx, _p1, _p2) != false: return
 	var d = self.def
-	SkinArt.Art_tray_2(ctx, d.get("x"), d.get("y"), d.get("w"), d.get("h"), d.get("label"), d.get("color"))
+	SkinArt.Art_tray(ctx, d.get("x"), d.get("y"), d.get("w"), d.get("h"), d.get("label"), d.get("color"))
 	var tx = (d.get("x") + 12.0)
 	var ty = (d.get("y") + 30.0)
 	var tw = (d.get("w") - 24.0)

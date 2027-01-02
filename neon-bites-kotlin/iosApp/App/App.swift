@@ -3,7 +3,11 @@ import UIKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
-    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting session: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
         let c = UISceneConfiguration(name: nil, sessionRole: session.role)
         c.delegateClass = SceneDelegate.self
         return c
@@ -12,6 +16,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
+
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
         let w = UIWindow(windowScene: scene)
@@ -19,6 +24,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         w.makeKeyAndVisible()
         window = w
     }
+
     func sceneDidBecomeActive(_ scene: UIScene) { NeonBites.shared.resume() }
     func sceneWillResignActive(_ scene: UIScene) { NeonBites.shared.pause() }
 }
@@ -33,8 +39,10 @@ final class GameScreen: UIViewController {
         g.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(g)
     }
+
+    // dragging food near the edge does not leave the game
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
-    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }   // dragging food near the edge does not leave the game
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
 }

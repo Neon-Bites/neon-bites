@@ -81,7 +81,9 @@ class PlayTest {
     }
 
     @Test fun sound() {
-        Bench.start(); val ears = Ears(Bench.phone); Host.os = ears; Sfx.muted = false; Sfx.musicOff = false; Sfx.musicVol = 0.7; Sfx.soundVol = 0.7; booted(); fresh(); App.go("title"); wait(1.0); val on = { n: String -> (ears.loud[n] ?: 0.0) > 0 }
+        Bench.start(); val ears = Ears(Bench.phone); Host.os = ears; Sfx.muted = false; Sfx.musicOff = false; Sfx.musicVol = 0.7; Sfx.soundVol = 0.7; booted(); fresh(); App.go("title")
+        Sfx.musicOff = true; step(); step(); Sfx.musicOff = false          // the game only passes on changes, and the test before this one may have left the music on
+        wait(1.0); val on = { n: String -> (ears.loud[n] ?: 0.0) > 0 }
         ok("menu music", on("beach") && ears.loud.keys.none { it.startsWith("song_") }, ears.loud)
         var g = kitchen(); wait(1.5); ok("kitchen music", on("song_hotdog") && !on("beach"), ears.loud); ok("no frying yet", !on("fry"))
         ((g.stations[0] as CookStation).slots!![0] as CookSlot).tap(g, null, null); wait(0.5); ok("frying", on("fry")); App.go("paused"); wait(1.0); ok("quieter in pause", ears.loud["song_hotdog"]!! < 0.2 && !on("fry"), ears.loud)

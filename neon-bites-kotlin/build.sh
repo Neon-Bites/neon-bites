@@ -10,4 +10,4 @@ G=${GRADLE:-gradle}; mkdir -p build ../releases
 $G --console=plain -q :androidApp:assembleRelease :androidApp:bundleRelease > build/release.log 2>&1 || { grep "^e:\|went wrong" -A4 build/release.log | head -20; exit 1; }
 cp androidApp/build/outputs/apk/release/androidApp-release.apk ../releases/NeonBites-Native.apk
 cp androidApp/build/outputs/bundle/release/androidApp-release.aab ../releases/NeonBites-Play.aab
-echo "Kotlin app version 3.$(cat version.txt) ready"
+echo "Kotlin app version $(cat ../version-name.txt) (build $(cat version.txt)) ready"

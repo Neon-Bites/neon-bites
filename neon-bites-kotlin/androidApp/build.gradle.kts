@@ -3,7 +3,7 @@ val keyPass = rootProject.file("../neon-bites-android/key.properties").let { if 
 val build = rootProject.file("version.txt").readText().trim().toInt()
 android {
     namespace = "com.neonbites.app"; compileSdk = 36
-    defaultConfig { applicationId = "com.neonbites.app"; minSdk = 24; targetSdk = 36; versionCode = build; versionName = "3.$build" }
+    defaultConfig { applicationId = "com.neonbites.app"; minSdk = 24; targetSdk = 36; versionCode = build; versionName = rootProject.file("../version-name.txt").readText().trim() }
     sourceSets["main"].assets.srcDir(rootProject.file("assets"))
     androidResources { noCompress += listOf("ogg", "wav", "webp") }
     signingConfigs { create("own") { storeFile = rootProject.file("../neon-bites-android/neonbites.keystore"); storePassword = keyPass; keyAlias = "neonbites"; keyPassword = keyPass } }

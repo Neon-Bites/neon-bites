@@ -9,11 +9,11 @@ grep -q 'android_sdk_path = "/' $E || { sed -i '/export\/android\/\(java\|androi
 cp ../neon-bites/img/*.webp img/                                  # pictures, then the ones that need baking
 node tools/bake.js
 BAD=$(tools/build_scripts.sh | grep -v '^converted' || true); [ -z "$BAD" ] || { echo "$BAD"; exit 1; }
-V=${SAME:+$(cat version.txt)}; V=${V:-$(($(cat version.txt)+1))}; echo $V > version.txt      # SAME=1 ./build.sh keeps the number
-sed -i "s/^version\/code=.*/version\/code=$V/; s/^version\/name=.*/version\/name=\"2.$V\"/; s/_version=\"2\.[0-9]*\.0\.0\"/_version=\"2.$V.0.0\"/" export_presets.cfg; sed -i "s/^config\/version=.*/config\/version=\"2.$V\"/" project.godot
+V=${SAME:+$(cat version.txt)}; V=${V:-$(($(cat version.txt)+1))}; echo $V > version.txt; NAME=$(cat ../version-name.txt)      # SAME=1 ./build.sh keeps the number
+sed -i "s/^version\/code=.*/version\/code=$V/; s/^version\/name=.*/version\/name=\"$NAME\"/; s/_version=\"[0-9.]*\"/_version=\"$NAME.0.0\"/" export_presets.cfg; sed -i "s/^config\/version=.*/config\/version=\"$NAME\"/" project.godot
 mkdir -p build/NeonBites "$OUT"; rm -f build/NeonBites.apk build/NeonBites/*
 [ -z "$ANDROID" ] || $GODOT --headless --export-release Android build/NeonBites.apk > build/android.log 2>&1 || true
 $GODOT --headless --export-release Windows build/NeonBites/NeonBites.exe > build/windows.log 2>&1 || true
 [ -s build/NeonBites/NeonBites.exe ] || { grep -h ERROR build/*.log; exit 1; }
 rm -f "$OUT/NeonBites-Native-PC.zip"; (cd build && zip -qr "$OUT/NeonBites-Native-PC.zip" NeonBites)
-echo "Native version 2.$V ready"
+echo "Native version $NAME (build $V) ready"

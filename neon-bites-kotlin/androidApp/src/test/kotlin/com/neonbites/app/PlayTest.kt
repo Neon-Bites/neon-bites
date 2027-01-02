@@ -271,7 +271,7 @@ class PlayTest {
         }
         val g = kitchen("hotdog", 5.0); App.go("playing"); g.spawnT = 99.0; val c = Customer(1.0, num(g.slotX!![1]), arr("hotdog"), 30.0); c.x = c.tx; c.state = "waiting"; g.customers!!.push(c); Shift.makeVip(c, 1.0); c.patience = 0.1; wait(1.0); ok("left without food", num(g.lost) == 1.0)
         var came = 0; repeat(200) { Shift.begin(g); if (num(g.criticT) > 0) came++ }; ok("only sometimes", came in 85..155, came)
-        val met = HashMap<Int, Int>(); val shops = CONFIG.SHOPS.keys(); for (k in shops) { val h = Regulars.here(str(k)); ok("twelve regulars ${str(k)}", num(h.len) == 12.0 && (0..11).map { num(h[it]) }.toSet().size == 12); for (j in 0..11) met.merge(num(h[j]).toInt(), 1, Int::plus) }; ok("all 64 live somewhere", met.size == 64, met.size)
+        val met = HashMap<Int, Int>(); val shops = CONFIG.SHOPS.keys(); for (k in shops) { val h = Regulars.here(str(k)); ok("twelve regulars ${str(k)}", num(h.len) == 12.0 && (0..11).map { num(h[it]) }.toSet().size == 12); for (j in 0..11) { val w = num(h[j]).toInt(); met[w] = (met[w] ?: 0) + 1 } }; ok("all 64 live somewhere", met.size == 64, met.size)
         for (j in 0..11) Regulars.book()!![str(num(Regulars.here("hotdog")[j]).toInt())] = 15.0; App.go("regulars"); wait(0.5); Bench.shot("regulars12"); tap(42 + 2 * 296 + 140.0, 76 + 3 * 96 + 45.0); wait(0.3); ok("opens the last one", num(UI.friend) == num(Regulars.here()[11]), UI.friend); Bench.shot("friend12"); UI.friend = -1.0
         Bench.end("vips")
     }

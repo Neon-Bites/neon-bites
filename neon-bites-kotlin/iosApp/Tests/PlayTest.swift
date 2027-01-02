@@ -21,7 +21,7 @@ final class PlayTest: XCTestCase {
         Window(name: "09-missions", open: (90, 379), close: (480, 504)),
         Window(name: "10-today", open: (90, 438), close: (480, 504)),
         Window(name: "11-settings", open: (51, 505), close: (364, 437), grows: 1.34),
-        Window(name: "12-comments", open: (300, 353), close: (480, 504)),
+        Window(name: "12-comments", open: (300, 353), close: (364, 504)),
         Window(name: "13-tutorial", open: (836, 484), close: (922, 27)),
     ]
 

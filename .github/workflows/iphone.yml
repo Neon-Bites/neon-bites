@@ -32,8 +32,8 @@ jobs:
           ok=0; APP="out/Build/Products/Release-iphonesimulator/Neon Bites.app"
           for d in "iphone $(pick 'iPhone .*Pro \(')" "ipad $(pick 'iPad')"; do set -- $d
             xcrun simctl boot "$2" || true; xcrun simctl bootstatus "$2" -b > /dev/null; sleep 20; xcrun simctl install "$2" "$APP"
-            (SIMCTL_CHILD_NB_TIME=1 xcrun simctl launch --console-pty "$2" com.neonbites.app > "$1-time.log" 2>&1 & sleep 40; ps -axo rss,comm | grep "Neon Bites.app/Neon Bites" | head -1 >> "$1-time.log"; xcrun simctl terminate "$2" com.neonbites.app || true)
-            grep -E "NBTIME|Neon Bites.app" "$1-time.log" | head -14 | sed "s/.*NBTIME//; s/^/::notice::$1 /"
+            (SIMCTL_CHILD_NB_TIME=1 xcrun simctl launch --console-pty "$2" com.neonbites.app > "$1-time.log" 2>&1 & sleep 40; ps -axo rss,args | grep "[N]eon Bites.app/Neon Bites" | sed "s/^/memory in KB: /" | cut -c1-40 >> "$1-time.log"; xcrun simctl terminate "$2" com.neonbites.app || true)
+            grep -E "NBTIME|memory in" "$1-time.log" | (head -8; tail -1) | sed "s/.*NBTIME//; s/^/::notice::$1 /"
             xcrun simctl uninstall "$2" com.neonbites.app; good=1
             for try in 1 2; do rm -rf "$1.xcresult"; good=0
               xcodebuild test-without-building -project NeonBites.xcodeproj -scheme NeonBites -configuration Release -destination "id=$2" -derivedDataPath out -resultBundlePath "$1.xcresult" CODE_SIGNING_ALLOWED=NO > "$1.log" 2>&1 && break

@@ -18,11 +18,16 @@ class Sounds {
     private val short = HashMap<String, AVAudioPCMBuffer>()
     private val loops = HashMap<String, Loop>()
     private var held = false
+    private var ready = false; private val early = LinkedHashMap<String, Float>()          // getting the sound going takes a moment: the game does not wait for it
 
-    init {
+    init { dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) { prepare(); dispatch_async(dispatch_get_main_queue()) { ready = true; if (held) engine.pause(); listen(); for ((n, v) in early) loop(n, v); early.clear(); Clock.mark("sounds ready") } } }
+    private fun prepare() {
         val session = AVAudioSession.sharedInstance(); session.setCategory(AVAudioSessionCategoryAmbient, null); session.setActive(true, null)          // the silent switch works, and the player's own music keeps playing
         for (v in voices) { engine.attachNode(v.node); engine.attachNode(v.speed); engine.connect(v.node, v.speed, mono); engine.connect(v.speed, engine.mainMixerNode, mono) }
         for (f in NSFileManager.defaultManager.contentsOfDirectoryAtPath("$files/snd", null).orEmpty().map { it.toString() }) if (f.endsWith(".wav")) unpack("$files/snd/$f")?.let { short[f.removeSuffix(".wav")] = it }
+        engine.startAndReturnError(null)
+    }
+    private fun listen() {
         val main = NSOperationQueue.mainQueue; val news = NSNotificationCenter.defaultCenter
         news.addObserverForName(AVAudioEngineConfigurationChangeNotification, engine, main) { _ -> again() }          // headphones in or out
         news.addObserverForName(AVAudioSessionInterruptionNotification, null, main) { _ -> again() }                  // a phone call began or ended
@@ -33,15 +38,16 @@ class Sounds {
         val b = AVAudioPCMBuffer(pCMFormat = f.processingFormat, frameCapacity = n.toUInt()); return if (f.readIntoBuffer(b, null)) b else null
     }
     /** true when the engine runs; asking it to play while it stands still would crash */
-    private fun awake(): Boolean = !held && (engine.running || engine.startAndReturnError(null))
+    private fun awake(): Boolean = ready && !held && (engine.running || engine.startAndReturnError(null))
     private fun again() { for (l in loops.values) l.silent(); if (awake()) for (l in loops.values) l.apply() }
 
     fun play(name: String, volume: Float, rate: Float) {
+        if (!ready) return
         val b = short[name] ?: return; if (volume <= 0f || !awake()) return
         val v = voices[next]; next = (next + 1) % voices.size
         v.node.stop(); v.node.volume = volume; v.speed.rate = rate.coerceIn(0.5f, 2f); v.node.scheduleBuffer(b, null); v.node.play()
     }
-    fun stopEffects() { for (v in voices) if (v.node.playing) v.node.stop() }
+    fun stopEffects() { if (ready) for (v in voices) if (v.node.playing) v.node.stop() }
 
     private inner class Loop(name: String) {
         var volume = 0f; private val node = AVAudioPlayerNode(); private var sound: AVAudioPCMBuffer? = null; private var on = false; private var gone = false
@@ -60,10 +66,11 @@ class Sounds {
         fun end() { silent(); gone = true; if (sound != null) { engine.detachNode(node); sound = null } }
     }
     fun loop(name: String, volume: Float) {
+        if (!ready) { early[name] = volume; return }
         if (volume > 0f && name !in loops && name.startsWith("song_")) for (k in loops.keys.filter { it.startsWith("song_") }) loops.remove(k)!!.end()      // one song at a time in memory
         val l = loops[name] ?: if (volume > 0f) Loop(name).also { loops[name] = it } else return
         l.volume = volume; l.apply()
     }
     /** the app went to the background (true) or came back (false) */
-    fun hold(on: Boolean) { if (on == held) return; held = on; if (on) engine.pause() else if (!awake()) again() }
+    fun hold(on: Boolean) { if (on == held) return; held = on; if (!ready) return; if (on) engine.pause() else if (!awake()) again() }
 }

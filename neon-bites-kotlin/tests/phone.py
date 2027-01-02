@@ -10,7 +10,13 @@ def check(name, ok, x=''):
     if not ok: bad.append(f'{name} {x}')
 W, H = 0, 0
 def look(name=None):
-    global W, H; i = Image.open(io.BytesIO(sh('exec-out', 'screencap', '-p', raw=True))).convert('RGB'); W, H = i.size
+    global W, H
+    for n in range(5):      # newer Androids can print a warning in front of the picture
+        r = sh('exec-out', 'screencap', '-p', raw=True); k = r.find(b'\x89PNG')
+        if k >= 0: break
+        print('no picture:', len(r), r[:300], flush=True); time.sleep(3)
+    if k: print('before the picture:', r[:min(k, 300)], flush=True) if not W else None
+    i = Image.open(io.BytesIO(r[k:])).convert('RGB'); W, H = i.size
     if name: i.resize((1200, int(H * 1200 / W))).save(f'{out}/{name}.jpg', quality=85)
     return i
 def alive(name):

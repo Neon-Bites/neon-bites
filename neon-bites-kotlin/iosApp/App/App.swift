@@ -19,17 +19,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         w.makeKeyAndVisible()
         window = w
     }
-    func sceneDidBecomeActive(_ scene: UIScene) { GameScreen.game.resume() }
-    func sceneWillResignActive(_ scene: UIScene) { GameScreen.game.pause() }
+    func sceneDidBecomeActive(_ scene: UIScene) { NeonBites.shared.resume() }
+    func sceneWillResignActive(_ scene: UIScene) { NeonBites.shared.pause() }
 }
 
 /// The one screen of the app. The game itself is the Kotlin code in ../apple and ../shared.
 final class GameScreen: UIViewController {
-    static let game = GameView()   // stays while the app is alive, so coming back continues where you were
     override func loadView() {
         view = UIView()
         view.backgroundColor = .black
-        let g = GameScreen.game
+        let g = NeonBites.shared.view
         g.frame = view.bounds
         g.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(g)

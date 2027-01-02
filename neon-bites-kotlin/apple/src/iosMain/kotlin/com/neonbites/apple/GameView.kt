@@ -62,3 +62,11 @@ class GameView : UIView(CGRectMake(0.0, 0.0, 960.0, 540.0)) {
     override fun touchesEnded(touches: Set<*>, withEvent: UIEvent?) = each(touches) { t, x, y -> fingers.remove(t)?.let { game.lift(it, x, y) } }
     override fun touchesCancelled(touches: Set<*>, withEvent: UIEvent?) = each(touches) { t, x, y -> fingers.remove(t)?.let { game.lift(it, x, y, true) } }
 }
+
+/** What the Swift part of the app uses: Swift cannot see GameView itself. It stays while the app is alive, so coming back continues where you were. */
+object NeonBites {
+    private val game by lazy { GameView() }
+    val view: UIView get() = game
+    fun resume() = game.resume()
+    fun pause() = game.pause()
+}

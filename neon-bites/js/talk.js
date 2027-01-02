@@ -167,7 +167,9 @@ const Talk = {
     if (c.wordT <= 0 || !c.word) return;
     const k = Math.min(1, c.wordT / 0.12, Math.max(0.1, c.wordAge / 0.12)),
       w = Math.min(188, GUI.width(ctx, c.word, 14.5) + 24),
-      x = Math.max(w / 2 + 4 - CONFIG.VIEW.x, Math.min(CONFIG.W + CONFIG.VIEW.x - w / 2 - 4, c.x)),
+      z = CONFIG.folkZoom(), // it must stay on the screen, also when the people are bigger
+      half = w / 2 + 4 / z,
+      x = c.x + Math.max(half - (c.x + CONFIG.VIEW.x) / z, Math.min((CONFIG.W + CONFIG.VIEW.x - c.x) / z - half, 0)),
       y = 251;
     ctx.save();
     ctx.translate(x, y);
@@ -256,7 +258,8 @@ const Talk = {
     for (const c of game.customers) {
       if (c.state !== 'refusing' || c.end < Reviews.EAT) continue;
       const R = this.rects(c),
-        on = r => x >= r[0] - 1 && x <= r[0] + r[2] + 1 && y >= r[1] - 8 && y <= r[1] + r[3] + 14;
+        px = c.x + (x - c.x) / CONFIG.folkZoom(),
+        on = r => px >= r[0] - 1 && px <= r[0] + r[2] + 1 && y >= r[1] - 8 && y <= r[1] + r[3] + 14;
       if (on(R.pay)) {
         this.nagging(game, c);
         return true;

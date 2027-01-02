@@ -64,7 +64,7 @@ object Sprites {
     }
 
     fun styled(piece: String, plain: Any?): Any? {
-        return Styles.worn(piece).let { _t263 -> if (truthy(_t263)) _t263 else plain }
+        return Styles.worn(piece).let { _t271 -> if (truthy(_t271)) _t271 else plain }
     }
 
     fun cookName(n: Double): String {
@@ -159,6 +159,10 @@ object Sprites {
 
     fun Art_food(ctx: Ctx, id: Any?, x: Double, y: Double?, s_: Double? = null, o: Obj = obj()) {
         val s: Double = s_ ?: 1.0
+        if ((CONFIG.tall > 1.0)) {
+            CONFIG.keep(ctx, x, (num(y) + (20.0 * s)), { Sprites.Art_food(ctx, id, x, y, s, o) })
+            return
+        }
         if (same(id, "soda")) {
             val im: Pic? = Sprites.img("cups")
             if (!(im != null)) {
@@ -168,7 +172,7 @@ object Sprites {
             val k: Double = (s * 1.12)
             val f: Double = ((o["fill"] as Double?) ?: 1.0)
             val gy: Double = (num(y) + (32.0 * s))
-            val col: Double? = (obj("cola" to 1.0, "orange" to 2.0, "lemon" to 3.0)[(o["flavor"] as String?).let { _t265 -> if (truthy(_t265)) _t265!! else "cola" }] as Double?)
+            val col: Double? = (obj("cola" to 1.0, "orange" to 2.0, "lemon" to 3.0)[(o["flavor"] as String?).let { _t273 -> if (truthy(_t273)) _t273!! else "cola" }] as Double?)
             val top: Double = (gy - (92.4 * k))
             val cup: (Double?, Double) -> Unit = { c_: Double?, from_: Double ->
                 var c: Double? = c_
@@ -244,6 +248,10 @@ object Sprites {
 
     fun tag(ctx: Ctx, label: Any?, x_: Double, y: Double, color: Any?, centre: Boolean?) {
         var x: Double = x_
+        if ((CONFIG.tall > 1.0)) {
+            CONFIG.keep(ctx, (if ((centre == true)) x else (x + 20.0)), (y + 20.0), { Sprites.tag(ctx, label, x, y, color, centre) })
+            return
+        }
         ctx.font = "15px \"Lilita One\", \"Trebuchet MS\", sans-serif"
         val w: Double = (ctx.measureText(label).width + 20.0)
         if ((centre == true)) {
@@ -374,10 +382,10 @@ object Sprites {
         val n: Double = ceil(num((V["y"] as Double?)))
         ctx.drawImage(im, 0.0, y, W, h)
         if (truthy(m)) {
-            for (_t266 in arr(arr(0.0, 0.0), arr((W - m), (2.0 * W)))) {
-                val _t267 = (_t266 as Arr)
-                val sx: Double = _t267.d(0)
-                val x: Double = _t267.d(1)
+            for (_t274 in arr(arr(0.0, 0.0), arr((W - m), (2.0 * W)))) {
+                val _t275 = (_t274 as Arr)
+                val sx: Double = _t275.d(0)
+                val x: Double = _t275.d(1)
                 ctx.save()
                 ctx.translate(x, 0.0)
                 ctx.scale(-1.0, 1.0)
@@ -428,14 +436,14 @@ object Sprites {
             ctx.translate((x + 50.0), (y - 62.0))
             ctx.scale(q, q)
             ctx.lineCap = "round"
-            for (_t268 in arr(arr(9.0, "#ffffff"), arr(5.0, "#f0302a"))) {
-                val _t269 = (_t268 as Arr)
-                val w: Double = _t269.d(0)
-                val c: String = _t269.s(1)
-                for (_t270 in arr(arr(1.0, 1.0), arr(-1.0, 1.0), arr(1.0, -1.0), arr(-1.0, -1.0))) {
-                    val _t271 = (_t270 as Arr)
-                    val sx: Double = _t271.d(0)
-                    val sy: Double = _t271.d(1)
+            for (_t276 in arr(arr(9.0, "#ffffff"), arr(5.0, "#f0302a"))) {
+                val _t277 = (_t276 as Arr)
+                val w: Double = _t277.d(0)
+                val c: String = _t277.s(1)
+                for (_t278 in arr(arr(1.0, 1.0), arr(-1.0, 1.0), arr(1.0, -1.0), arr(-1.0, -1.0))) {
+                    val _t279 = (_t278 as Arr)
+                    val sx: Double = _t279.d(0)
+                    val sy: Double = _t279.d(1)
                     ctx.beginPath()
                     ctx.moveTo((sx * 13.0), (sy * 4.5))
                     ctx.quadraticCurveTo((sx * 4.5), (sy * 4.5), (sx * 4.5), (sy * 13.0))
@@ -529,6 +537,10 @@ object Sprites {
     }
 
     fun Art_text(ctx: Ctx, str: Any?, x: Any?, y: Double?, size: Double, color: String?, align: String = "center", glow: Double = 0.0, weight: Double = 800.0) {
+        if ((CONFIG.tall > 1.0)) {
+            CONFIG.keep(ctx, x, y, { Sprites.Art_text(ctx, str, x, y, size, color, align, glow, weight) })
+            return
+        }
         if ("${str(str)}".contains(CONFIG.CURRENCY)) {
             var at: Double = (num(x) - (GUI.width(ctx, str, size, weight) * (if ((align == "center")) 0.5 else (if ((align == "right")) 1.0 else 0.0))))
             "${str(str)}".splitArr(CONFIG.CURRENCY).forEach { _part, _i ->

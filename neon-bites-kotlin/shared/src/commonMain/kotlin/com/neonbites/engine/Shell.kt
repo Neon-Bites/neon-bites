@@ -24,7 +24,8 @@ class Shell {
         val W = CONFIG.W; val H = CONFIG.H; val V = CONFIG.VIEW; sw = w; sh = h; s = min(w / W, h / H)
         V["x"] = ((w / s - W) / 2).coerceIn(0.0, V.d("MAX_X")); V["y"] = ((h / s - H) / 2).coerceIn(0.0, V.d("MAX_Y"))
         ox = (w - W * s) / 2; oy = (h - H * s) / 2
-        if (App.screen == "map") { UI.setZoom(UI.mapZ, W / 2, H / 2); UI.build(null) }
+        if (App.screen == "map") UI.setZoom(UI.mapZ, W / 2, H / 2)
+        if (App.screen in listOf("map", "playing", "tutorial")) UI.build(null)          // their buttons sit at the edges
     }
 
     fun update(seconds: Double) {

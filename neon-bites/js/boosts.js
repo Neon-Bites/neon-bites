@@ -103,7 +103,7 @@ const Boosts = {
       const x = ((i * 137) % w) - Math.max(0, V.x),
         y = 40 + ((i * 83 + t * (60 + (i % 4) * 22)) % 230);
       ctx.save();
-      ctx.translate(x, y);
+      ctx.translate(x, CONFIG.lift(y));
       ctx.rotate(Math.sin(t * 2 + i) * 0.7);
       GUI.icon(ctx, i % 3 ? 'coin' : 'star', 0, 0, 9 + (i % 3) * 2);
       ctx.restore();

@@ -102,23 +102,24 @@ const FX = {
 
   draw(ctx) {
     this.live = 0;
+    const big = CONFIG.folkZoom();
     for (const p of this.parts) {
       const k = Math.max(0, p.life / p.max);
       if (p.kind === 'puff') {
         ctx.globalAlpha = (1 - k) * 0.7;
-        Art.puff(ctx, p.x, p.y, p.size * (1 + k), p.color);
+        Art.puff(ctx, p.x, CONFIG.lift(p.y), p.size * (1 + k) * big, p.color);
       } else if (p.kind === 'heart') {
         ctx.globalAlpha = p.life > 0 ? Math.min(1, (1 - k) * 2) : 0;
-        GUI.icon(ctx, 'heart', p.x, p.y, p.size);
+        GUI.icon(ctx, 'heart', p.x, CONFIG.lift(p.y), p.size * big);
       } else if (p.life > 0) {
         ctx.globalAlpha = 1;
-        GUI.icon(ctx, 'coin', p.x, p.y, 14);
+        GUI.icon(ctx, 'coin', p.x, CONFIG.lift(p.y), 14 * big);
       }
     }
     ctx.globalAlpha = 1;
     for (const t of this.texts) {
       ctx.globalAlpha = 1 - Math.max(0, (t.life - t.max + 0.6) / 0.6);
-      Art.text(ctx, t.str, t.x, t.y, t.size, t.color, 'center', 14);
+      Art.text(ctx, t.str, t.x, CONFIG.lift(t.y), t.size * CONFIG.barZoom(), t.color, 'center', 14);
     }
     ctx.globalAlpha = 1;
   },

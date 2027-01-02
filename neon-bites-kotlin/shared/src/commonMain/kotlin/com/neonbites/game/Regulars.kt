@@ -41,7 +41,7 @@ object Regulars {
         val d: Obj = Save.data
         if (!((d["pals"] as Obj?) != null)) {
             d["pals"] = obj()
-            val old: Obj = d["friends"].let { _t203 -> if (truthy(_t203)) (_t203 as Obj) else obj() }
+            val old: Obj = d["friends"].let { _t211 -> if (truthy(_t211)) (_t211 as Obj) else obj() }
             val told: Obj = ((d["heard"] as Obj?) ?: obj())
             val heard: Obj = obj()
             for (_s in d.a("owned")) {
@@ -65,7 +65,7 @@ object Regulars {
 
     fun fresh(who: Double): Boolean {
         Regulars.book()
-        return (Regulars.hearts(who) > (((Save.data["heard"] as Obj?) ?: obj())["${str((Save.data["shop"] as String?))}_${str(who)}"] as Double?).let { _t204 -> if (truthy(_t204)) num(_t204) else 0.0 })
+        return (Regulars.hearts(who) > (((Save.data["heard"] as Obj?) ?: obj())["${str((Save.data["shop"] as String?))}_${str(who)}"] as Double?).let { _t212 -> if (truthy(_t212)) num(_t212) else 0.0 })
     }
 
     fun news(): Boolean {
@@ -85,7 +85,7 @@ object Regulars {
     }
 
     fun visits(who: Double?): Double {
-        return (Regulars.book()!![str(who)] as Double?).let { _t205 -> if (truthy(_t205)) num(_t205) else 0.0 }
+        return (Regulars.book()!![str(who)] as Double?).let { _t213 -> if (truthy(_t213)) num(_t213) else 0.0 }
     }
 
     fun hearts(who: Double?): Double {
@@ -111,7 +111,7 @@ object Regulars {
     fun visit(who: Double?): Double? {
         val f: Obj? = Regulars.book()
         val was: Double = Regulars.hearts(who)
-        f!![str(who)] = ((f!![str(who)] as Double?).let { _t207 -> if (truthy(_t207)) num(_t207) else 0.0 } + 1.0)
+        f!![str(who)] = ((f!![str(who)] as Double?).let { _t215 -> if (truthy(_t215)) num(_t215) else 0.0 } + 1.0)
         return (if ((Regulars.hearts(who) > was)) (Regulars.GIFTS[was] as Double?) else 0.0)
     }
 

@@ -234,7 +234,7 @@ object Missions {
     }
 
     fun total(): Double {
-        return (Save.data["misN"] as Double?).let { _t259 -> if (truthy(_t259)) num(_t259) else 0.0 }
+        return (Save.data["misN"] as Double?).let { _t267 -> if (truthy(_t267)) num(_t267) else 0.0 }
     }
 
     fun rank(): Double {

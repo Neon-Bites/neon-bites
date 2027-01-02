@@ -562,3 +562,17 @@ func eggs():
 	Save.reset(); ok("reset", Eggs.found() == 0 and not Eggs.on("ufo"))
 	var f = FileAccess.open("user://save.json", FileAccess.WRITE); f.store_string('{"coins":null,"owned":["hotdog","mars"],"shop":"mars","difficulty":"insane","stars":null,"tut":true}'); f.close(); Save.load_()
 	ok("damaged save", Save.data.coins == 0 and Save.data.owned.size() == 1 and Save.data.shop == "hotdog" and Save.data.difficulty == "normal" and Save.data.stars != null, Save.data); App.go("title"); await wait(0.2); App.openMap(); await wait(0.3); fresh(); print(n, " checks, ", bad, " failed")
+## the auto server: nothing without it, slow as an upgrade, fast as a cheat; and places on a tablet-shaped window fit both ways
+func server():
+	await booted(); fresh(); Save.locked = false
+	var shift := func(shop, cheat, level):
+		Save.data.owned = CONFIG.SHOPS.keys(); Save.switchShop(shop); Save.data.cheats = {"self": true, "server": cheat}; Save.setUpg("server", level); App.startLevel(5.0); var g = App.game; g.introT = 0.0; g.gullT = 99.0
+		for i in 60 * 60:
+			for s in g.stations: if s.def.kind == "cook" and s.active: for q in s.slots: if q.state == "empty" or q.state == "burnt": q.tap(g)
+			g.update(1 / 60.0)
+		return [g.served, g.lost]
+	for id in CONFIG.SHOPS.keys(): var r = shift.call(id, true, 0.0); ok("fast server " + id, r[0] >= 15 and r[1] == 0, r)
+	Save.data.difficulty = "easy"; var none = shift.call("hotdog", false, 0.0)[0]; var slow = shift.call("hotdog", false, 1.0)[0]; ok("none without", none == 0, none); ok("slow", slow >= 1 and slow <= 8, slow); print("served in a minute: ", slow)
+	for y in range(-60, 620, 17): ok("there and back", absf(CONFIG.unlift(CONFIG.lift(float(y))) - y) < 0.01, y)
+	print("server tested, room above ", CONFIG.VIEW.y)
+

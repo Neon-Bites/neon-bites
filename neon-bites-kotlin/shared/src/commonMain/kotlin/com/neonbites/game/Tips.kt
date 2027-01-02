@@ -14,9 +14,9 @@ object Tips {
     }
 
     fun list(): Arr {
-        val next: Arr? = (CONFIG.SHOPS.entries().filter { _t284, _ ->
-            val _t285 = (_t284 as Arr)
-            val id: String = _t285.s(0)
+        val next: Arr? = (CONFIG.SHOPS.entries().filter { _t292, _ ->
+            val _t293 = (_t292 as Arr)
+            val id: String = _t293.s(0)
             !Save.owns(id)
         }.sort { _a, _b ->
             val a = (_a as Arr)

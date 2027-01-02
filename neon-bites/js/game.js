@@ -34,6 +34,8 @@ class Game {
     this.kicked = 0;
     this.dodged = 0; // rude customers (js/talk.js)
     this.hands = []; // what the player is dragging: one per finger
+    this.trips = []; // what the auto server is carrying: { load: hand, aim: target, t: 0..1 }
+    this.serverT = 0; // seconds until its next trip
     this.crumbs = 0;
     this.served = 0;
     this.lost = 0;
@@ -77,6 +79,7 @@ class Game {
     this.racks.forEach(r => r.update(dt));
     this.warmer.update(dt, this);
     this.tickHands(dt);
+    this.tickServer(dt);
     if (this.introT > 0) {
       this.introT -= dt;
       return;
@@ -288,7 +291,8 @@ class Game {
     return out;
   }
   custRect(c) {
-    return [c.x - 64, 58, 128, 194];
+    const w = 128 * CONFIG.folkZoom();
+    return [c.x - w / 2, 58, w, 194];
   }
   /* The target under this point, with some room for thick fingers. */
   targetAt(h, x, y) {
@@ -392,6 +396,119 @@ class Game {
   dropAll() {
     for (const h of this.hands) if (h.from !== 'bin' && !this.gone(h)) this.held(h).grab = false;
     this.hands = [];
+    this.trips = [];
+  }
+
+  /* ---------------- the auto server ----------------
+     The upgrade carries finished food to a customer now and then. The cheat is very fast, does several things at once,
+     and also puts the food on plates and adds the toppings. It uses the same hands and targets as the player. */
+  tickServer(dt) {
+    const fast = Secrets.on('server'),
+      lvl = Save.upg('server');
+    for (const s of this.trips) {
+      if (!this.hands.includes(s.load) || s.load.back) {
+        s.t = 9;
+        continue;
+      } // the food is gone, or the player was quicker
+      s.t += dt / (fast ? 0.16 : 1.1);
+      const [x, y, w, k] = s.aim.r,
+        e = Math.min(1, s.t),
+        p = e * e * (3 - 2 * e);
+      s.load.x = s.load.hx + (x + w / 2 - s.load.hx) * p;
+      s.load.y = s.load.hy + (y + k / 2 - s.load.hy) * p;
+      if (s.t < 1) continue;
+      s.t = 9;
+      const q = this.targets(s.load).find(o => o.kind === s.aim.kind && o.at === s.aim.at);
+      if (q) {
+        this.hands = this.hands.filter(o => o !== s.load);
+        this.drop(s.load, q);
+      } else s.load.back = 0.01; // not wanted any more: back home
+    }
+    this.trips = this.trips.filter(s => s.t < 9);
+    if (Save.locked || this.over || this.introT > 0 || (!fast && !lvl)) return;
+    this.serverT = Math.min(this.serverT, fast ? 0.05 : CONFIG.UPGRADES.server.every[lvl]) - dt;
+    if (this.serverT > 0 || this.trips.length >= (fast ? 6 : 1)) return;
+    const job = this.serverJob(fast);
+    if (!job) return; // nothing to do: it looks again next moment
+    this.serverT = fast ? 0.05 : CONFIG.UPGRADES.server.every[lvl];
+    job.load.id = -1;
+    if (job.load.from !== 'bin') this.held(job.load).grab = true;
+    this.hands.push(job.load);
+    this.trips.push({ load: job.load, aim: job.aim, t: 0 });
+  }
+  /* everything that is ready to be carried */
+  serverFood() {
+    const out = [];
+    for (const p of this.plates) if (p.ready && !p.dish.grab) out.push(this.hand('plate', p, 0, p.dish.id, p.dish, p.x, p.y));
+    for (const r of this.racks)
+      r.cups.forEach((c, i) => {
+        if (c && !c.grab) out.push(this.hand('rack', r, i, r.item, c, r.spots[i].x, r.spots[i].y));
+      });
+    const W = this.warmer;
+    W.items.forEach((e, i) => {
+      if (e && !e.grab && e.state === 'hot') out.push(this.hand('warmer', W, i, e.item, e.opts, W.spots[i].x, W.spots[i].y));
+    });
+    for (const s of this.stations)
+      if (s.active && s.def.kind === 'cook')
+        for (const q of s.slots)
+          if (q.state === 'done' && !q.grab)
+            out.push(this.hand('slot', q, 0, s.def.produces, { flavor: q.flavor, crispy: q.crispy }, q.x, q.y));
+    return out;
+  }
+  serverJob(fast) {
+    const food = this.serverFood(),
+      busy = at => this.trips.some(s => s.aim.at === at),
+      people = this.customers.filter(c => c.state === 'waiting').sort((a, b) => a.frac - b.frac); // whoever has waited longest goes first
+    for (const c of people) {
+      if (busy(c)) continue;
+      for (const h of food) {
+        const q = this.targets(h).find(o => o.kind === 'customer' && o.at === c);
+        if (q) return { load: h, aim: q };
+      }
+    }
+    if (!fast) return null;
+    const main = CONFIG.shop().main,
+      onto = (h, p) => {
+        const q = h && this.targets(h).find(o => o.kind === 'plate' && o.at === p);
+        return q ? { load: h, aim: q } : null;
+      },
+      orders = [];
+    for (const c of people) for (const o of c.order) if (!o.done && o.id === main) orders.push(o);
+    // finish what is on the plates; each plate works on its own order
+    for (const p of this.plates) {
+      const d = p.dish;
+      if (!d || d.id !== main) continue;
+      const i = orders.findIndex(o => !d.tops || (o.tops && d.tops.every(k => o.tops.includes(k))));
+      if (i < 0) continue;
+      const o = orders[i];
+      orders.splice(i, 1);
+      if (d.grab || busy(p)) continue;
+      let h = null;
+      if (!p.ready) h = food.find(f => f.item === 'patty');
+      else if (d.tops) h = this.serverBin(o.tops.find(k => !d.tops.includes(k)));
+      const job = onto(h, p);
+      if (job) return job;
+    }
+    // somebody still wants one: start it on an empty plate
+    const empty = this.plates.find(p => !p.dish && !busy(p));
+    if (!empty || this.plates.filter(p => !p.dish && busy(p)).length >= orders.length) return null;
+    if (main !== 'burger')
+      return onto(
+        food.find(f => f.item === main && f.from !== 'plate'),
+        empty,
+      );
+    return food.some(f => f.item === 'patty') ? onto(this.serverBin('bun'), empty) : null;
+  }
+  /* a hand with something from the topping bar or the bun crate */
+  serverBin(id) {
+    if (!id) return null;
+    for (const s of this.stations) {
+      if (!s.active || s.def.kind !== 'source') continue;
+      const d = s.def,
+        b = s.bins.find(k => k.id === id) || (d.gives === id ? s.binAt(d.x + 20, d.y + 40) : null);
+      if (b) return this.hand('bin', s, 0, b.id, {}, b.x + b.w / 2, b.y + b.h / 2);
+    }
+    return null;
   }
   drawHands(ctx, t, plain = false) {
     if (!plain)
@@ -402,7 +519,7 @@ class Game {
           // everywhere it fits lights up
           const hit = on && on.at === q.at,
             p = hit ? 4 : 1.5 * Math.sin(t * 7),
-            [x, y, w, k] = q.r,
+            [x, y, w, k] = CONFIG.liftRect(q.r),
             col = q.kind === 'trash' ? '#ff6a5a' : '#5dff6a';
           ctx.save();
           Art.rr(ctx, x - p, y - p, w + p * 2, k + p * 2, 16);
@@ -424,20 +541,22 @@ class Game {
       const k = h.back ? h.back * h.back : 0,
         x = h.x + (h.hx - h.x) * k,
         y = h.y - 18 * (1 - k) + (h.hy - h.y) * k; // a little above the finger, so you can see it
-      if (CONFIG.TOPPINGS.includes(h.item)) Art.topping(ctx, h.item, x, y, 1.7);
-      else if (h.item === 'soda') Art.food(ctx, 'soda', x, y - 12, 0.8, { flavor: h.opts.flavor });
-      else if (h.from === 'plate')
-        Art.food(ctx, h.item, x, y, 0.9, {
-          patty: h.item === 'burger' ? h.opts.patty : undefined,
-          crispy: h.opts.crispy,
-          tops: h.opts.tops,
-        });
-      else
-        Art.food(ctx, h.item, x, y, 0.9, {
-          tops: CONFIG.customOrders() ? [] : undefined,
-          cook: 1,
-          burnt: h.from === 'warmer' && h.box.items[h.i].state === 'ruined',
-        });
+      CONFIG.at(ctx, x, y, () => {
+        if (CONFIG.TOPPINGS.includes(h.item)) Art.topping(ctx, h.item, x, y, 1.7);
+        else if (h.item === 'soda') Art.food(ctx, 'soda', x, y - 12, 0.8, { flavor: h.opts.flavor });
+        else if (h.from === 'plate')
+          Art.food(ctx, h.item, x, y, 0.9, {
+            patty: h.item === 'burger' ? h.opts.patty : undefined,
+            crispy: h.opts.crispy,
+            tops: h.opts.tops,
+          });
+        else
+          Art.food(ctx, h.item, x, y, 0.9, {
+            tops: CONFIG.customOrders() ? [] : undefined,
+            cook: 1,
+            burnt: h.from === 'warmer' && h.box.items[h.i].state === 'ruined',
+          });
+      });
     }
   }
 
@@ -638,8 +757,42 @@ class Game {
     Eggs.drawBack(ctx, t, this);
     Secrets.drawThing(ctx, 'bottle');
     Boosts.drawRain(ctx, t, this);
+    const hang = CONFIG.barEnd() - CONFIG.BAR + CONFIG.VIEW.y * 0.09; // what hangs from the bar moves along with it
+    ctx.save();
+    ctx.translate(0, hang);
     Shift.decor(ctx, t, night);
-    this.customers.forEach(c => c.draw(ctx, t));
+    ctx.restore();
+    this.customers.forEach(c => CONFIG.at(ctx, c.x, CONFIG.DESK, () => c.draw(ctx, t)));
+    CONFIG.desk(ctx, () => this.drawKitchen(ctx, t));
+    this.customers.forEach(c => CONFIG.at(ctx, c.x, CONFIG.DESK, () => c.drawName(ctx)));
+    CONFIG.desk(ctx, () => {
+      Shift.flies(ctx, t);
+      Art.lighting(ctx, this.fever > 0);
+      Neon.sunset(ctx, dusk * (1 - night));
+      Neon.glow(ctx, t, night);
+    });
+    ctx.save();
+    ctx.translate(0, hang);
+    Neon.bulbs(ctx, t, night);
+    ctx.restore();
+    Secrets.drawThing(ctx, 'star');
+    Eggs.drawFront(ctx, t);
+    if (this.gull) CONFIG.at(ctx, this.gull.x, this.gull.y, () => this.gull.draw(ctx, t));
+    this.drawHands(ctx, t);
+    FX.draw(ctx);
+    this.customers.forEach(c => CONFIG.at(ctx, c.x, CONFIG.DESK, () => c.drawSays(ctx)));
+    if (this.fever > 0) {
+      // pulsing neon frame during Fever
+      ctx.save();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = C.pink;
+      ctx.shadowColor = C.pink;
+      ctx.shadowBlur = 14 + Math.sin(t * 10) * 6; // thin: the topping names sit right at the bottom edge
+      ctx.strokeRect(2 - CONFIG.VIEW.x, 2 - CONFIG.VIEW.y, W - 4 + 2 * CONFIG.VIEW.x, H - 4 + 2 * CONFIG.VIEW.y);
+      ctx.restore();
+    }
+  }
+  drawKitchen(ctx, t) {
     // kitchen: wooden counter for plates, tiled floor under the stations
     Art.counter(ctx, 258, 120);
     Art.floor(ctx, 378);
@@ -666,27 +819,5 @@ class Game {
       CONFIG.coldBox() ? '#2a9cf0' : '#ff7a1a',
       true,
     ); // tall cookers must not hide the sign
-    this.customers.forEach(c => c.drawName(ctx));
-    Shift.flies(ctx, t);
-    Art.lighting(ctx, this.fever > 0);
-    Neon.sunset(ctx, dusk * (1 - night));
-    Neon.glow(ctx, t, night);
-    Neon.bulbs(ctx, t, night);
-    Secrets.drawThing(ctx, 'star');
-    Eggs.drawFront(ctx, t);
-    if (this.gull) this.gull.draw(ctx, t);
-    this.drawHands(ctx, t);
-    FX.draw(ctx);
-    this.customers.forEach(c => c.drawSays(ctx));
-    if (this.fever > 0) {
-      // pulsing neon frame during Fever
-      ctx.save();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = C.pink;
-      ctx.shadowColor = C.pink;
-      ctx.shadowBlur = 14 + Math.sin(t * 10) * 6; // thin: the topping names sit right at the bottom edge
-      ctx.strokeRect(2 - CONFIG.VIEW.x, 2 - CONFIG.VIEW.y, W - 4 + 2 * CONFIG.VIEW.x, H - 4 + 2 * CONFIG.VIEW.y);
-      ctx.restore();
-    }
   }
 }

@@ -28,10 +28,10 @@ var width
 var height
 var active
 var no
+var t
 var patience
 var maxPatience
 var introT
-var t
 var customers
 var shown
 var def
@@ -80,7 +80,12 @@ func drawPic(ctx = null, t = null, _p1 = null):
 		return false
 	Sprites.piece(ctx, name, d)
 	Sprites.tag(ctx, d.get("label"), (d.get("x") + (d.get("w") / 2.0)), ((d.get("y") + d.get("h")) - 21.0), d.get("color"), true)
-	var _t3 = func(s, _p2):
-		return s.drawArt(ctx, t)
-	G.forEach(self.slots, _t3)
+	var _t4 = func(s, _p2):
+		if ((CONFIG.tall > 1.0) and (not G.t(d.get("smoke")))):
+			var _t3 = func():
+				return s.drawArt(ctx, t)
+			CONFIG.keep(ctx, s.get("x"), (s.get("y") + 20.0), _t3)
+		else:
+			s.drawArt(ctx, t)
+	G.forEach(self.slots, _t4)
 

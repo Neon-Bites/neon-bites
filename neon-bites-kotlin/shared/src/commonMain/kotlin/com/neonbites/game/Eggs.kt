@@ -272,10 +272,10 @@ object Eggs {
                 ctx.fillStyle = "#b98a4e"
                 ctx.fill()
             }
-            for (_t239 in arr(arr(8.0, "#fff3d0"), arr(4.5, "#d8281e"))) {
-                val _t240 = (_t239 as Arr)
-                val w: Double = _t240.d(0)
-                val c: String = _t240.s(1)
+            for (_t247 in arr(arr(8.0, "#fff3d0"), arr(4.5, "#d8281e"))) {
+                val _t248 = (_t247 as Arr)
+                val w: Double = _t248.d(0)
+                val c: String = _t248.s(1)
                 ctx.beginPath()
                 ctx.moveTo(-10.0, -7.0)
                 ctx.lineTo(10.0, 7.0)
@@ -329,9 +329,9 @@ object Eggs {
         if (((age < 0.0) || (age > 0.75))) {
             return
         }
-        val _t241 = Eggs.BALL
-        val x: Double = _t241.d(0)
-        val y: Double = _t241.d(1)
+        val _t249 = Eggs.BALL
+        val x: Double = _t249.d(0)
+        val y: Double = _t249.d(1)
         val h: Double = (sin(((age / 0.75) * PI)) * 95.0)
         ctx.save()
         ctx.beginPath()
@@ -372,14 +372,14 @@ object Eggs {
         }
         val q: Obj? = Eggs.guest
         if (((q != null) && ((q!!["kind"] as String?) != "ufo"))) {
-            Eggs.drawGuest(ctx, q!!)
+            CONFIG.at2(ctx, q!!["x"], (q!!["y"] as Double?), { Eggs.drawGuest(ctx, q!!) })
         }
     }
 
     fun drawFront(ctx: Ctx, t: Double) {
         val q: Obj? = Eggs.guest
         if (((q != null) && ((q!!["kind"] as String?) == "ufo"))) {
-            Eggs.drawGuest(ctx, q!!)
+            CONFIG.at2(ctx, q!!["x"], (q!!["y"] as Double?), { Eggs.drawGuest(ctx, q!!) })
         }
         if (Eggs.on("cold")) {
             Eggs.snow(ctx, t)
@@ -477,10 +477,10 @@ object Eggs {
     }
 
     fun rings(ctx: Ctx, x: Any?, y: Double, r: Double) {
-        for (_t242 in arr(arr(1.0, 0.9), arr(1.5, 0.5))) {
-            val _t243 = (_t242 as Arr)
-            val k: Double = _t243.d(0)
-            val a: Double = _t243.d(1)
+        for (_t250 in arr(arr(1.0, 0.9), arr(1.5, 0.5))) {
+            val _t251 = (_t250 as Arr)
+            val k: Double = _t251.d(0)
+            val a: Double = _t251.d(1)
             ctx.beginPath()
             ctx.ellipse(num(x), y, (r * k), 5.0, 0.0, 0.1, (PI - 0.1))
             ctx.lineWidth = 3.0
@@ -715,7 +715,7 @@ object Eggs {
             val x: Double = (((((Eggs.rnd((i + 0.6)) * W) + (sin(((t * 0.8) + i)) * 20.0)) + (t * 9.0)) % W) - num(CONFIG.VIEW["x"]))
             ctx.globalAlpha = minOf(0.95, ((256.0 - y) / 30.0))
             ctx.beginPath()
-            ctx.arc(x, y, (1.6 + (2.0 * Eggs.rnd((i + 0.9)))), 0.0, 7.0)
+            ctx.arc(x, CONFIG.lift(y), (1.6 + (2.0 * Eggs.rnd((i + 0.9)))), 0.0, 7.0)
             ctx.fill()
         }
         ctx.restore()
@@ -739,7 +739,7 @@ object Eggs {
         val s: Double = ((0.92 * (0.6 + (0.4 * k))) * (1.0 + (0.12 * sin((k * PI)))))
         ctx.save()
         ctx.globalAlpha = maxOf(0.0, minOf(1.0, (age / 0.1), ((4.5 - age) / 0.4)))
-        ctx.translate(672.0, (31.0 - num((CONFIG.VIEW["y"] as Double?))))
+        ctx.translate(672.0, CONFIG.lift(31.0))
         ctx.scale(s, s)
         Art.rr(ctx, -222.0, -29.0, 444.0, 58.0, 18.0)
         ctx.fillStyle = GUI.gloss(ctx, "#a050e8", -29.0, 58.0)
@@ -757,9 +757,9 @@ object Eggs {
         Eggs.LIST.forEach { _e, _i ->
             val e = (_e as Obj)
             val i = num(_i)
-            val _t244 = Secrets.bookSpot(i)
-            val x: Double = _t244.d(0)
-            val y: Double = _t244.d(1)
+            val _t252 = Secrets.bookSpot(i)
+            val x: Double = _t252.d(0)
+            val y: Double = _t252.d(1)
             if ((truthy(e.s("fun")) && Eggs.has(e.s("id")))) {
                 UI.btn((x + 344.0), (y + 15.0), 80.0, 38.0, (if (Eggs.on(e.s("id"))) "ON" else "OFF"), { Eggs.flip(e.s("id")) }, (if (Eggs.on(e.s("id"))) "#39ff88" else "#ffffff"), obj("size" to 20.0))
             }
@@ -771,9 +771,9 @@ object Eggs {
         Eggs.LIST.forEach { _e, _i ->
             val e = (_e as Obj)
             val i = num(_i)
-            val _t245 = Secrets.bookSpot(i)
-            val x: Double = _t245.d(0)
-            val y: Double = _t245.d(1)
+            val _t253 = Secrets.bookSpot(i)
+            val x: Double = _t253.d(0)
+            val y: Double = _t253.d(1)
             val got: Boolean = Eggs.has(e.s("id"))
             GUI.card(ctx, x, y, 433.0, 68.0, (got && Eggs.on(e.s("id"))))
             GUI.icon(ctx, (if (got) "star" else "help"), (x + 30.0), (y + 34.0), 15.0, null)

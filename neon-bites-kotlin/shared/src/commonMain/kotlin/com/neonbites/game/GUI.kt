@@ -625,10 +625,10 @@ object GUI {
 
     fun poly(c: Ctx, pts: Arr) {
         c.beginPath()
-        pts.forEach { _t272, _i ->
-            val _t273 = (_t272 as Arr)
-            val x: Double = _t273.d(0)
-            val y: Double = _t273.d(1)
+        pts.forEach { _t280, _i ->
+            val _t281 = (_t280 as Arr)
+            val x: Double = _t281.d(0)
+            val y: Double = _t281.d(1)
             val i = num(_i)
             if (truthy(i)) {
                 c.lineTo(x, y)
@@ -653,10 +653,10 @@ object GUI {
     fun line(c: Ctx, draw: (Ctx) -> Unit, w: Double = 6.0) {
         c.lineCap = "round"
         c.lineJoin = c.lineCap
-        for (_t274 in arr(arr((w + 6.0), GUI.INK), arr(w, "#ffffff"))) {
-            val _t275 = (_t274 as Arr)
-            val lw: Double = _t275.d(0)
-            val col: String = _t275.s(1)
+        for (_t282 in arr(arr((w + 6.0), GUI.INK), arr(w, "#ffffff"))) {
+            val _t283 = (_t282 as Arr)
+            val lw: Double = _t283.d(0)
+            val col: String = _t283.s(1)
             c.beginPath()
             draw(c)
             c.lineWidth = lw
@@ -671,10 +671,9 @@ object GUI {
         GUI.fs(c, fill, 6.0)
     }
 
-    fun icon(ctx: Ctx, name: String?, x: Any?, y: Double?, r_: Double? = null, off: Boolean?) {
-        val r: Double = r_ ?: 14.0
+    fun icon(ctx: Ctx, name: String?, x: Any?, y: Double, r: Double = 14.0, off: Boolean?) {
         ctx.save()
-        ctx.translate(num(x), num(y))
+        ctx.translate(num(x), y)
         ctx.scale((r / 20.0), (r / 20.0))
         (GUI.ICONS[str(name)] as ((Ctx, Boolean?) -> Unit)?)!!(ctx, off)
         ctx.restore()
@@ -851,7 +850,7 @@ object GUI {
     }
 
     fun Art_button(ctx: Ctx, x: Any?, y: Double?, w: Any?, h: Double?, label: String?, size: Double, color: String?, off: Boolean?, o: Obj = obj()) {
-        val c: String? = (if ((off == true)) "#b5a999" else (GUI.SHADES[str(color)] as String?).let { _t279 -> if (truthy(_t279)) _t279 else color })
+        val c: String? = (if ((off == true)) "#b5a999" else (GUI.SHADES[str(color)] as String?).let { _t287 -> if (truthy(_t287)) _t287 else color })
         val r: Double = (if (((o["round"] as Boolean?) == true)) (num(h) / 2.0) else minOf(20.0, (num(h) * 0.42)))
         val e: Double = maxOf(3.0, (num(h) * 0.1))
         val pale: Boolean = (c == GUI.CREAM)
@@ -892,7 +891,7 @@ object GUI {
             GUI.icon(ctx, (o["icon"] as String?)!!, (num(x) + (num(w) / 2.0)), cy, (num(h) * 0.33), null)
             return
         }
-        val ir: Double = (o["iconSize"] as Double?).let { _t281 -> if (truthy(_t281)) num(_t281) else minOf((num(h) * 0.32), (size * 0.8)) }
+        val ir: Double = (o["iconSize"] as Double?).let { _t289 -> if (truthy(_t289)) num(_t289) else minOf((num(h) * 0.32), (size * 0.8)) }
         val tw: Double = minOf(GUI.width(ctx, label!!, size), ((num(w) - (ir * 2.0)) - 30.0))
         val x0: Double = (num(x) + ((((num(w) - tw) - (ir * 2.0)) - 9.0) / 2.0))
         ctx.save()

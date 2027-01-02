@@ -39,6 +39,8 @@ class Game(level: Double) : Entity() {
     var dodged: Double = 0.0
     lateinit var hooks: Obj
     lateinit var hands: Arr
+    lateinit var trips: Arr
+    var serverT: Double? = null
     var crumbs: Double = 0.0
     var served: Double = 0.0
     var lost: Double = 0.0
@@ -91,6 +93,8 @@ class Game(level: Double) : Entity() {
         this.dodged = 0.0
         this.hooks = obj()
         this.hands = arr()
+        this.trips = arr()
+        this.serverT = 0.0
         this.crumbs = 0.0
         this.served = 0.0
         this.lost = 0.0
@@ -122,9 +126,9 @@ class Game(level: Double) : Entity() {
         this.night = 0.0
         this.gull = (null as Gull?)
         this.stolen = 0.0
-        val _t437 = CONFIG.GULL.a("first")
-        val ga: Double = _t437.d(0)
-        val gb: Double = _t437.d(1)
+        val _t449 = CONFIG.GULL.a("first")
+        val ga: Double = _t449.d(0)
+        val gb: Double = _t449.d(1)
         this.gullT = (ga + (random() * (gb - ga)))
         this.slotX = (CONFIG.CUSTOMER_X[str(this.diff.d("customers"))] as Arr?)
         FX.reset()
@@ -179,6 +183,7 @@ class Game(level: Double) : Entity() {
         }
         this.warmer.update(dt, this)
         this.tickHands(dt)
+        this.tickServer(dt)
         if ((this.introT > 0.0)) {
             this.introT -= dt
             return
@@ -234,9 +239,9 @@ class Game(level: Double) : Entity() {
             } else {
                 this.gull = Gull(p!!)
                 Sfx.play("gull", null)
-                val _t438 = CONFIG.GULL.a("every")
-                val a: Double = _t438.d(0)
-                val b: Double = _t438.d(1)
+                val _t450 = CONFIG.GULL.a("every")
+                val a: Double = _t450.d(0)
+                val b: Double = _t450.d(1)
                 this.gullT = ((a + (random() * (b - a))) * (if (party) 0.15 else 1.0))
             }
         }
@@ -265,9 +270,9 @@ class Game(level: Double) : Entity() {
                 Sfx.play("door", (0.94 + (random() * 0.12)))
                 Shift.arrive(this, (this.customers[(this.customers.len - 1.0)] as Customer?))
                 Talk.arrive(this, (this.customers[(this.customers.len - 1.0)] as Customer?))
-                val _t439 = CONFIG.SPAWN_DELAY
-                val a: Double = _t439.d(0)
-                val b: Double = _t439.d(1)
+                val _t451 = CONFIG.SPAWN_DELAY
+                val a: Double = _t451.d(0)
+                val b: Double = _t451.d(1)
                 this.spawnT = (((a + (random() * (b - a))) * Reviews.tier(null)!!.d("spawn")) * (if (Secrets.on("crowd")) 0.2 else 1.0))
             }
         }
@@ -324,20 +329,20 @@ class Game(level: Double) : Entity() {
             return null
         }
         for (_o in this.hands) {
-            val o = (_o as Obj)
-            if (same(o["id"], id)) {
-                o["back"] = o.d("back").let { _t440 -> if (truthy(_t440)) _t440 else 0.01 }
+            val o = (_o as Obj?)
+            if (same(o!!["id"], id)) {
+                o!!["back"] = (o!!.d("back")).let { _t452 -> if (truthy(_t452)) _t452 else 0.01 }
             }
         }
         for (_o in this.hands) {
-            val o = (_o as Obj)
-            if (((truthy(o.d("back")) && (o.s("from") != "bin")) && !this.gone(o))) {
+            val o = (_o as Obj?)
+            if (((truthy(o!!.d("back")) && (o!!.s("from") != "bin")) && !this.gone(o))) {
                 putAny(this.held(o), "grab", false)
             }
         }
         this.hands = this.hands.filter { _o, _ ->
-            val o = (_o as Obj)
-            !(truthy(o.d("back")))
+            val o = (_o as Obj?)
+            !(truthy(o!!.d("back")))
         }
         val h: Obj? = this.grabAt(x, y)
         if ((h != null)) {
@@ -411,43 +416,43 @@ class Game(level: Double) : Entity() {
         return (null as Obj?)
     }
 
-    fun held(h: Obj): Any? {
-        if ((h.s("from") == "plate")) {
-            return (prop(h["box"], "dish") as Obj?)
+    fun held(h: Obj?): Any? {
+        if ((h!!.s("from") == "plate")) {
+            return (prop(h!!["box"], "dish") as Obj?)
         }
-        if ((h.s("from") == "rack")) {
-            return (at(prop(h["box"], "cups"), h.d("i")) as Obj?)
+        if ((h!!.s("from") == "rack")) {
+            return (at(prop(h!!["box"], "cups"), h!!.d("i")) as Obj?)
         }
-        if ((h.s("from") == "warmer")) {
-            return ((prop(h["box"], "items") as Arr?)!![h.d("i")] as Obj?)
+        if ((h!!.s("from") == "warmer")) {
+            return ((prop(h!!["box"], "items") as Arr?)!![h!!.d("i")] as Obj?)
         }
-        return h["box"]
+        return h!!["box"]
     }
 
-    fun gone(h: Obj): Boolean {
-        if ((h.s("from") == "bin")) {
+    fun gone(h: Obj?): Boolean {
+        if ((h!!.s("from") == "bin")) {
             return false
         }
         val q: Any? = this.held(h)
-        return ((!truthy(q) || !((prop(q, "grab") as Boolean?) == true)) || ((h.s("from") == "slot") && ((prop(q, "state") as String?) != "done")))
+        return ((!truthy(q) || !((prop(q, "grab") as Boolean?) == true)) || ((h!!.s("from") == "slot") && ((prop(q, "state") as String?) != "done")))
     }
 
-    fun spec(h: Obj): Obj? {
-        if (((h.s("from") == "plate") || (h.s("from") == "rack"))) {
-            return (h["opts"] as Obj?)
+    fun spec(h: Obj?): Obj? {
+        if (((h!!.s("from") == "plate") || (h!!.s("from") == "rack"))) {
+            return (h!!["opts"] as Obj?)
         }
-        val tops: Arr? = (if ((CONFIG.customOrders() && same(h["item"], CONFIG.shop()["main"]))) arr() else (null as Arr?))
-        if ((h.s("from") == "warmer")) {
-            return merged((h["opts"] as Obj?), obj("tops" to tops, "age" to 0.0, "kept" to true, "again" to !(!(((((prop(h["box"], "items") as Arr?)!![h.d("i")] as Obj?)!!["reheated"] as Boolean?) == true)))))
+        val tops: Arr? = (if ((CONFIG.customOrders() && same(h!!["item"], CONFIG.shop()["main"]))) arr() else (null as Arr?))
+        if ((h!!.s("from") == "warmer")) {
+            return merged((h!!["opts"] as Obj?), obj("tops" to tops, "age" to 0.0, "kept" to true, "again" to !(!(((((prop(h!!["box"], "items") as Arr?)!![h!!.d("i")] as Obj?)!!["reheated"] as Boolean?) == true)))))
         }
-        return merged((h["opts"] as Obj?), obj("tops" to tops, "age" to 0.0, "kept" to false, "again" to false))
+        return merged((h!!["opts"] as Obj?), obj("tops" to tops, "age" to 0.0, "kept" to false, "again" to false))
     }
 
-    fun targets(h: Obj): Arr {
+    fun targets(h: Obj?): Arr {
         val out: Arr = arr()
-        val top: Boolean = (CONFIG.TOPPINGS as Arr).has(h["item"])
-        val part: Boolean = (top || same(h["item"], "bun"))
-        val state: String? = (if ((h.s("from") == "warmer")) (((prop(h["box"], "items") as Arr?)!![h.d("i")] as Obj?)!!["state"] as String?) else "hot")
+        val top: Boolean = (CONFIG.TOPPINGS as Arr).has(h!!["item"])
+        val part: Boolean = (top || same(h!!["item"], "bun"))
+        val state: String? = (if ((h!!.s("from") == "warmer")) (((prop(h!!["box"], "items") as Arr?)!![h!!.d("i")] as Obj?)!!["state"] as String?) else "hot")
         val add: (String, Entity?, Arr) -> Unit = { kind_: String, at_: Entity?, r_: Arr ->
             var kind: String = kind_
             var at: Entity? = at_
@@ -455,28 +460,28 @@ class Game(level: Double) : Entity() {
             out.push(obj("kind" to kind, "at" to at, "r" to r))
         }
         if ((state == "hot")) {
-            if (((!part && !same(h["item"], "patty")) && !(((h.s("from") == "plate") && !((prop(h["box"], "ready") as Boolean?) == true))))) {
+            if (((!part && !same(h!!["item"], "patty")) && !(((h!!.s("from") == "plate") && !((prop(h!!["box"], "ready") as Boolean?) == true))))) {
                 val spec: Obj? = this.spec(h)
                 for (_c in this.customers) {
                     val c = (_c as Customer)
-                    if (c.wants(h["item"], spec)) {
+                    if (c.wants(h!!["item"], spec)) {
                         add("customer", c, this.custRect(c))
                     }
                 }
             }
-            if (((h.s("from") != "plate") && !same(h["item"], "soda"))) {
+            if (((h!!.s("from") != "plate") && !same(h!!["item"], "soda"))) {
                 for (_p in this.plates) {
                     val p = (_p as Plate)
-                    if (p.takes(h["item"])) {
+                    if (p.takes(h!!["item"])) {
                         add("plate", p, arr(((num(p.x) - p.halfW) + 3.0), (num(p.y) - 44.0), ((p.halfW * 2.0) - 6.0), 88.0))
                     }
                 }
             }
         }
-        if ((h.s("from") == "slot")) {
+        if ((h!!.s("from") == "slot")) {
             val rack: Rack? = (this.racks.find { _r, _ ->
                 val r = (_r as Rack)
-                same(r.item, h["item"])
+                same(r.item, h!!["item"])
             } as Rack?)
             if ((rack != null)) {
                 if ((rack!!.cups as Arr).has(null)) {
@@ -497,19 +502,20 @@ class Game(level: Double) : Entity() {
     }
 
     fun custRect(c: Customer): Arr {
-        return arr((num(c.x) - 64.0), 58.0, 128.0, 194.0)
+        val w: Double = (128.0 * CONFIG.folkZoom())
+        return arr((num(c.x) - (w / 2.0)), 58.0, w, 194.0)
     }
 
-    fun targetAt(h: Obj, x: Any?, y: Double?): Obj? {
+    fun targetAt(h: Obj?, x: Any?, y: Double?): Obj? {
         var best: Obj? = (null as Obj?)
         var near: Double = 1000000000.0
         for (_q in this.targets(h)) {
             val q = (_q as Obj)
-            val _t441 = q.a("r")
-            val a: Any? = _t441[0]
-            val b: Double? = (_t441[1] as Double?)
-            val w: Any? = _t441[2]
-            val k: Double? = (_t441[3] as Double?)
+            val _t453 = q.a("r")
+            val a: Any? = _t453[0]
+            val b: Double? = (_t453[1] as Double?)
+            val w: Any? = _t453[2]
+            val k: Double? = (_t453[3] as Double?)
             val m: Double = 16.0
             if (((((num(x) < (num(a) - m)) || (num(x) > ((num(a) + num(w)) + m))) || (num(y) < (num(b) - m))) || (num(y) > ((num(b) + num(k)) + m)))) {
                 continue
@@ -525,8 +531,8 @@ class Game(level: Double) : Entity() {
 
     fun moveHand(x: Double, y: Double?, id: Double) {
         val h: Obj? = (this.hands.find { _q, _ ->
-            val q = (_q as Obj)
-            (same(q["id"], id) && !(truthy(q.d("back"))))
+            val q = (_q as Obj?)
+            (same(q!!["id"], id) && !(truthy(q!!.d("back"))))
         } as Obj?)
         if (!(h != null)) {
             return
@@ -538,8 +544,8 @@ class Game(level: Double) : Entity() {
 
     fun letGo(x: Double?, y: Double?, id: Double) {
         val h: Obj? = (this.hands.find { _q, _ ->
-            val q = (_q as Obj)
-            (same(q["id"], id) && !(truthy(q.d("back"))))
+            val q = (_q as Obj?)
+            (same(q!!["id"], id) && !(truthy(q!!.d("back"))))
         } as Obj?)
         if (!(h != null)) {
             return
@@ -553,7 +559,7 @@ class Game(level: Double) : Entity() {
         val q: Obj? = (if (tapped) (null as Obj?) else this.targetAt(h!!, num(x), y))
         if ((q != null)) {
             this.hands = this.hands.filter { _o, _ ->
-                val o = (_o as Obj)
+                val o = (_o as Obj?)
                 (o != h!!)
             }
             this.drop(h!!, q!!)
@@ -610,40 +616,40 @@ class Game(level: Double) : Entity() {
         }) "CHECK THE TOPPINGS!" else "NOT MY ORDER!")
     }
 
-    fun drop(h: Obj, q: Obj) {
+    fun drop(h: Obj?, q: Obj) {
         val spec: Obj? = this.spec(h)
         if ((q.s("kind") == "plate")) {
-            (q["at"] as Entity?)!!.accept(h["item"], spec)
-            Sfx.play((if ((CONFIG.TOPPINGS as Arr).has(h["item"])) "squish" else "place"), null)
+            (q["at"] as Entity?)!!.accept(h!!["item"], spec)
+            Sfx.play((if ((CONFIG.TOPPINGS as Arr).has(h!!["item"])) "squish" else "place"), null)
         }
         if ((q.s("kind") == "rack")) {
-            (q["at"] as Entity?)!!.accept((h["opts"] as Obj?), null)
+            (q["at"] as Entity?)!!.accept((h!!["opts"] as Obj?), null)
             Sfx.play("place", null)
         }
         if ((q.s("kind") == "warmer")) {
-            (q["at"] as Entity?)!!.add(h["item"], (h["opts"] as Obj?))
+            (q["at"] as Entity?)!!.add(h!!["item"], (h!!["opts"] as Obj?))
             Sfx.play("place", null)
         }
         if ((q.s("kind") == "trash")) {
             this.trashFly((num(((q["at"] as Entity?)!!.def)!!["x"]) + (num(((q["at"] as Entity?)!!.def)!!["w"]) / 2.0)), (num((((q["at"] as Entity?)!!.def)!!["y"] as Double?)) + 40.0))
         }
-        if ((h.s("from") == "slot")) {
-            (h["box"] as Entity).empty()
+        if ((h!!.s("from") == "slot")) {
+            (h!!["box"] as Entity).empty()
         }
-        if ((h.s("from") == "plate")) {
-            (h["box"] as Entity).dish = (null as Obj?)
+        if ((h!!.s("from") == "plate")) {
+            (h!!["box"] as Entity).dish = (null as Obj?)
         }
-        if ((h.s("from") == "rack")) {
-            (prop(h["box"], "cups") as Arr)[h.d("i")] = (null as Obj?)
+        if ((h!!.s("from") == "rack")) {
+            (prop(h!!["box"], "cups") as Arr)[h!!.d("i")] = (null as Obj?)
         }
-        if ((h.s("from") == "warmer")) {
-            (prop(h["box"], "items") as Arr?)!![h.d("i")] = (null as Obj?)
+        if ((h!!.s("from") == "warmer")) {
+            (prop(h!!["box"], "items") as Arr?)!![h!!.d("i")] = (null as Obj?)
         }
         if ((q.s("kind") == "customer")) {
-            (q["at"] as Entity?)!!.give(h["item"], spec)
+            (q["at"] as Entity?)!!.give(h!!["item"], spec)
             Sfx.play("place", null)
             if (((q["at"] as Entity?)!!.complete == true)) {
-                this.pay((q["at"] as Entity?), !(!(((h["opts"] as Obj?)!!["crispy"] as Boolean?) == true)))
+                this.pay((q["at"] as Entity?), !(!(((h!!["opts"] as Obj?)!!["crispy"] as Boolean?) == true)))
             }
         }
     }
@@ -654,53 +660,292 @@ class Game(level: Double) : Entity() {
             (s.def!!.s("kind") == "trash")
         } as Entity?)
         for (_h in this.hands) {
-            val h = (_h as Obj)
-            if (truthy(h.d("back"))) {
-                h["back"] = h.d("back") + (dt * 6.0)
-            } else if ((((((h.s("from") != "bin") && (num(h["x"]) > num((T!!.def)!!["x"]))) && (num(h["x"]) < (num((T!!.def)!!["x"]) + num((T!!.def)!!["w"])))) && (num((h["y"] as Double?)) > num(((T!!.def)!!["y"] as Double?)))) && (num((h["y"] as Double?)) < (num(((T!!.def)!!["y"] as Double?)) + num(((T!!.def)!!["h"] as Double?)))))) {
+            val h = (_h as Obj?)
+            if (truthy(h!!.d("back"))) {
+                h!!["back"] = h!!.d("back") + (dt * 6.0)
+            } else if ((((((h!!.s("from") != "bin") && (num(h!!["x"]) > num((T!!.def)!!["x"]))) && (num(h!!["x"]) < (num((T!!.def)!!["x"]) + num((T!!.def)!!["w"])))) && (num((h!!["y"] as Double?)) > num(((T!!.def)!!["y"] as Double?)))) && (num((h!!["y"] as Double?)) < (num(((T!!.def)!!["y"] as Double?)) + num(((T!!.def)!!["h"] as Double?)))))) {
                 T!!.lid = 1.0
             }
-            if ((((h.d("back") >= 1.0) && !this.gone(h)) && (h.s("from") != "bin"))) {
+            if ((((h!!.d("back") >= 1.0) && !this.gone(h)) && (h!!.s("from") != "bin"))) {
                 putAny(this.held(h), "grab", false)
             }
         }
         this.hands = this.hands.filter { _h, _ ->
-            val h = (_h as Obj)
-            ((h.d("back") < 1.0) && !this.gone(h))
+            val h = (_h as Obj?)
+            ((h!!.d("back") < 1.0) && !this.gone(h))
         }
     }
 
     fun dropAll() {
         for (_h in this.hands) {
-            val h = (_h as Obj)
-            if (((h.s("from") != "bin") && !this.gone(h))) {
+            val h = (_h as Obj?)
+            if (((h!!.s("from") != "bin") && !this.gone(h))) {
                 putAny(this.held(h), "grab", false)
             }
         }
         this.hands = arr()
+        this.trips = arr()
+    }
+
+    fun tickServer(dt: Double) {
+        val fast: Boolean = Secrets.on("server")
+        val lvl: Double = Save.upg("server")
+        for (_s in this.trips) {
+            val s = (_s as Obj)
+            if ((!(this.hands.has((s["load"] as Obj?))) || truthy((s["load"] as Obj?)!!.d("back")))) {
+                s["t"] = 9.0
+                continue
+            }
+            s["t"] = s.d("t") + (dt / (if (fast) 0.16 else 1.1))
+            val _t454 = s.o("aim").a("r")
+            val x: Any? = _t454[0]
+            val y: Double? = (_t454[1] as Double?)
+            val w: Any? = _t454[2]
+            val k: Double? = (_t454[3] as Double?)
+            val e: Double = minOf(1.0, s.d("t"))
+            val p: Double = ((e * e) * (3.0 - (2.0 * e)))
+            (s["load"] as Obj?)!!["x"] = (num((s["load"] as Obj?)!!["hx"]) + (((num(x) + (num(w) / 2.0)) - num((s["load"] as Obj?)!!["hx"])) * p))
+            (s["load"] as Obj?)!!["y"] = (num(((s["load"] as Obj?)!!["hy"] as Double?)) + (((num(y) + (num(k) / 2.0)) - num(((s["load"] as Obj?)!!["hy"] as Double?))) * p))
+            if ((s.d("t") < 1.0)) {
+                continue
+            }
+            s["t"] = 9.0
+            val q: Obj? = (this.targets((s["load"] as Obj?)).find { _o, _ ->
+                val o = (_o as Obj)
+                ((o.s("kind") == s.o("aim").s("kind")) && ((o["at"] as Entity?) == (s.o("aim")["at"] as Entity?)))
+            } as Obj?)
+            if ((q != null)) {
+                this.hands = this.hands.filter { _o, _ ->
+                    val o = (_o as Obj?)
+                    (o != (s["load"] as Obj?))
+                }
+                this.drop((s["load"] as Obj?), q!!)
+            } else {
+                (s["load"] as Obj?)!!["back"] = 0.01
+            }
+        }
+        this.trips = this.trips.filter { _s, _ ->
+            val s = (_s as Obj)
+            (s.d("t") < 9.0)
+        }
+        if ((((Save.locked || this.over) || (this.introT > 0.0)) || (!fast && !truthy(lvl)))) {
+            return
+        }
+        this.serverT = (minOf(num(this.serverT), num((if (fast) 0.05 else ((CONFIG.UPGRADES.o("server")["every"] as Arr?)!![lvl] as Double?)))) - dt)
+        if (((num(this.serverT) > 0.0) || (this.trips.len >= (if (fast) 6.0 else 1.0)))) {
+            return
+        }
+        val job: Obj? = this.serverJob(fast)
+        if (!(job != null)) {
+            return
+        }
+        this.serverT = (if (fast) 0.05 else ((CONFIG.UPGRADES.o("server")["every"] as Arr?)!![lvl] as Double?))
+        (job!!["load"] as Obj?)!!["id"] = -1.0
+        if (((job!!["load"] as Obj?)!!.s("from") != "bin")) {
+            putAny(this.held((job!!["load"] as Obj?)), "grab", true)
+        }
+        this.hands.push((job!!["load"] as Obj?))
+        this.trips.push(obj("load" to (job!!["load"] as Obj?), "aim" to job!!.o("aim"), "t" to 0.0))
+    }
+
+    fun serverFood(): Arr {
+        val out: Arr = arr()
+        for (_p in this.plates) {
+            val p = (_p as Plate)
+            if (((p.ready == true) && !((p.dish!!["grab"] as Boolean?) == true))) {
+                out.push(this.hand("plate", p, 0.0, p.dish!!["id"], p.dish, p.x, p.y))
+            }
+        }
+        for (_r in this.racks) {
+            val r = (_r as Rack)
+            (r.cups as Arr).forEach { _c, _i ->
+                val c = (_c as Obj?)
+                val i = num(_i)
+                if (((c != null) && !((c!!["grab"] as Boolean?) == true))) {
+                    out.push(this.hand("rack", r, i, r.item, c!!, (r.spots[i] as Obj?)!!["x"], ((r.spots[i] as Obj?)!!["y"] as Double?)))
+                }
+            }
+        }
+        val W: Warmer = this.warmer
+        W.items!!.forEach { _e, _i ->
+            val e = (_e as Obj?)
+            val i = num(_i)
+            if ((((e != null) && !((e!!["grab"] as Boolean?) == true)) && ((e!!["state"] as String?) == "hot"))) {
+                out.push(this.hand("warmer", W, i, e!!["item"], (e!!["opts"] as Obj?), (W.spots[i] as Obj?)!!["x"], ((W.spots[i] as Obj?)!!["y"] as Double?)))
+            }
+        }
+        for (_s in this.stations) {
+            val s = (_s as Entity)
+            if (((s.active == true) && (s.def!!.s("kind") == "cook"))) {
+                for (_q in s.slots!!) {
+                    val q = _q
+                    if ((((prop(q, "state") as String?) == "done") && !((prop(q, "grab") as Boolean?) == true))) {
+                        out.push(this.hand("slot", q, 0.0, s.def!!["produces"], obj("flavor" to (prop(q, "flavor") as String?), "crispy" to (prop(q, "crispy") == true)), prop(q, "x"), (prop(q, "y") as Double?)))
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    fun serverJob(fast: Boolean): Obj? {
+        val food: Arr = this.serverFood()
+        val busy: (Entity) -> Boolean = { at_: Entity ->
+            var at: Entity = at_
+            this.trips.some { _s, _ ->
+                val s = (_s as Obj)
+                ((s.o("aim")["at"] as Entity?) == at)
+            }
+        }
+        val people: Arr = this.customers.filter { _c, _ ->
+            val c = (_c as Customer)
+            (c.state == "waiting")
+        }.sort { _a, _b ->
+            val a = (_a as Customer)
+            val b = (_b as Customer)
+            (a.frac - b.frac)
+        }
+        for (_c in people) {
+            val c = (_c as Customer)
+            if (busy(c)) {
+                continue
+            }
+            for (_h in food) {
+                val h = (_h as Obj)
+                val q: Obj? = (this.targets(h).find { _o, _ ->
+                    val o = (_o as Obj)
+                    ((o.s("kind") == "customer") && same((o["at"] as Entity?), c))
+                } as Obj?)
+                if ((q != null)) {
+                    return obj("load" to h, "aim" to q!!)
+                }
+            }
+        }
+        if (!fast) {
+            return (null as Obj?)
+        }
+        val main: Any? = CONFIG.shop()["main"]
+        val onto: (Obj?, Plate) -> Obj? = f@{ h_: Obj?, p_: Plate ->
+            var h: Obj? = h_
+            var p: Plate = p_
+            val q: Obj? = (if ((h != null)) (this.targets(h!!).find { _o, _ ->
+                val o = (_o as Obj)
+                ((o.s("kind") == "plate") && same((o["at"] as Entity?), p))
+            } as Obj?) else null)
+            return@f (if ((q != null)) obj("load" to h, "aim" to q!!) else (null as Obj?))
+        }
+        val orders: Arr = arr()
+        for (_c in people) {
+            val c = (_c as Customer)
+            for (_o in c.order!!) {
+                val o = (_o as Obj)
+                if ((!o.b("done") && same((o["id"] as String?), main))) {
+                    orders.push(o)
+                }
+            }
+        }
+        for (_p in this.plates) {
+            val p = (_p as Plate)
+            val d: Obj? = p.dish
+            if ((!(d != null) || !same(d!!["id"], main))) {
+                continue
+            }
+            val i: Double = orders.findIndex { _o, _ ->
+                val o = (_o as Obj)
+                (!((d!!["tops"] as Arr?) != null) || (((o["tops"] as Arr?) != null) && (d!!["tops"] as Arr?)!!.every { _k, _ ->
+                    val k = _k
+                    (o["tops"] as Arr?)!!.has(k)
+                }))
+            }
+            if ((i < 0.0)) {
+                continue
+            }
+            val o: Obj? = (orders[i] as Obj?)
+            orders.splice(i, 1.0)
+            if ((((d!!["grab"] as Boolean?) == true) || busy(p))) {
+                continue
+            }
+            var h: Obj? = (null as Obj?)
+            if (!(p.ready == true)) {
+                h = (food.find { _f, _ ->
+                    val f = (_f as Obj)
+                    same(f["item"], "patty")
+                } as Obj?)
+            } else if (((d!!["tops"] as Arr?) != null)) {
+                h = this.serverBin((o!!["tops"] as Arr?)!!.find { _k, _ ->
+                    val k = _k
+                    !((d!!["tops"] as Arr?)!!.has(k))
+                })
+            }
+            val job: Obj? = onto(h, p)
+            if ((job != null)) {
+                return job!!
+            }
+        }
+        val empty: Plate? = (this.plates.find { _p, _ ->
+            val p = (_p as Plate)
+            (!(p.dish != null) && !busy(p))
+        } as Plate?)
+        if ((!(empty != null) || (this.plates.filter { _p, _ ->
+            val p = (_p as Plate)
+            (!(p.dish != null) && busy(p))
+        }.len >= orders.len))) {
+            return (null as Obj?)
+        }
+        if (!same(main, "burger")) {
+            return onto((food.find { _f, _ ->
+                val f = (_f as Obj)
+                (same(f["item"], main) && (f.s("from") != "plate"))
+            } as Obj?), empty!!)
+        }
+        return (if (food.some { _f, _ ->
+            val f = (_f as Obj)
+            same(f["item"], "patty")
+        }) onto(this.serverBin("bun"), empty!!) else (null as Obj?))
+    }
+
+    fun serverBin(id: Any?): Obj? {
+        if (!truthy(id)) {
+            return (null as Obj?)
+        }
+        for (_s in this.stations) {
+            val s = (_s as Entity)
+            if ((!(s.active == true) || (s.def!!.s("kind") != "source"))) {
+                continue
+            }
+            val d: Obj? = s.def
+            val b: Obj? = ((s.bins!!.find { _k, _ ->
+                val k = (_k as Obj)
+                same(k.s("id"), id)
+            } as Obj?) ?: (if (same((d!!["gives"] as String?), id)) s.binAt((num(d!!["x"]) + 20.0), (num((d!!["y"] as Double?)) + 40.0)) else (null as Obj?)))
+            if ((b != null)) {
+                return this.hand("bin", s, 0.0, b!!.s("id"), obj(), (num(b!!["x"]) + (num(b!!["w"]) / 2.0)), (num((b!!["y"] as Double?)) + (num((b!!["h"] as Double?)) / 2.0)))
+            }
+        }
+        return (null as Obj?)
     }
 
     fun drawHands(ctx: Ctx, t: Double, plain_: Boolean?) {
         val plain: Boolean = plain_ ?: false
         if (!plain) {
             for (_h in this.hands) {
-                val h = (_h as Obj)
-                if (((truthy(h.d("back")) || (h.d("far") < 6.0)) || this.gone(h))) {
+                val h = (_h as Obj?)
+                if (((truthy(h!!.d("back")) || (h!!.d("far") < 6.0)) || this.gone(h))) {
                     continue
                 }
-                val on: Obj? = this.targetAt(h, h["x"], (h["y"] as Double?))
+                val on: Obj? = this.targetAt(h, h!!["x"], (h!!["y"] as Double?))
                 for (_q in this.targets(h)) {
                     val q = (_q as Obj)
                     val hit: Boolean? = (if ((on != null)) ((on!!["at"] as Entity?) == (q["at"] as Entity?)) else null)
                     val p: Double = (if ((hit == true)) 4.0 else (1.5 * sin((t * 7.0))))
-                    val _t442 = q.a("r")
-                    val x: Any? = _t442[0]
-                    val y: Double? = (_t442[1] as Double?)
-                    val w: Any? = _t442[2]
-                    val k: Double? = (_t442[3] as Double?)
+                    val _t455 = CONFIG.liftRect(q.a("r"))
+                    val x: Any? = _t455[0]
+                    val y: Double = _t455.d(1)
+                    val w: Any? = _t455[2]
+                    val k: Double = _t455.d(3)
                     val col: String = (if ((q.s("kind") == "trash")) "#ff6a5a" else "#5dff6a")
                     ctx.save()
-                    Art.rr(ctx, (num(x) - p), (num(y) - p), (num(w) + (p * 2.0)), (num(k) + (p * 2.0)), 16.0)
+                    Art.rr(ctx, (num(x) - p), (y - p), (num(w) + (p * 2.0)), (k + (p * 2.0)), 16.0)
                     ctx.globalAlpha = (if ((hit == true)) 0.24 else 0.12)
                     ctx.fillStyle = col
                     ctx.fill()
@@ -716,22 +961,24 @@ class Game(level: Double) : Entity() {
             }
         }
         for (_h in this.hands) {
-            val h = (_h as Obj)
+            val h = (_h as Obj?)
             if (this.gone(h)) {
                 continue
             }
-            val k: Double = (if (truthy(h.d("back"))) (h.d("back") * h.d("back")) else 0.0)
-            val x: Double = (num(h["x"]) + ((num(h["hx"]) - num(h["x"])) * k))
-            val y: Double = ((num((h["y"] as Double?)) - (18.0 * (1.0 - k))) + ((num((h["hy"] as Double?)) - num((h["y"] as Double?))) * k))
-            if ((CONFIG.TOPPINGS as Arr).has(h["item"])) {
-                Sprites.Art_topping(ctx, h["item"], x, y, 1.7)
-            } else if (same(h["item"], "soda")) {
-                Sprites.Art_food(ctx, "soda", x, (y - 12.0), 0.8, obj("flavor" to ((h["opts"] as Obj?)!!["flavor"] as String?)))
-            } else if ((h.s("from") == "plate")) {
-                Sprites.Art_food(ctx, h["item"], x, y, 0.9, obj("patty" to (if (same(h["item"], "burger")) ((h["opts"] as Obj?)!!["patty"] as Boolean?) else (null as Boolean?)), "crispy" to ((h["opts"] as Obj?)!!["crispy"] as Boolean?), "tops" to ((h["opts"] as Obj?)!!["tops"] as Arr?)))
-            } else {
-                Sprites.Art_food(ctx, h["item"], x, y, 0.9, obj("tops" to (if (CONFIG.customOrders()) arr() else (null as Arr?)), "cook" to 1.0, "burnt" to ((h.s("from") == "warmer") && ((((prop(h["box"], "items") as Arr?)!![h.d("i")] as Obj?)!!["state"] as String?) == "ruined"))))
-            }
+            val k: Double = (if (truthy(h!!.d("back"))) (h!!.d("back") * h!!.d("back")) else 0.0)
+            val x: Double = (num(h!!["x"]) + ((num(h!!["hx"]) - num(h!!["x"])) * k))
+            val y: Double = ((num((h!!["y"] as Double?)) - (18.0 * (1.0 - k))) + ((num((h!!["hy"] as Double?)) - num((h!!["y"] as Double?))) * k))
+            CONFIG.at2(ctx, x, y, { 
+                if ((CONFIG.TOPPINGS as Arr).has(h!!["item"])) {
+                    Sprites.Art_topping(ctx, h!!["item"], x, y, 1.7)
+                } else if (same(h!!["item"], "soda")) {
+                    Sprites.Art_food(ctx, "soda", x, (y - 12.0), 0.8, obj("flavor" to ((h!!["opts"] as Obj?)!!["flavor"] as String?)))
+                } else if ((h!!.s("from") == "plate")) {
+                    Sprites.Art_food(ctx, h!!["item"], x, y, 0.9, obj("patty" to (if (same(h!!["item"], "burger")) ((h!!["opts"] as Obj?)!!["patty"] as Boolean?) else (null as Boolean?)), "crispy" to ((h!!["opts"] as Obj?)!!["crispy"] as Boolean?), "tops" to ((h!!["opts"] as Obj?)!!["tops"] as Arr?)))
+                } else {
+                    Sprites.Art_food(ctx, h!!["item"], x, y, 0.9, obj("tops" to (if (CONFIG.customOrders()) arr() else (null as Arr?)), "cook" to 1.0, "burnt" to ((h!!.s("from") == "warmer") && ((((prop(h!!["box"], "items") as Arr?)!![h!!.d("i")] as Obj?)!!["state"] as String?) == "ruined"))))
+                }
+            })
         }
     }
 
@@ -777,7 +1024,7 @@ class Game(level: Double) : Entity() {
         val r: Obj? = c!!.reg
         val quick: Boolean = (num(c!!.frac) > 0.6)
         var tip: Double = ((floor((num(c!!.frac) * 4.0) + 0.5) + (if ((num(c!!.frac) > 0.3)) Save.upg("tips") else 0.0)) + num(c!!.hearts))
-        tip *= ((r!!["tip"] as Double?).let { _t443 -> if (truthy(_t443)) num(_t443) else 1.0 } * num((if (quick) (r!!["fast"] as Double?) else false).let { _t444 -> if (truthy(_t444)) _t444 else 1.0 }))
+        tip *= ((r!!["tip"] as Double?).let { _t456 -> if (truthy(_t456)) num(_t456) else 1.0 } * num((if (quick) (r!!["fast"] as Double?) else false).let { _t457 -> if (truthy(_t457)) _t457 else 1.0 }))
         if ((this.twist == "rich")) {
             tip *= 4.0
         }
@@ -812,7 +1059,7 @@ class Game(level: Double) : Entity() {
         Boosts.use(this)
         val mult: Double = minOf(this.comboMax, (1.0 + (this.combo * this.comboStep)))
         this.bestMult = maxOf(this.bestMult, mult)
-        val plain: Double = ((((((((num(plus(base, tip)) * mult) * (r!!["pay"] as Double?).let { _t448 -> if (truthy(_t448)) num(_t448) else 1.0 }) * (if (this.rush) (CONFIG.RUSH.d("pay") * (r!!["night"] as Double?).let { _t450 -> if (truthy(_t450)) num(_t450) else 1.0 }) else 1.0)) * num(Boosts.pay(this))) * Missions.pay()) * CONFIG.EARN) * num(((CONFIG.UPGRADES.o("pay")["mult"] as Arr?)!![Save.upg("pay")] as Double?))) * Styles.pay())
+        val plain: Double = ((((((((num(plus(base, tip)) * mult) * (r!!["pay"] as Double?).let { _t461 -> if (truthy(_t461)) num(_t461) else 1.0 }) * (if (this.rush) (CONFIG.RUSH.d("pay") * (r!!["night"] as Double?).let { _t463 -> if (truthy(_t463)) num(_t463) else 1.0 }) else 1.0)) * num(Boosts.pay(this))) * Missions.pay()) * CONFIG.EARN) * num(((CONFIG.UPGRADES.o("pay")["mult"] as Arr?)!![Save.upg("pay")] as Double?))) * Styles.pay())
         val exact: Double = ((plain * CONFIG.diff().d("pay")) + this.crumbs)
         val total: Double = floor(exact + 0.5)
         this.crumbs = (exact - total)
@@ -847,7 +1094,7 @@ class Game(level: Double) : Entity() {
             FX.float((if ((Regulars.hearts(c!!.who) == 3.0)) "Best friends with ${r!!.s("name")}!" else (if ((c!!.food == null)) "${r!!.s("name")} likes it here!" else "${r!!.s("name")} likes your food!")), (CONFIG.W / 2.0), 334.0, "#ff8ac0", 24.0, 2.2)
         }
         if ((this.fever <= 0.0)) {
-            this.heat += ((CONFIG.HEAT_PER_SERVE + (if ((num(c!!.frac) > 0.5)) CONFIG.HEAT_FAST_BONUS else 0.0)) * (r!!["heat"] as Double?).let { _t451 -> if (truthy(_t451)) num(_t451) else 1.0 })
+            this.heat += ((CONFIG.HEAT_PER_SERVE + (if ((num(c!!.frac) > 0.5)) CONFIG.HEAT_FAST_BONUS else 0.0)) * (r!!["heat"] as Double?).let { _t464 -> if (truthy(_t464)) num(_t464) else 1.0 })
             if ((this.heat >= 100.0)) {
                 this.heat = 100.0
                 this.fever = this.feverTime
@@ -934,11 +1181,53 @@ class Game(level: Double) : Entity() {
         Eggs.drawBack(ctx, t, this)
         Secrets.drawThing(ctx, "bottle")
         Boosts.drawRain(ctx, t, this)
+        val hang: Double = ((CONFIG.barEnd() - CONFIG.BAR) + (num((CONFIG.VIEW["y"] as Double?)) * 0.09))
+        ctx.save()
+        ctx.translate(0.0, hang)
         Shift.decor(ctx, t, night)
+        ctx.restore()
         this.customers.forEach { _c, _ ->
             val c = (_c as Customer)
-            c.draw(ctx, t, null)
+            CONFIG.at2(ctx, c.x, CONFIG.DESK, { c.draw(ctx, t, null) })
         }
+        CONFIG.desk(ctx, { this.drawKitchen(ctx, t) })
+        this.customers.forEach { _c, _ ->
+            val c = (_c as Customer)
+            CONFIG.at2(ctx, c.x, CONFIG.DESK, { c.drawName(ctx) })
+        }
+        CONFIG.desk(ctx, { 
+            Shift.flies(ctx, t)
+            Sprites.Art_lighting(ctx, (this.fever > 0.0))
+            Neon.sunset(ctx, (dusk * (1.0 - night)))
+            Neon.glow(ctx, t, night)
+        })
+        ctx.save()
+        ctx.translate(0.0, hang)
+        Neon.bulbs(ctx, t, night)
+        ctx.restore()
+        Secrets.drawThing(ctx, "star")
+        Eggs.drawFront(ctx, t)
+        if ((this.gull != null)) {
+            CONFIG.at2(ctx, this.gull!!.x, this.gull!!.y, { this.gull!!.draw(ctx, t, null) })
+        }
+        this.drawHands(ctx, t, null)
+        FX.draw(ctx)
+        this.customers.forEach { _c, _ ->
+            val c = (_c as Customer)
+            CONFIG.at2(ctx, c.x, CONFIG.DESK, { c.drawSays(ctx) })
+        }
+        if ((this.fever > 0.0)) {
+            ctx.save()
+            ctx.lineWidth = 4.0
+            ctx.strokeStyle = C.s("pink")
+            ctx.shadowColor = C.s("pink")
+            ctx.shadowBlur = (14.0 + (sin((t * 10.0)) * 6.0))
+            ctx.strokeRect((2.0 - num(CONFIG.VIEW["x"])), (2.0 - num((CONFIG.VIEW["y"] as Double?))), ((W - 4.0) + (2.0 * num(CONFIG.VIEW["x"]))), ((H - 4.0) + (2.0 * num((CONFIG.VIEW["y"] as Double?)))))
+            ctx.restore()
+        }
+    }
+
+    fun drawKitchen(ctx: Ctx, t: Double) {
         Sprites.Art_counter(ctx, 258.0, 120.0)
         Sprites.Art_floor(ctx, 378.0)
         this.customers.forEach { _c, _ ->
@@ -968,35 +1257,6 @@ class Game(level: Double) : Entity() {
             }
         }
         Sprites.tag(ctx, CONFIG.keeper(), (num(this.warmer.x) + (num(this.warmer.w) / 2.0)), ((num(this.warmer.y) + num(this.warmer.h)) - 21.0), (if (truthy(CONFIG.coldBox())) "#2a9cf0" else "#ff7a1a"), true)
-        this.customers.forEach { _c, _ ->
-            val c = (_c as Customer)
-            c.drawName(ctx)
-        }
-        Shift.flies(ctx, t)
-        Sprites.Art_lighting(ctx, (this.fever > 0.0))
-        Neon.sunset(ctx, (dusk * (1.0 - night)))
-        Neon.glow(ctx, t, night)
-        Neon.bulbs(ctx, t, night)
-        Secrets.drawThing(ctx, "star")
-        Eggs.drawFront(ctx, t)
-        if ((this.gull != null)) {
-            this.gull!!.draw(ctx, t, null)
-        }
-        this.drawHands(ctx, t, null)
-        FX.draw(ctx)
-        this.customers.forEach { _c, _ ->
-            val c = (_c as Customer)
-            c.drawSays(ctx)
-        }
-        if ((this.fever > 0.0)) {
-            ctx.save()
-            ctx.lineWidth = 4.0
-            ctx.strokeStyle = C.s("pink")
-            ctx.shadowColor = C.s("pink")
-            ctx.shadowBlur = (14.0 + (sin((t * 10.0)) * 6.0))
-            ctx.strokeRect((2.0 - num(CONFIG.VIEW["x"])), (2.0 - num((CONFIG.VIEW["y"] as Double?))), ((W - 4.0) + (2.0 * num(CONFIG.VIEW["x"]))), ((H - 4.0) + (2.0 * num((CONFIG.VIEW["y"] as Double?)))))
-            ctx.restore()
-        }
     }
 
     override fun put(name: String, v: Any?) { when (name) {
@@ -1032,6 +1292,8 @@ class Game(level: Double) : Entity() {
         "dodged" -> dodged = num(v)
         "hooks" -> hooks = (v as Obj)
         "hands" -> hands = (v as Arr)
+        "trips" -> trips = (v as Arr)
+        "serverT" -> serverT = (v as Double?)
         "crumbs" -> crumbs = num(v)
         "served" -> served = num(v)
         "lost" -> lost = num(v)
@@ -1086,6 +1348,8 @@ class Game(level: Double) : Entity() {
         "dodged" -> dodged
         "hooks" -> hooks
         "hands" -> hands
+        "trips" -> trips
+        "serverT" -> serverT
         "crumbs" -> crumbs
         "served" -> served
         "lost" -> lost

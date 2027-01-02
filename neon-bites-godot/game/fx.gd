@@ -85,23 +85,24 @@ static func update(dt = null, _p1 = null, _p2 = null):
 
 static func draw(ctx = null, _p1 = null, _p2 = null):
 	live = 0.0
+	var big = CONFIG.folkZoom()
 	for p in parts:
 		var k = max(0.0, (p.get("life") / float(p.get("max"))))
 		if (p.get("kind") == "puff"):
 			ctx.globalAlpha = ((1.0 - k) * 0.7)
-			Sprites.Art_puff(ctx, p.get("x"), p.get("y"), (p.get("size") * (1.0 + k)), p.get("color"))
+			Sprites.Art_puff(ctx, p.get("x"), CONFIG.lift(p.get("y")), ((p.get("size") * (1.0 + k)) * big), p.get("color"))
 		else:
 			if (p.get("kind") == "heart"):
 				ctx.globalAlpha = (min(1.0, ((1.0 - k) * 2.0)) if (p.get("life") > 0.0) else 0.0)
-				GUI.icon(ctx, "heart", p.get("x"), p.get("y"), p.get("size"))
+				GUI.icon(ctx, "heart", p.get("x"), CONFIG.lift(p.get("y")), (p.get("size") * big))
 			else:
 				if (p.get("life") > 0.0):
 					ctx.globalAlpha = 1.0
-					GUI.icon(ctx, "coin", p.get("x"), p.get("y"), 14.0)
+					GUI.icon(ctx, "coin", p.get("x"), CONFIG.lift(p.get("y")), (14.0 * big))
 	ctx.globalAlpha = 1.0
 	for t in texts:
 		ctx.globalAlpha = (1.0 - max(0.0, (((t.get("life") - t.get("max")) + 0.6) / 0.6)))
-		Sprites.Art_text(ctx, t.get("str"), t.get("x"), t.get("y"), t.get("size"), t.get("color"), "center", 14.0)
+		Sprites.Art_text(ctx, t.get("str"), t.get("x"), CONFIG.lift(t.get("y")), (t.get("size") * CONFIG.barZoom()), t.get("color"), "center", 14.0)
 	ctx.globalAlpha = 1.0
 
 static func drawFlash(ctx = null):

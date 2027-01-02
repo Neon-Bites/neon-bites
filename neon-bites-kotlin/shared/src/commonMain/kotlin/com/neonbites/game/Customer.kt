@@ -54,7 +54,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
         this.who = Regulars.deal()
         this.reg = (Regulars.LIST[num(this.who)] as Obj?)
         this.hearts = Regulars.hearts(this.who)
-        this.patience = ((patience * (this.reg!!["patience"] as Double?).let { _t434 -> if (truthy(_t434)) num(_t434) else 1.0 }) * (1.0 + (0.08 * num(this.hearts))))
+        this.patience = ((patience * (this.reg!!["patience"] as Double?).let { _t446 -> if (truthy(_t446)) num(_t446) else 1.0 }) * (1.0 + (0.08 * num(this.hearts))))
         this.maxPatience = this.patience
         this.state = "arriving"
         this.food = null
@@ -301,7 +301,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
     fun drawBody(ctx: Ctx, t: Double) {
         val C: Obj = CONFIG.COLORS
         val act: String? = this.act
-        val hop: Double = (obj("cheer" to 13.0, "fist" to 7.0)[str(act)] as Double?).let { _t436 -> if (truthy(_t436)) num(_t436) else 0.0 }
+        val hop: Double = (obj("cheer" to 13.0, "fist" to 7.0)[str(act)] as Double?).let { _t448 -> if (truthy(_t448)) num(_t448) else 0.0 }
         val walk: Boolean = ((this.state == "leaving") && (num(this.stay) <= 0.0))
         val bob: Double = (if (truthy(hop)) (abs(sin((this.t * (if ((act == "fist")) 13.0 else 9.0)))) * (-hop)) else (if (walk) (abs(sin((this.t * 14.0))) * -8.0) else (sin((this.t * 3.0)) * 3.0)))
         val mood: String = (if (truthy(this.rude)) (if (((this.gone_ == "ran") || ((this.state == "refusing") && (act == "hold")))) "happy" else "angry") else (if ((this.state == "leaving")) (if ((this.happy && !((this.says != null) && (this.says!!.d("stars") < 2.7)))) "happy" else (if (this.happy) "worried" else "angry")) else (if ((this.frac > 0.5)) "ok" else (if ((this.frac > 0.2)) "worried" else "angry"))))

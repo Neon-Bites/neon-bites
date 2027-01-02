@@ -102,25 +102,26 @@ object FX {
 
     fun draw(ctx: Ctx) {
         FX.live = 0.0
+        val big: Double = CONFIG.folkZoom()
         for (_p in FX.parts) {
             val p = (_p as Obj)
             val k: Double = maxOf(0.0, (p.d("life") / p.d("max")))
             if ((p.s("kind") == "puff")) {
                 ctx.globalAlpha = ((1.0 - k) * 0.7)
-                Sprites.Art_puff(ctx, num(p["x"]), num((p["y"] as Double?)), (num((p["size"] as Double?)) * (1.0 + k)), (p["color"] as String?)!!)
+                Sprites.Art_puff(ctx, num(p["x"]), CONFIG.lift((p["y"] as Double?)), ((num((p["size"] as Double?)) * (1.0 + k)) * big), (p["color"] as String?)!!)
             } else if ((p.s("kind") == "heart")) {
                 ctx.globalAlpha = (if ((p.d("life") > 0.0)) minOf(1.0, ((1.0 - k) * 2.0)) else 0.0)
-                GUI.icon(ctx, "heart", p["x"], (p["y"] as Double?), (p["size"] as Double?), null)
+                GUI.icon(ctx, "heart", p["x"], CONFIG.lift((p["y"] as Double?)), (num((p["size"] as Double?)) * big), null)
             } else if ((p.d("life") > 0.0)) {
                 ctx.globalAlpha = 1.0
-                GUI.icon(ctx, "coin", p["x"], (p["y"] as Double?), 14.0, null)
+                GUI.icon(ctx, "coin", p["x"], CONFIG.lift((p["y"] as Double?)), (14.0 * big), null)
             }
         }
         ctx.globalAlpha = 1.0
         for (_t in FX.texts) {
             val t = (_t as Obj)
             ctx.globalAlpha = (1.0 - maxOf(0.0, (((t.d("life") - t.d("max")) + 0.6) / 0.6)))
-            Sprites.Art_text(ctx, t.s("str"), t["x"], (t["y"] as Double?), t.d("size"), t.s("color"), "center", 14.0)
+            Sprites.Art_text(ctx, t.s("str"), t["x"], CONFIG.lift((t["y"] as Double?)), (t.d("size") * CONFIG.barZoom()), t.s("color"), "center", 14.0)
         }
         ctx.globalAlpha = 1.0
     }

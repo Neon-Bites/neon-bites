@@ -24,7 +24,8 @@ func fit():
 	var W = CONFIG.W; var H = CONFIG.H; var V = CONFIG.VIEW; var z := Vector2(get_viewport().get_visible_rect().size); var s := minf(z.x / W, z.y / H)
 	V.x = clampf((z.x / s - W) / 2.0, 0.0, V.MAX_X); V.y = clampf((z.y / s - H) / 2.0, 0.0, V.MAX_Y)
 	base = Transform2D(0.0, Vector2(s, s), 0.0, Vector2((z.x - W * s) / 2.0, (z.y - H * s) / 2.0))
-	if App.screen == "map": UI.setZoom(UI.mapZ, W / 2.0, H / 2.0); UI.build(App)
+	if App.screen == "map": UI.setZoom(UI.mapZ, W / 2.0, H / 2.0)
+	if App.screen in ["map", "playing", "tutorial"]: UI.build(App)  # their buttons sit at the edges
 
 func _process(delta):
 	var dt := clampf(delta, 0.0, 0.05); App.t += dt

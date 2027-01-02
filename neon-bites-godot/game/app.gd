@@ -183,10 +183,10 @@ static func arrow(dx = null, dy = null):
 static func move(x = null, y = null, sx = null, sy = null, id = null):
 	if id == null: id = 0.0
 	if (G.t(UI.slide) and (x != null)):
-		UI.slideTo(x)
+		UI.slideTo(UI.px(x))
 		return
 	if (((x != null) and ((screen == "playing") or (screen == "tutorial"))) and G.t(game)):
-		game.moveHand(x, y, id)
+		game.moveHand(x, CONFIG.unlift(y), id)
 		return
 	if ((screen != "map") or G.t(UI.shopCard)):
 		return
@@ -220,10 +220,11 @@ static func move(x = null, y = null, sx = null, sy = null, id = null):
 static func up(x = null, y = null, id = null):
 	if id == null: id = 0.0
 	UI.letGo()
+	var gy = (null if (y == null) else CONFIG.unlift(y))
 	if ((screen == "playing") and G.t(game)):
-		game.letGo(x, y, id)
+		game.letGo(x, gy, id)
 	if (screen == "tutorial"):
-		Tutorial.up(x, y, id)
+		Tutorial.up(x, gy, id)
 	var d = drag
 	drag = null
 	hold = null
@@ -266,8 +267,8 @@ static func tap(x = null, y = null, special = null, id = null):
 		if G.t(special):
 			go(from)
 		else:
-			if (not G.t(UI.tap(x, y))):
-				UI.grab(x, y)
+			if (not G.t(UI.tap(UI.px(x), UI.py(y)))):
+				UI.grab(UI.px(x), UI.py(y))
 		return
 	if (special == "pause"):
 		if (screen == "playing"):
@@ -276,15 +277,18 @@ static func tap(x = null, y = null, special = null, id = null):
 			if G.includes(["paused", "howto", "confirmQuit"], screen):
 				go("playing")
 		return
-	if G.t(UI.tap(x, y)):
+	var mx = UI.px(x)
+	var my = UI.py(y)
+	var gy = CONFIG.unlift(y)
+	if G.t(UI.tap(mx, my)):
 		return
 	if (screen == "title"):
-		if (not G.t(Eggs.title(x, y))):
-			Secrets.title(x, y)
+		if (not G.t(Eggs.title(mx, my))):
+			Secrets.title(mx, my)
 		return
 	if (screen == "tutorial"):
-		Tutorial.tap(x, y, id)
+		Tutorial.tap(x, gy, id)
 		return
 	if ((screen == "playing") and (game.get("introT") <= 0.0)):
-		game.tap(x, y, id)
+		game.tap(x, gy, id)
 

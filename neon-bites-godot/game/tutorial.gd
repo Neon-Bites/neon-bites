@@ -596,6 +596,14 @@ static func hand(ctx = null, x = null, y = null, up_2 = null, t_2 = null, _p1 = 
 	ctx.stroke()
 	ctx.restore()
 
+static func seen(r = null):
+	var q = CONFIG.liftRect(r)
+	if ((G.i(r, 1.0) >= 200.0) or (G.i(r, 1.0) < 50.0)):
+		var z = (CONFIG.barZoom() if (G.i(r, 1.0) < 50.0) else 1.0)
+		return [(G.i(q, 0.0) * z), G.i(q, 1.0), (G.i(q, 2.0) * z), G.i(q, 3.0)]
+	var z_2 = CONFIG.folkZoom()
+	return [(G.i(q, 0.0) - ((G.i(q, 2.0) * (z_2 - 1.0)) / 2.0)), G.i(q, 1.0), (G.i(q, 2.0) * z_2), G.i(q, 3.0)]
+
 static func spot(ctx = null, r = null, t_2 = null):
 	var p = (3.0 + (2.0 * sin((t_2 * 6.0))))
 	var x = G.at(r, 0)
@@ -644,15 +652,24 @@ static func draw(ctx = null, t_2 = null, _p1 = null):
 	var W = CONFIG.W
 	var H = CONFIG.H
 	var V = CONFIG.VIEW
-	var r = (G.c(s.get("at"), []) if G.t(s.get("at")) else s.get("at"))
+	var z = CONFIG.folkZoom()
 	var holes = []
+	var r = (G.c(s.get("at"), []) if G.t(s.get("at")) else s.get("at"))
 	var to = (G.c(s.get("to"), []) if G.t(s.get("to")) else s.get("to"))
+	var low = (((G.i(r, 1.0) + (G.i(r, 3.0) / 2.0)) > 180.0) if G.t(r) else r)
+	var far = ((G.i(to, 1.0) > 200.0) if G.t(to) else to)
+	var wide = (((G.i(r, 0.0) + G.i(r, 2.0)) > 760.0) if G.t(r) else r)
+	var roof = ((G.i(r, 1.0) - 5.0) if G.t(r) else 0.0)
+	if G.t(r):
+		r = seen(r)
+	if G.t(to):
+		to = seen(to)
 	if G.t(r):
 		holes.append(r)
-	if (G.t(to) and (G.i(to, 1.0) > 200.0)):
+	if G.t(far):
 		holes.append(to)
 	if ((i > 2.0) and (c.get("state") == "waiting")):
-		holes.append([(c.get("x") - 66.0), 58.0, 132.0, 190.0])
+		holes.append(seen([(c.get("x") - 66.0), 58.0, 132.0, 190.0]))
 	ctx.save()
 	ctx.beginPath()
 	ctx.rect((-V.get("x")), (-V.get("y")), (W + (2.0 * V.get("x"))), (H + (2.0 * V.get("y"))))
@@ -672,14 +689,24 @@ static func draw(ctx = null, t_2 = null, _p1 = null):
 	ctx.restore()
 	var o = {"head": "CHEF PIP", "count": (G.s((i + 1.0)) + " / " + G.s(G.n(steps))), "more": ("Tap to continue" if (((not G.t(s.get("tap"))) and (not G.t(s.get("run")))) and (not G.t(s.get("to")))) else (((not G.t(s.get("tap"))) and (not G.t(s.get("run")))) and (not G.t(s.get("to")))))}
 	var pose = (s.get("pose") if G.t(s.get("pose")) else "point")
-	if (G.t(r) and ((G.i(r, 1.0) + (G.i(r, 3.0) / 2.0)) > 180.0)):
-		var y_2 = min(250.0, ((G.i(r, 1.0) - 5.0) if ((G.i(r, 0.0) + G.i(r, 2.0)) > 760.0) else 250.0))
+	if G.t(low):
+		var y_2 = min(250.0, (roof if G.t(wide) else 250.0))
 		var k = (0.84 if (y_2 < 250.0) else 0.94)
-		guide(ctx, 848.0, y_2, k, pose, t_2, (G.i(r, 0.0) < 760.0))
-		bubble(ctx, 262.0, 82.0, 466.0, 112.0, 1.0, s.get("text"), o)
+		var flip = (G.i(r, 0.0) < 760.0)
+		var _t3 = func():
+			return guide(ctx, 848.0, y_2, k, pose, t_2, flip)
+		CONFIG.at(ctx, 848.0, y_2, _t3)
+		var _t4 = func():
+			return bubble(ctx, 262.0, 82.0, 466.0, 112.0, 1.0, s.get("text"), o)
+		CONFIG.at(ctx, 848.0, 250.0, _t4)
 	else:
-		guide(ctx, 176.0, (H + V.get("y")), 1.22, pose, t_2, false)
-		bubble(ctx, 322.0, (330.0 + V.get("y")), 520.0, 124.0, -1.0, s.get("text"), o)
+		guide(ctx, 176.0, (H + V.get("y")), (1.22 * z), pose, t_2, false)
+		ctx.save()
+		ctx.translate(322.0, (H + V.get("y")))
+		ctx.scale(CONFIG.barZoom(), CONFIG.barZoom())
+		ctx.translate(-322.0, (-H))
+		bubble(ctx, 322.0, 330.0, 520.0, 124.0, -1.0, s.get("text"), o)
+		ctx.restore()
 	if G.t(r):
 		spot(ctx, r, t_2)
 		if G.t(s.get("tap")):
@@ -698,16 +725,20 @@ static func drawTrial(ctx = null, t_2 = null):
 	if (phase == "trial"):
 		var say_2 = ({"text": tip.get("text"), "pose": "point"} if (G.t(tip) and ((G.t(tip.get("now")) or (not G.t(say_))) or ((say_.get("pose") != "worry") and G.t(say_.get("text"))))) else say_)
 		var near = ((G.i(tip.get("at"), 0.0) > 700.0) if G.t(tip) else tip)
-		guide(ctx, 862.0, 226.0, 0.8, (say_2.get("pose") if G.t(say_2) else "talk"), t_2, (not G.t(near)))
-		if (G.t(say_2) and G.t(say_2.get("text"))):
-			bubble(ctx, 480.0, 78.0, 282.0, 92.0, 1.0, say_2.get("text"), {"head": "CHEF PIP", "size": 18.0})
+		var _t1 = func():
+			guide(ctx, 862.0, 226.0, 0.8, (say_2.get("pose") if G.t(say_2) else "talk"), t_2, (not G.t(near)))
+			if (G.t(say_2) and G.t(say_2.get("text"))):
+				bubble(ctx, 480.0, 78.0, 282.0, 92.0, 1.0, say_2.get("text"), {"head": "CHEF PIP", "size": 18.0})
+		CONFIG.at(ctx, 862.0, 226.0, _t1)
 		if G.t(tip):
-			spot(ctx, tip.get("at"), t_2)
+			var from = seen(tip.get("at"))
+			spot(ctx, from, t_2)
 			if G.t(tip.get("to")):
-				spot(ctx, tip.get("to"), t_2)
-				pointTo(ctx, tip.get("at"), tip.get("to"), t_2)
+				var to = seen(tip.get("to"))
+				spot(ctx, to, t_2)
+				pointTo(ctx, from, to, t_2)
 			else:
-				pointAt(ctx, tip.get("at"), t_2)
+				pointAt(ctx, from, t_2)
 		return
 	ctx.fillStyle = "rgba(45,18,2,.55)"
 	CONFIG.fill(ctx)
@@ -725,16 +756,16 @@ static func drawTrial(ctx = null, t_2 = null):
 	GUI.box(ctx, 316.0, 130.0, 520.0, 290.0, "TRIAL GAME", "#2a9cf0")
 	guide(ctx, 176.0, (H + CONFIG.VIEW.get("y")), 1.22, "cheer", t_2)
 	GUI.wrap_(ctx, "Now it's your turn! I'll point if you get stuck.", 576.0, 206.0, 21.0, 440.0, 26.0, "#6a3410", "center")
-	var _t2 = func(_t1, i_2):
-		var ic = G.at(_t1, 0)
-		var v = G.at(_t1, 1)
-		var l = G.at(_t1, 2)
+	var _t3 = func(_t2, i_2):
+		var ic = G.at(_t2, 0)
+		var v = G.at(_t2, 1)
+		var l = G.at(_t2, 2)
 		var x = (350.0 + (i_2 * 154.0))
 		GUI.card(ctx, x, 252.0, 144.0, 84.0)
 		GUI.icon(ctx, ic, (x + 34.0), 284.0, 20.0)
 		GUI.fit(ctx, (G.s(v)), (x + 62.0), 285.0, 28.0, 76.0, "#d8560e", "left")
 		Sprites.Art_text(ctx, l, (x + 72.0), 319.0, 15.0, "#6a3410", "center", 0.0, 600.0)
-	G.forEach([["happy", G.n(R.get("orders")), "Customers"], ["coin", R.get("target"), "Goal"], ["clock", UI.clock(R.get("time")), "Time"]], _t2)
+	G.forEach([["happy", G.n(R.get("orders")), "Customers"], ["coin", R.get("target"), "Goal"], ["clock", UI.clock(R.get("time")), "Time"]], _t3)
 	Sprites.Art_text(ctx, "Tap to start!", 576.0, (378.0 + (sin((t_2 * 5.0)) * 2.0)), 26.0, "#ffffff", "center", 6.0, 900.0)
 
 static func drawWelcome(ctx = null, t_2 = null, TX = null):

@@ -321,12 +321,12 @@ const Eggs = {
     if (this.party(game)) this.fireworks(ctx, t);
     if (this.on('crab')) this.disco(ctx, t);
     const q = this.guest;
-    if (q && q.kind !== 'ufo') this.drawGuest(ctx, q);
+    if (q && q.kind !== 'ufo') CONFIG.at(ctx, q.x, q.y, () => this.drawGuest(ctx, q));
   },
   /* in front of the customers */
   drawFront(ctx, t) {
     const q = this.guest;
-    if (q && q.kind === 'ufo') this.drawGuest(ctx, q);
+    if (q && q.kind === 'ufo') CONFIG.at(ctx, q.x, q.y, () => this.drawGuest(ctx, q));
     if (this.on('cold')) this.snow(ctx, t);
   },
   drawGuest(ctx, q) {
@@ -617,7 +617,7 @@ const Eggs = {
         x = ((this.rnd(i + 0.6) * W + Math.sin(t * 0.8 + i) * 20 + t * 9) % W) - CONFIG.VIEW.x;
       ctx.globalAlpha = Math.min(0.95, (256 - y) / 30);
       ctx.beginPath();
-      ctx.arc(x, y, 1.6 + 2 * this.rnd(i + 0.9), 0, 7);
+      ctx.arc(x, CONFIG.lift(y), 1.6 + 2 * this.rnd(i + 0.9), 0, 7);
       ctx.fill();
     }
     ctx.restore();
@@ -636,7 +636,7 @@ const Eggs = {
       s = 0.92 * (0.6 + 0.4 * k) * (1 + 0.12 * Math.sin(k * Math.PI));
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, age / 0.1, (4.5 - age) / 0.4));
-    ctx.translate(672, 31 - CONFIG.VIEW.y);
+    ctx.translate(672, CONFIG.lift(31));
     ctx.scale(s, s);
     Art.rr(ctx, -222, -29, 444, 58, 18);
     ctx.fillStyle = GUI.gloss(ctx, '#a050e8', -29, 58);

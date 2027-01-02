@@ -22,7 +22,7 @@ exports.PATCH = {
   ],
   'entities/station': [["case 'flip':\n        this.flipped = true;", "case 'flip': this.flipAnim = this.def.smoke ? 0.6 : 0.35; this.flipped = true;"]],
   'entities/plate': [["if (!e || (e.state === 'hot' && Secrets.on('warm')) || (e.t -= dt) > 0) return;", "if (!e || (e.state === 'hot' && Secrets.on('warm'))) return; if ((e.t -= dt) > 0) return;"]],
-  ui: [["canvas.style.cursor = m && this.hit(...m) ? 'pointer' : 'default';", '']],
+  ui: [["canvas.style.cursor = m && this.hit(this.px(m[0]), this.py(m[1])) ? 'pointer' : 'default';", '']],
   tutorial: [[`const on = (fn, then) => {
       const old = g[fn];
       g[fn] = function (...a) {

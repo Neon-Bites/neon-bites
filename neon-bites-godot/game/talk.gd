@@ -102,7 +102,9 @@ static func drawWord(ctx = null, c = null):
 		return
 	var k = min(1.0, (c.get("wordT") / 0.12), max(0.1, (c.get("wordAge") / 0.12)))
 	var w = min(188.0, (GUI.width(ctx, c.get("word"), 14.5) + 24.0))
-	var x = max((((w / 2.0) + 4.0) - CONFIG.VIEW.get("x")), min((((CONFIG.W + CONFIG.VIEW.get("x")) - (w / 2.0)) - 4.0), c.get("x")))
+	var z = CONFIG.folkZoom()
+	var half = ((w / 2.0) + (4.0 / float(z)))
+	var x = (c.get("x") + max((half - ((c.get("x") + CONFIG.VIEW.get("x")) / float(z))), min(((((CONFIG.W + CONFIG.VIEW.get("x")) - c.get("x")) / float(z)) - half), 0.0)))
 	var y = 251.0
 	ctx.save()
 	ctx.translate(x, y)
@@ -192,8 +194,9 @@ static func tap(game = null, x = null, y = null, _p1 = null):
 		if ((c.get("state") != "refusing") or (c.get("end") < Reviews.EAT)):
 			continue
 		var R = rects(c)
+		var px = (c.get("x") + ((x - c.get("x")) / float(CONFIG.folkZoom())))
 		var _t2 = func(r = null):
-			return ((((x >= (G.i(r, 0.0) - 1.0)) and (x <= ((G.i(r, 0.0) + G.i(r, 2.0)) + 1.0))) and (y >= (G.i(r, 1.0) - 8.0))) and (y <= ((G.i(r, 1.0) + G.i(r, 3.0)) + 14.0)))
+			return ((((px >= (G.i(r, 0.0) - 1.0)) and (px <= ((G.i(r, 0.0) + G.i(r, 2.0)) + 1.0))) and (y >= (G.i(r, 1.0) - 8.0))) and (y <= ((G.i(r, 1.0) + G.i(r, 3.0)) + 14.0)))
 		var on = _t2
 		if G.t(on.call(R.get("pay"))):
 			nagging(game, c)

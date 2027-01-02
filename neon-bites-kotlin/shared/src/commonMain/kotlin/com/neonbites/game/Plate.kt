@@ -35,7 +35,7 @@ class Plate(x: Double, y: Double, halfW: Double) : Entity() {
 
     override val ready: Boolean?
         get() {
-            return (if ((this.dish != null)) (!same(this.dish!!["id"], "burger")).let { _t433 -> if (truthy(_t433)) _t433 else (this.dish!!["patty"] as Boolean?) } else null)
+            return (if ((this.dish != null)) (!same(this.dish!!["id"], "burger")).let { _t445 -> if (truthy(_t445)) _t445 else (this.dish!!["patty"] as Boolean?) } else null)
         }
 
     val old: Boolean?

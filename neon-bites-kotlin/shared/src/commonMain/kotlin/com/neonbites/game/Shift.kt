@@ -238,10 +238,10 @@ object Shift {
                     ctx.moveTo((x - (s * r)), 50.0)
                     ctx.quadraticCurveTo((x - ((s * r) * 0.45)), (50.0 + (r * 0.45)), x, (50.0 + r))
                 }
-                for (_t246 in arr(arr(72.0, 12.0), arr(50.0, 50.0), arr(12.0, 72.0))) {
-                    val _t247 = (_t246 as Arr)
-                    val a: Double = _t247.d(0)
-                    val b: Double = _t247.d(1)
+                for (_t254 in arr(arr(72.0, 12.0), arr(50.0, 50.0), arr(12.0, 72.0))) {
+                    val _t255 = (_t254 as Arr)
+                    val a: Double = _t255.d(0)
+                    val b: Double = _t255.d(1)
                     ctx.moveTo(x, 50.0)
                     ctx.lineTo((x - (s * a)), (50.0 + b))
                 }

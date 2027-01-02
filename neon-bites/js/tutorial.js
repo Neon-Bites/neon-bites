@@ -512,6 +512,16 @@ const Tutorial = {
     ctx.stroke();
     ctx.restore();
   },
+  /* a place in the game -> where it is on the screen; the customers and the bar also get wider on a tablet */
+  seen(r) {
+    const q = CONFIG.liftRect(r);
+    if (r[1] >= 200 || r[1] < 50) {
+      const z = r[1] < 50 ? CONFIG.barZoom() : 1;
+      return [q[0] * z, q[1], q[2] * z, q[3]];
+    }
+    const z = CONFIG.folkZoom();
+    return [q[0] - (q[2] * (z - 1)) / 2, q[1], q[2] * z, q[3]];
+  },
   spot(ctx, r, t) {
     const p = 3 + 2 * Math.sin(t * 6),
       [x, y, w, h] = r;
@@ -557,12 +567,19 @@ const Tutorial = {
       W = CONFIG.W,
       H = CONFIG.H,
       V = CONFIG.VIEW,
-      r = s.at && s.at(),
+      z = CONFIG.folkZoom(),
       holes = [];
-    const to = s.to && s.to();
+    let r = s.at && s.at(),
+      to = s.to && s.to();
+    const low = r && r[1] + r[3] / 2 > 180,
+      far = to && to[1] > 200,
+      wide = r && r[0] + r[2] > 760,
+      roof = r ? r[1] - 5 : 0;
+    if (r) r = this.seen(r);
+    if (to) to = this.seen(to);
     if (r) holes.push(r);
-    if (to && to[1] > 200) holes.push(to);
-    if (this.i > 2 && this.c.state === 'waiting') holes.push([this.c.x - 66, 58, 132, 190]); // keep the order in view
+    if (far) holes.push(to);
+    if (this.i > 2 && this.c.state === 'waiting') holes.push(this.seen([this.c.x - 66, 58, 132, 190])); // keep the order in view
     ctx.save();
     ctx.beginPath();
     ctx.rect(-V.x, -V.y, W + 2 * V.x, H + 2 * V.y);
@@ -579,16 +596,22 @@ const Tutorial = {
     ctx.restore();
     const o = { head: 'CHEF PIP', count: `${this.i + 1} / ${this.steps.length}`, more: !s.tap && !s.run && !s.to && 'Tap to continue' },
       pose = s.pose || 'point';
-    if (r && r[1] + r[3] / 2 > 180) {
+    if (low) {
       // about the kitchen: Pip stands behind the counter
-      const y = Math.min(250, r[0] + r[2] > 760 ? r[1] - 5 : 250),
-        k = y < 250 ? 0.84 : 0.94;
-      this.guide(ctx, 848, y, k, pose, t, r[0] < 760);
-      this.bubble(ctx, 262, 82, 466, 112, 1, s.text, o);
+      const y = Math.min(250, wide ? roof : 250),
+        k = y < 250 ? 0.84 : 0.94,
+        flip = r[0] < 760;
+      CONFIG.at(ctx, 848, y, () => this.guide(ctx, 848, y, k, pose, t, flip));
+      CONFIG.at(ctx, 848, 250, () => this.bubble(ctx, 262, 82, 466, 112, 1, s.text, o));
     } else {
       // about the top half: Pip stands in front, below it
-      this.guide(ctx, 176, H + V.y, 1.22, pose, t, false);
-      this.bubble(ctx, 322, 330 + V.y, 520, 124, -1, s.text, o);
+      this.guide(ctx, 176, H + V.y, 1.22 * z, pose, t, false);
+      ctx.save();
+      ctx.translate(322, H + V.y);
+      ctx.scale(CONFIG.barZoom(), CONFIG.barZoom());
+      ctx.translate(-322, -H);
+      this.bubble(ctx, 322, 330, 520, 124, -1, s.text, o);
+      ctx.restore();
     }
     if (r) {
       this.spot(ctx, r, t);
@@ -610,14 +633,18 @@ const Tutorial = {
             ? { text: this.tip.text, pose: 'point' }
             : this.say_,
         near = this.tip && this.tip.at[0] > 700;
-      this.guide(ctx, 862, 226, 0.8, say ? say.pose : 'talk', t, !near);
-      if (say && say.text) this.bubble(ctx, 480, 78, 282, 92, 1, say.text, { head: 'CHEF PIP', size: 18 });
+      CONFIG.at(ctx, 862, 226, () => {
+        this.guide(ctx, 862, 226, 0.8, say ? say.pose : 'talk', t, !near);
+        if (say && say.text) this.bubble(ctx, 480, 78, 282, 92, 1, say.text, { head: 'CHEF PIP', size: 18 });
+      });
       if (this.tip) {
-        this.spot(ctx, this.tip.at, t);
+        const from = this.seen(this.tip.at);
+        this.spot(ctx, from, t);
         if (this.tip.to) {
-          this.spot(ctx, this.tip.to, t);
-          this.pointTo(ctx, this.tip.at, this.tip.to, t);
-        } else this.pointAt(ctx, this.tip.at, t);
+          const to = this.seen(this.tip.to);
+          this.spot(ctx, to, t);
+          this.pointTo(ctx, from, to, t);
+        } else this.pointAt(ctx, from, t);
       }
       return;
     }

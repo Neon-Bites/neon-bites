@@ -94,20 +94,20 @@ object App {
     fun loadStep(dt: Double) {
         val L: Obj? = App.loading
         L!!["t"] = L!!.d("t") + dt
-        val i: Double = L!!.a("steps").findIndex { _t382, _ ->
-            val _t383 = (_t382 as Arr)
-            val t: Double = _t383.d(0)
+        val i: Double = L!!.a("steps").findIndex { _t394, _ ->
+            val _t395 = (_t394 as Arr)
+            val t: Double = _t395.d(0)
             (t > L!!.d("t"))
         }
         val ready: Boolean = ((Sprites.Art_loaded(null) >= 1.0) || (L!!.d("t") > 12.0))
         var k: Double = (if ((i < 0.0)) 1.0 else 0.0)
         if ((i > 0.0)) {
-            val _t384 = (L!!.a("steps")[(i - 1.0)] as Arr?)!!
-            val t0: Double = _t384.d(0)
-            val v0: Double? = (_t384[1] as Double?)
-            val _t385 = (L!!.a("steps")[i] as Arr?)!!
-            val t1: Double = _t385.d(0)
-            val v1: Double? = (_t385[1] as Double?)
+            val _t396 = (L!!.a("steps")[(i - 1.0)] as Arr?)!!
+            val t0: Double = _t396.d(0)
+            val v0: Double? = (_t396[1] as Double?)
+            val _t397 = (L!!.a("steps")[i] as Arr?)!!
+            val t1: Double = _t397.d(0)
+            val v1: Double? = (_t397[1] as Double?)
             k = (num(v0) + (((num(v1) - num(v0)) * (L!!.d("t") - t0)) / maxOf(0.001, (t1 - t0))))
         }
         L!!["shown"] = maxOf(L!!.d("shown"), (if (ready) k else minOf(k, 0.97)))
@@ -191,7 +191,7 @@ object App {
         val g: Game? = App.game
         val stars: Double = CONFIG.starsFor(g!!.earned, g!!.target)
         if ((stars > 0.0)) {
-            Save.data.o("stars")[str(g!!.level)] = maxOf((Save.data.o("stars")[str(g!!.level)] as Double?).let { _t386 -> if (truthy(_t386)) num(_t386) else 0.0 }, stars)
+            Save.data.o("stars")[str(g!!.level)] = maxOf((Save.data.o("stars")[str(g!!.level)] as Double?).let { _t398 -> if (truthy(_t398)) num(_t398) else 0.0 }, stars)
             Save.data["unlocked"] = maxOf(Save.data.d("unlocked"), (g!!.level + 1.0))
             Sfx.play("win", null)
         } else {
@@ -202,7 +202,7 @@ object App {
         Awards.finish(g)
         Missions.finish(g)
         if (truthy(g!!.ratings.len)) {
-            Save.data["bestRating"] = maxOf((Save.data["bestRating"] as Double?).let { _t387 -> if (truthy(_t387)) num(_t387) else 0.0 }, g!!.rating)
+            Save.data["bestRating"] = maxOf((Save.data["bestRating"] as Double?).let { _t399 -> if (truthy(_t399)) num(_t399) else 0.0 }, g!!.rating)
         }
         Save.write()
         App.go("results")
@@ -223,11 +223,11 @@ object App {
 
     fun move(x: Double?, y: Double?, sx: Double?, sy: Double?, id: Double = 0.0) {
         if ((truthy(UI.slide) && (x != null))) {
-            UI.slideTo(num(x))
+            UI.slideTo(UI.px(num(x)))
             return
         }
         if ((((x != null) && ((App.screen == "playing") || (App.screen == "tutorial"))) && (App.game != null))) {
-            App.game!!.moveHand(num(x), y, id)
+            App.game!!.moveHand(num(x), CONFIG.unlift(y), id)
             return
         }
         if (((App.screen != "map") || (UI.shopCard != null))) {
@@ -265,11 +265,12 @@ object App {
 
     fun up(x: Double?, y: Double?, id: Double = 0.0) {
         UI.letGo()
+        val gy: Double? = (if ((y == null)) (null as Double?) else CONFIG.unlift(num(y)))
         if (((App.screen == "playing") && (App.game != null))) {
-            App.game!!.letGo(x, y, id)
+            App.game!!.letGo(x, gy, id)
         }
         if ((App.screen == "tutorial")) {
-            Tutorial.up(x, y, id)
+            Tutorial.up(x, gy, id)
         }
         val d: Obj? = App.drag
         App.drag = (null as Obj?)
@@ -301,9 +302,9 @@ object App {
             val b: Obj? = UI.hit(x, y)
             if (((b != null) && ((b!!["arrow"] as Arr?) != null))) {
                 if (!((b!!["disabled"] as Boolean?) == true)) {
-                    (b!!["arrow"] as Arr?)!!.let { _t388 -> App.arrow(_t388.d(0), _t388.d(1)) }
+                    (b!!["arrow"] as Arr?)!!.let { _t400 -> App.arrow(_t400.d(0), _t400.d(1)) }
                 }
-                (b!!["arrow"] as Arr?)!!.let { _t389 -> Secrets.move(_t389.d(0), _t389.d(1)) }
+                (b!!["arrow"] as Arr?)!!.let { _t401 -> Secrets.move(_t401.d(0), _t401.d(1)) }
                 return
             }
             if (UI.buttons.some { _q, _ ->
@@ -322,8 +323,8 @@ object App {
         if ((App.screen == "settings")) {
             if (truthy(special)) {
                 App.go(App.from)
-            } else if (!UI.tap(x, y)) {
-                UI.grab(x, y)
+            } else if (!(UI.tap(UI.px(x), UI.py(y)))) {
+                UI.grab(UI.px(x), UI.py(y))
             }
             return
         }
@@ -335,21 +336,24 @@ object App {
             }
             return
         }
-        if (UI.tap(x, y)) {
+        val mx: Double = UI.px(x)
+        val my: Double = UI.py(y)
+        val gy: Double = CONFIG.unlift(y)
+        if (UI.tap(mx, my)) {
             return
         }
         if ((App.screen == "title")) {
-            if (!Eggs.title(x, y)) {
-                Secrets.title(x, y)
+            if (!Eggs.title(mx, my)) {
+                Secrets.title(mx, my)
             }
             return
         }
         if ((App.screen == "tutorial")) {
-            Tutorial.tap(x, y, id)
+            Tutorial.tap(x, gy, id)
             return
         }
         if (((App.screen == "playing") && (App.game!!.introT <= 0.0))) {
-            App.game!!.tap(x, y, id)
+            App.game!!.tap(x, gy, id)
         }
     }
 }

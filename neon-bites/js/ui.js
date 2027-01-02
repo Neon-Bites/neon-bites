@@ -11,9 +11,28 @@ const UI = {
   btn(x, y, w, h, label, onTap, color = CONFIG.COLORS.pink, opts = {}) {
     this.buttons.push({ x, y, w, h, label, onTap, color, ...opts });
   },
+  /* the red button at the right end of the bar */
+  barBtn(right, w, label, onTap, opts) {
+    const z = CONFIG.barZoom();
+    this.btn(CONFIG.W - right * z, CONFIG.lift(7), w * z, 40 * z, label, onTap, '#ff5a4a', opts);
+  },
   openT: 0, // when this screen opened (windows pop in)
   mouse: null, // mouse position on a PC, for the highlight
   press: null, // last tap, for the little squash
+  /* Menus grow on squarer screens (tablets) as far as their width allows. 1 = the size on a phone. */
+  WIDE: { welcome: 1.3, tutdone: 1.3, settings: 1.34, confirmReset: 1.34, confirmQuit: 1.34, code: 1.34, levels: 1.22, title: 1.05 },
+  zoom() {
+    if (['map', 'playing', 'tutorial', 'loading'].includes(App.screen)) return 1;
+    const most = App.screen === 'levels' && Save.data.unlocked > 10 ? 1.05 : this.WIDE[App.screen] || 1.03; // 1.05: room for the page arrows
+    return Math.min(1 + CONFIG.VIEW.y * 0.004, most);
+  },
+  /* a finger on the screen -> the place in the menu it touches */
+  px(x) {
+    return CONFIG.W / 2 + (x - CONFIG.W / 2) / this.zoom();
+  },
+  py(y) {
+    return CONFIG.H / 2 + (y - CONFIG.H / 2) / this.zoom();
+  },
   render(ctx, app, t) {
     const POP = [
         'levels',
@@ -41,6 +60,12 @@ const UI = {
     this.age = age;
     if (POP.includes(app.screen)) GUI.tint(ctx);
     ctx.save();
+    const z = this.zoom();
+    if (z > 1) {
+      ctx.translate(CONFIG.W / 2, CONFIG.H / 2);
+      ctx.scale(z, z);
+      ctx.translate(-CONFIG.W / 2, -CONFIG.H / 2);
+    }
     if (POP.includes(app.screen) && age < 0.3) {
       // windows bounce open
       const k = age / 0.3 - 1,
@@ -68,10 +93,11 @@ const UI = {
     Secrets.drawPaper(ctx);
     Eggs.drawNote(ctx);
     const m = this.mouse;
-    canvas.style.cursor = m && this.hit(...m) ? 'pointer' : 'default';
+    canvas.style.cursor = m && this.hit(this.px(m[0]), this.py(m[1])) ? 'pointer' : 'default';
   },
   drawButtons(ctx, t) {
     const now = performance.now(),
+      mouse = this.mouse && [this.px(this.mouse[0]), this.py(this.mouse[1])],
       over = (b, p) => p && p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h;
     for (const b of this.buttons) {
       if (b.arrow) {
@@ -79,7 +105,7 @@ const UI = {
         continue;
       }
       const squash = this.press && now - this.press[2] < 130 && over(b, this.press),
-        hot = !b.disabled && over(b, this.mouse),
+        hot = !b.disabled && over(b, mouse),
         k = squash ? 0.92 : hot ? 1.035 : b.pulse ? 1 + 0.02 * Math.sin(t * 4) : 1;
       ctx.save();
       ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
@@ -140,8 +166,15 @@ const UI = {
 
   /* ---------- HUD during a level ---------- */
   hud(ctx, g, t) {
+    const z = CONFIG.barZoom(); // at the very top of the screen, and bigger on tablets
+    ctx.save();
+    ctx.translate(0, -CONFIG.VIEW.y);
+    ctx.scale(z, z);
+    this.drawBar(ctx, g, t, CONFIG.W / z);
+    ctx.restore();
+  },
+  drawBar(ctx, g, t, W) {
     const V = CONFIG.VIEW,
-      W = CONFIG.W,
       row = 27,
       ex = V.x > 0 ? V.x + 30 : 0,
       bar = (d, y, h, r) => Art.rr(ctx, d - ex, y, W - 2 * d + 2 * ex, h, r); // on long screens the bar runs from edge to edge
@@ -428,7 +461,7 @@ const UI = {
         this.btn(646, 346, 100, 58, 'SKIP', () => Tutorial.skip(), '#ffffff', { size: 21 });
         break;
       case 'tutorial':
-        this.btn(W - 66, 7, 56, 40, 'SKIP', () => Tutorial.skip(), '#ff5a4a', { size: 16 });
+        this.barBtn(66, 56, 'SKIP', () => Tutorial.skip(), { size: 16 * CONFIG.barZoom() });
         break;
       case 'tutdone':
         this.btn(426, 332, 328, 54, `PLAY LEVEL ${Save.data.unlocked}`, () => app.loadLevel(Save.data.unlocked), C.green, {
@@ -633,7 +666,7 @@ const UI = {
         break;
       }
       case 'playing':
-        this.btn(W - 60, 7, 48, 40, '', () => app.go('paused'), '#ff5a4a', { icon: 'pause' });
+        this.barBtn(60, 48, '', () => app.go('paused'), { icon: 'pause' });
         break;
       case 'paused':
         this.btn(330, 184, 300, 66, 'RESUME', () => app.go('playing'), C.green, { size: 30, icon: 'play', pulse: true });
@@ -724,10 +757,10 @@ const UI = {
           if (max) return; // finished upgrades show a MAX badge instead
           const [x, y, w] = this.upgSpot(i);
           this.btn(
-            x + w - 124,
-            y + 50,
-            116,
-            35,
+            x + w - 122,
+            y + 40,
+            114,
+            30,
             GUI.num(cost),
             () => {
               Save.data.coins -= cost;
@@ -813,9 +846,10 @@ const UI = {
 
   awardTab: 0, // EASY, MEDIUM or HARD achievements
   page: 0, // which dozen of levels is showing
-  upgSpot: i => [42 + (i % 3) * 296, 74 + Math.floor(i / 3) * 95, 286], // x, y, width (the shop's special is last)
+  upgSpot: i => [42 + (i === 12 ? 1 : i % 3) * 296, 73 + Math.floor(i / 3) * 77, 286], // x, y, width (the shop's special is last, in the middle)
   UPG_ICONS: {
     speed: 'bolt',
+    server: 'main',
     plates: 'plate',
     value: 'coin',
     refill: 'soda',
@@ -850,7 +884,17 @@ const UI = {
       age = this.age,
       TX = '#6a3410',
       left = 300;
-    const coins = () => GUI.chip(ctx, W - 176, 12, 156, 'coin', GUI.num(Save.data.coins));
+    /* the counters sit in the top corner of the screen, also when the menu is bigger */
+    const corner = f => {
+      const z = this.zoom();
+      ctx.save();
+      ctx.translate(W / 2, CONFIG.H / 2);
+      ctx.scale(1 / z, 1 / z);
+      ctx.translate(-W / 2, -CONFIG.H / 2 - CONFIG.VIEW.y);
+      f();
+      ctx.restore();
+    };
+    const coins = () => corner(() => GUI.chip(ctx, W - 176, 12, 156, 'coin', GUI.num(Save.data.coins)));
     switch (app.screen) {
       case 'title': {
         const sh = CONFIG.shop(),
@@ -892,13 +936,15 @@ const UI = {
         Reviews.drawPill(ctx, left, 353); // after the food: tall dishes must not cover the stars
         // counters and the difficulty box
         coins();
-        GUI.chip(
-          ctx,
-          W - 304,
-          12,
-          112,
-          'star',
-          Object.values(Save.data.stars).reduce((a, b) => a + b, 0),
+        corner(() =>
+          GUI.chip(
+            ctx,
+            W - 304,
+            12,
+            112,
+            'star',
+            Object.values(Save.data.stars).reduce((a, b) => a + b, 0),
+          ),
         );
         GUI.shade(ctx, 8, 4, () => {
           Art.rr(ctx, 600, 278, 300, 112, 20);
@@ -1085,16 +1131,16 @@ const UI = {
             n = u.costs.length,
             [x, y, cw] = this.upgSpot(i),
             sp = !!u.key;
-          GUI.card(ctx, x, y, cw, 90, sp);
-          this.badge(ctx, x + 36, y + 34, sp ? 'star' : this.UPG_ICONS[key]);
-          GUI.fit(ctx, u.name.replace('★ ', ''), x + 72, y + 18, 18, cw - 82, sp ? '#a83a08' : '#d8560e', 'left');
-          GUI.fit(ctx, u.desc, x + 72, y + 38, 14, cw - 94, TX, 'left', 0, 600);
+          GUI.card(ctx, x, y, cw, 73, sp);
+          this.badge(ctx, x + 34, y + 29, sp ? 'star' : this.UPG_ICONS[key]);
+          GUI.fit(ctx, u.name.replace('★ ', ''), x + 72, y + 15, 17.5, cw - 82, sp ? '#a83a08' : '#d8560e', 'left');
+          GUI.fit(ctx, u.desc, x + 72, y + 31, 14, cw - 94, TX, 'left', 0, 600);
           for (let k = 0; k < n; k++) {
             // one block per step
             const w = Math.min(40, (138 - (n - 1) * 4) / n),
               px = x + 14 + k * (w + 4);
-            Art.rr(ctx, px, y + 68, w, 13, 5);
-            ctx.fillStyle = k < lvl ? GUI.gloss(ctx, '#4cc832', y + 68, 13) : '#e8d3ae';
+            Art.rr(ctx, px, y + 55, w, 12, 5);
+            ctx.fillStyle = k < lvl ? GUI.gloss(ctx, '#4cc832', y + 55, 13) : '#e8d3ae';
             ctx.fill();
             ctx.lineWidth = 2;
             ctx.strokeStyle = k < lvl ? '#2a7a1a' : '#c9a873';
@@ -1102,14 +1148,14 @@ const UI = {
           }
           if (lvl >= n) {
             const mx = x + cw - 106;
-            Art.rr(ctx, mx, y + 52, 92, 31, 15);
-            ctx.fillStyle = GUI.gloss(ctx, '#ffb81e', y + 52, 31);
+            Art.rr(ctx, mx, y + 41, 92, 28, 14);
+            ctx.fillStyle = GUI.gloss(ctx, '#ffb81e', y + 41, 28);
             ctx.fill();
             ctx.lineWidth = 3;
             ctx.strokeStyle = INK;
             ctx.stroke();
-            GUI.icon(ctx, 'check', mx + 22, y + 67, 10);
-            Art.text(ctx, 'MAX', mx + 58, y + 68, 19, '#ffffff', 'center', 5, 900);
+            GUI.icon(ctx, 'check', mx + 22, y + 55, 10);
+            Art.text(ctx, 'MAX', mx + 58, y + 56, 18, '#ffffff', 'center', 5, 900);
           }
         });
         break;
@@ -1980,8 +2026,9 @@ const UI = {
     ctx.globalAlpha = out;
     ctx.fillStyle = 'rgba(60,24,4,.45)';
     CONFIG.fill(ctx);
+    const z = s * CONFIG.folkZoom();
     ctx.translate(W / 2, 270);
-    ctx.scale(s, s);
+    ctx.scale(z, z);
     ctx.translate(-W / 2, -270);
     GUI.box(ctx, 270, 176, 420, g.challenge ? 246 : 190, `LEVEL ${g.level}`, '#ff4f86');
     g.perks.forEach((key, i) => {

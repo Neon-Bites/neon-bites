@@ -18,7 +18,6 @@ class Rack(def: Obj) : Entity() {
     var label: String? = null
     var color: String? = null
     override var grab: Boolean? = null
-    override var dish: Obj? = null
     override var says: Obj? = null
     override var stay: Double? = null
     override var state: String? = null
@@ -28,6 +27,7 @@ class Rack(def: Obj) : Entity() {
     override var sulk: Double? = null
     override var wordT: Double? = null
     override var line: String? = null
+    override var dish: Obj? = null
 
     init {
         this.also { it.assign(def) }
@@ -103,7 +103,6 @@ class Rack(def: Obj) : Entity() {
         "label" -> label = (v as String?)
         "color" -> color = (v as String?)
         "grab" -> grab = (v as Boolean?)
-        "dish" -> dish = (v as Obj?)
         "says" -> says = (v as Obj?)
         "stay" -> stay = (v as Double?)
         "state" -> state = (v as String?)
@@ -113,6 +112,7 @@ class Rack(def: Obj) : Entity() {
         "sulk" -> sulk = (v as Double?)
         "wordT" -> wordT = (v as Double?)
         "line" -> line = (v as String?)
+        "dish" -> dish = (v as Obj?)
         else -> super.put(name, v) } }
 
     override fun prop(name: String): Any? = when (name) {
@@ -127,7 +127,6 @@ class Rack(def: Obj) : Entity() {
         "label" -> label
         "color" -> color
         "grab" -> grab
-        "dish" -> dish
         "says" -> says
         "stay" -> stay
         "state" -> state
@@ -137,6 +136,7 @@ class Rack(def: Obj) : Entity() {
         "sulk" -> sulk
         "wordT" -> wordT
         "line" -> line
+        "dish" -> dish
         else -> none("Rack", name)
     }
 }

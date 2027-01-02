@@ -147,6 +147,7 @@ const CONFIG = {
     fever: { name: 'Party lights', desc: 'Fever (Double Tips) lasts +4s', costs: [180, 400] },
     keepwarm: { name: 'Better warmer', desc: 'Warmer food lasts longer', costs: [100, 220, 380], mult: [1, 1.4, 1.8, 2.2] },
     autobin: { name: 'Auto-bin', desc: 'Spoiled food bins itself', costs: [200] },
+    server: { name: 'Auto server', desc: 'Slowly serves ready food', costs: [400, 900, 1600], every: [0, 9, 7, 5] },
     pay: { name: 'Famous chef', desc: 'Customers pay 5% more', costs: [180, 360, 640, 1040, 1600], mult: [1, 1.05, 1.1, 1.15, 1.2, 1.25] },
   },
 
@@ -368,10 +369,95 @@ CONFIG.fill = ctx => {
   const { x, y } = CONFIG.VIEW;
   ctx.fillRect(-x, -y, CONFIG.W + 2 * x, CONFIG.H + 2 * y);
 };
+/* Squarer screens (tablets, iPads) have room above and below. During a shift it is used up: the bar sits at the very top,
+   the customers and the kitchen get bigger. The game itself keeps counting in the 16:9 layout; these turn its places into
+   places on the screen and back. On phones and 16:9 screens VIEW.y is 0 and nothing changes. */
+CONFIG.BAR = 49; // the bar at the top ends here
+CONFIG.DESK = 258; // the counter starts here
+CONFIG.barZoom = () => 1 + CONFIG.VIEW.y * 0.0024;
+CONFIG.folkZoom = () => 1 + CONFIG.VIEW.y * 0.0039;
+CONFIG.deskZoom = () => 1 + CONFIG.VIEW.y * 0.0026;
+CONFIG.deskY = () => CONFIG.H + CONFIG.VIEW.y - (CONFIG.H - CONFIG.DESK) * CONFIG.deskZoom();
+CONFIG.barEnd = () => CONFIG.BAR * CONFIG.barZoom() - CONFIG.VIEW.y;
+/* game height -> height on the screen */
+CONFIG.lift = y => {
+  const top = CONFIG.BAR + 9;
+  if (y >= CONFIG.DESK) return CONFIG.deskY() + (y - CONFIG.DESK) * CONFIG.deskZoom();
+  if (y >= top) return CONFIG.deskY() - (CONFIG.DESK - y) * CONFIG.folkZoom();
+  if (y <= CONFIG.BAR) return y * CONFIG.barZoom() - CONFIG.VIEW.y;
+  const a = CONFIG.barEnd(),
+    b = CONFIG.deskY() - (CONFIG.DESK - top) * CONFIG.folkZoom();
+  return a + ((b - a) * (y - CONFIG.BAR)) / 9;
+};
+/* height on the screen -> game height */
+CONFIG.unlift = y => {
+  const top = CONFIG.BAR + 9,
+    a = CONFIG.barEnd(),
+    b = CONFIG.deskY() - (CONFIG.DESK - top) * CONFIG.folkZoom();
+  if (y >= CONFIG.deskY()) return CONFIG.DESK + (y - CONFIG.deskY()) / CONFIG.deskZoom();
+  if (y >= b) return CONFIG.DESK - (CONFIG.deskY() - y) / CONFIG.folkZoom();
+  if (y <= a) return (y + CONFIG.VIEW.y) / CONFIG.barZoom();
+  return CONFIG.BAR + (9 * (y - a)) / Math.max(0.001, b - a);
+};
+CONFIG.liftRect = r => [r[0], CONFIG.lift(r[1]), r[2], CONFIG.lift(r[1] + r[3]) - CONFIG.lift(r[1])];
+/* Draws f, which belongs at (x, y) in the game, at its place on the screen and as much bigger as the people are. */
+CONFIG.at = (ctx, x, y, f) => {
+  if (CONFIG.VIEW.y <= 0) {
+    f();
+    return;
+  }
+  const k = CONFIG.folkZoom();
+  ctx.save();
+  ctx.translate(x, CONFIG.lift(y));
+  ctx.scale(k, k);
+  ctx.translate(-x, -y);
+  f();
+  ctx.restore();
+};
+/* Draws the kitchen (f) in its place. Its boxes get a little taller; food and words keep their shape and grow (see CONFIG.keep). */
+CONFIG.tall = 1;
+CONFIG.desk = (ctx, f) => {
+  if (CONFIG.VIEW.y <= 0) {
+    f();
+    return;
+  }
+  ctx.save();
+  ctx.translate(0, CONFIG.deskY());
+  ctx.scale(1, CONFIG.deskZoom());
+  ctx.translate(0, -CONFIG.DESK);
+  CONFIG.tall = CONFIG.deskZoom();
+  f();
+  CONFIG.tall = 1;
+  ctx.restore();
+};
+/* Inside the taller kitchen: draws f around (x, y) in its own shape, a bit bigger. */
+CONFIG.keep = (ctx, x, y, f) => {
+  const t = CONFIG.tall,
+    k = 1 + (t - 1) * 0.6;
+  CONFIG.tall = 1;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k / t);
+  ctx.translate(-x, -y);
+  f();
+  ctx.restore();
+  CONFIG.tall = t;
+};
 /* Draws a W-wide picture (f) enlarged just enough to cover the extra room, zooming around height cy. */
 CONFIG.cover = (ctx, cy, f) => {
-  const { x, y } = CONFIG.VIEW,
-    k = Math.max(1 + (2 * x) / CONFIG.W, (cy + y) / cy);
+  const { x, y } = CONFIG.VIEW;
+  if (y > 0 && cy === 150) {
+    // the beach behind the customers: down to the counter, which sits lower or higher here
+    const q = (CONFIG.deskY() + y) / CONFIG.DESK;
+    ctx.save();
+    ctx.translate(CONFIG.W / 2, CONFIG.deskY());
+    ctx.scale(q, q);
+    ctx.translate(-CONFIG.W / 2, -CONFIG.DESK);
+    f();
+    ctx.restore();
+    return;
+  }
+  const k = Math.max(1 + (2 * x) / CONFIG.W, (cy + y) / cy);
   ctx.save();
   if (k > 1) {
     ctx.translate(CONFIG.W / 2, cy);
@@ -573,6 +659,26 @@ CONFIG.PAY_UPGRADES = {
   paella: 'Seafood deluxe',
   icecream: 'Gelato award',
 };
+/* the slow helper that carries finished food to the customers, per shop */
+CONFIG.SERVER_UPGRADES = {
+  hotdog: 'Trained sea lion',
+  donut: 'Roller-skate waiter',
+  pizza: 'Cousin Luigi',
+  beach: 'Surfing waiter',
+  taco: 'Helpful burro',
+  ramen: 'Noodle ninja',
+  sushi: 'Sushi belt',
+  crepe: 'Polite garçon',
+  waffle: 'Puppy on wheels',
+  kebab: 'Serving drone',
+  dumpling: 'Panda porter',
+  pho: 'Bicycle waiter',
+  curry: 'Tiffin runner',
+  fishchips: 'Old sea captain',
+  bbq: 'Rodeo waiter',
+  paella: 'Dancing waiter',
+  icecream: 'Penguin waiter',
+};
 /* What putting life back into food is called; ice cream and sushi don't get "reheated". */
 CONFIG.reheatWord = () => ({ icecream: 'CHILL', sushi: 'FRESHEN' })[Save.data.shop] || 'REHEAT';
 /* Cold food is kept in a freezer or a fridge instead of a warmer, and lasts longer there. '' = this shop has a warmer. */
@@ -632,6 +738,7 @@ CONFIG.shopUpgrades = () => {
           : CONFIG.UPGRADES.keepwarm.desc,
       ],
       autobin: [bin, CONFIG.UPGRADES.autobin.desc],
+      server: [CONFIG.SERVER_UPGRADES[Save.data.shop] || CONFIG.UPGRADES.server.name, CONFIG.UPGRADES.server.desc],
       pay: [CONFIG.PAY_UPGRADES[Save.data.shop] || CONFIG.UPGRADES.pay.name, CONFIG.UPGRADES.pay.desc],
     };
   return Object.entries(CONFIG.UPGRADES)

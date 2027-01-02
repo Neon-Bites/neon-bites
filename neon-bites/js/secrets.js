@@ -360,6 +360,9 @@ const Secrets = {
   drawThing(ctx, kind) {
     const q = this.thing;
     if (!q || q.kind !== kind || Save.locked) return;
+    CONFIG.at(ctx, q.x, q.y, () => this.paintThing(ctx, kind, q));
+  },
+  paintThing(ctx, kind, q) {
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -442,7 +445,7 @@ const Secrets = {
     const play = App.screen === 'playing',
       k = Math.min(1, age / 0.25),
       x = play ? 672 : 480,
-      y = play ? 31 - CONFIG.VIEW.y : 60,
+      y = play ? CONFIG.lift(31) : 60,
       s = (play ? 0.92 : 1.25) * (0.6 + 0.4 * k) * (1 + 0.12 * Math.sin(k * Math.PI));
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, age / 0.1, (5 - age) / 0.4));
@@ -558,6 +561,7 @@ const Secrets = {
     { key: 'upgrades', name: 'MAX UPGRADES', icon: 'upgrade', desc: 'For the restaurant you are in', once: true },
     { key: 'stars', name: '5 STAR NAME', icon: 'star', desc: 'For the restaurant you are in', once: true },
     { key: 'boosts', name: 'FULL BOOSTS', icon: 'gift', desc: '9 of every boost', once: true },
+    { key: 'server', name: 'AUTO SERVER', icon: 'main', desc: 'Dresses and serves, super fast', once: false },
     // the second page
     { key: 'combo', name: 'ENDLESS COMBO', icon: 'bolt', desc: 'Your combo never runs out', once: false },
     { key: 'tips', name: 'TRIPLE TIPS', icon: 'coin', desc: 'Tips are three times bigger', once: false },
@@ -617,10 +621,13 @@ const Secrets = {
     Save.write();
     UI.build(App);
   },
-  spotOf: i => [42 + (i % 3) * 296, 78 + Math.floor(i / 3) * 88],
+  /* page 1 has 13 cheats: five lower rows, the last one in the middle */
+  spotOf(i) {
+    return this.page ? [42 + (i % 3) * 296, 76 + Math.floor(i / 3) * 89] : [42 + (i === 12 ? 1 : i % 3) * 296, 73 + Math.floor(i / 3) * 71];
+  },
   page: 0,
   shown() {
-    return this.CHEATS.slice(this.page * 12, this.page * 12 + 12);
+    return this.page ? this.CHEATS.slice(13) : this.CHEATS.slice(0, 13);
   },
   anyOn() {
     return this.CHEATS.some(c => !c.once && this.on(c.key));
@@ -638,9 +645,9 @@ const Secrets = {
         spent = c.once && this.spent(c.key);
       ui.btn(
         x + 194,
-        y + 38,
+        y + (this.page ? 38 : 28),
         82,
-        36,
+        this.page ? 36 : 33,
         c.once ? (spent ? 'DONE' : 'GET') : on ? 'ON' : 'OFF',
         () => this.cheat(c),
         c.once ? '#ffe14d' : on ? '#39ff88' : '#ffffff',
@@ -680,10 +687,10 @@ const Secrets = {
     GUI.box(ctx, 24, 40, 912, 428, 'CHEAT MENU', '#7a2ac0');
     this.shown().forEach((c, i) => {
       const [x, y] = this.spotOf(i);
-      GUI.card(ctx, x, y, 286, 82, !c.once && this.on(c.key));
-      UI.badge(ctx, x + 36, y + 41, c.icon);
-      GUI.fit(ctx, this.cheatName(c), x + 72, y + 20, 18, 204, '#8a2ac8', 'left');
-      GUI.wrap(ctx, c.desc, x + 72, y + 54, 14, 118, 16, TX);
+      GUI.card(ctx, x, y, 286, this.page ? 82 : 66, !c.once && this.on(c.key));
+      UI.badge(ctx, x + 36, y + (this.page ? 41 : 33), c.icon);
+      GUI.fit(ctx, this.cheatName(c), x + 72, y + (this.page ? 20 : 15), 18, 204, '#8a2ac8', 'left');
+      GUI.wrap(ctx, c.desc, x + 72, y + (this.page ? 54 : 43), 14, 118, 16, TX);
     });
     GUI.fit(
       ctx,

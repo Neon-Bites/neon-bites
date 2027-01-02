@@ -28,10 +28,10 @@ var width
 var height
 var active
 var no
+var t
 var patience
 var maxPatience
 var introT
-var t
 var customers
 var shown
 var level
@@ -63,6 +63,8 @@ var rudeT
 var kicked
 var dodged
 var hands
+var trips
+var serverT
 var crumbs
 var served
 var lost
@@ -114,6 +116,8 @@ func _init(level = null):
 	self.kicked = 0.0
 	self.dodged = 0.0
 	self.hands = []
+	self.trips = []
+	self.serverT = 0.0
 	self.crumbs = 0.0
 	self.served = 0.0
 	self.lost = 0.0
@@ -164,6 +168,7 @@ func update(dt = null, _p1 = null, _p2 = null):
 	G.forEach(self.racks, _t8)
 	self.warmer.update(dt, self)
 	self.tickHands(dt)
+	self.tickServer(dt)
 	if (self.introT > 0.0):
 		self.introT -= dt
 		return
@@ -397,7 +402,8 @@ func targets(h = null):
 	return out
 
 func custRect(c = null):
-	return [(c.get("x") - 64.0), 58.0, 128.0, 194.0]
+	var w = (128.0 * CONFIG.folkZoom())
+	return [(c.get("x") - (w / 2.0)), 58.0, w, 194.0]
 
 func targetAt(h = null, x = null, y = null):
 	var best = null
@@ -532,6 +538,171 @@ func dropAll():
 		if ((h.get("from") != "bin") and (not G.t(self.gone(h)))):
 			self.held(h).grab = false
 	self.hands = []
+	self.trips = []
+
+func tickServer(dt = null):
+	var fast = Secrets.on("server")
+	var lvl = Save.upg("server")
+	for s in self.trips:
+		if ((not G.includes(self.hands, s.get("load"))) or G.t(s.get("load").get("back"))):
+			s.t = 9.0
+			continue
+		s.t += (dt / float((0.16 if G.t(fast) else 1.1)))
+		var _t1 = s.get("aim").get("r")
+		var x = G.at(_t1, 0)
+		var y = G.at(_t1, 1)
+		var w = G.at(_t1, 2)
+		var k = G.at(_t1, 3)
+		var e = min(1.0, s.get("t"))
+		var p = ((e * e) * (3.0 - (2.0 * e)))
+		s.get("load").x = (s.get("load").get("hx") + (((x + (w / 2.0)) - s.get("load").get("hx")) * p))
+		s.get("load").y = (s.get("load").get("hy") + (((y + (k / 2.0)) - s.get("load").get("hy")) * p))
+		if (s.get("t") < 1.0):
+			continue
+		s.t = 9.0
+		var _t3 = func(o, _p2):
+			return (G.eq(o.get("kind"), s.get("aim").get("kind")) and G.eq(o.get("at"), s.get("aim").get("at")))
+		var q = G.find(self.targets(s.get("load")), _t3)
+		if G.t(q):
+			var _t5 = func(o_2, _p4):
+				return (not G.eq(o_2, s.get("load")))
+			self.hands = G.filter(self.hands, _t5)
+			self.drop(s.get("load"), q)
+		else:
+			s.get("load").back = 0.01
+	var _t7 = func(s_2, _p6):
+		return (s_2.get("t") < 9.0)
+	self.trips = G.filter(self.trips, _t7)
+	if (((G.t(Save.locked) or G.t(self.over)) or (self.introT > 0.0)) or ((not G.t(fast)) and (not G.t(lvl)))):
+		return
+	self.serverT = (min(self.serverT, (0.05 if G.t(fast) else G.i(CONFIG.UPGRADES.get("server").get("every"), lvl))) - dt)
+	if ((self.serverT > 0.0) or (G.n(self.trips) >= (6.0 if G.t(fast) else 1.0))):
+		return
+	var job = self.serverJob(fast)
+	if (not G.t(job)):
+		return
+	self.serverT = (0.05 if G.t(fast) else G.i(CONFIG.UPGRADES.get("server").get("every"), lvl))
+	job.get("load").id = -1.0
+	if (job.get("load").get("from") != "bin"):
+		self.held(job.get("load")).grab = true
+	self.hands.append(job.get("load"))
+	self.trips.append({"load": job.get("load"), "aim": job.get("aim"), "t": 0.0})
+
+func serverFood():
+	var out = []
+	for p in self.plates:
+		if (G.t(p.get("ready")) and (not G.t(p.get("dish").get("grab")))):
+			out.append(self.hand("plate", p, 0.0, p.get("dish").get("id"), p.get("dish"), p.get("x"), p.get("y")))
+	for r in self.racks:
+		var _t1 = func(c, i):
+			if (G.t(c) and (not G.t(c.get("grab")))):
+				out.append(self.hand("rack", r, i, r.get("item"), c, G.i(r.get("spots"), i).get("x"), G.i(r.get("spots"), i).get("y")))
+		G.forEach(r.get("cups"), _t1)
+	var W = self.warmer
+	var _t2 = func(e, i_2):
+		if ((G.t(e) and (not G.t(e.get("grab")))) and (e.get("state") == "hot")):
+			out.append(self.hand("warmer", W, i_2, e.get("item"), e.get("opts"), G.i(W.get("spots"), i_2).get("x"), G.i(W.get("spots"), i_2).get("y")))
+	G.forEach(W.get("items"), _t2)
+	for s in self.stations:
+		if (G.t(s.get("active")) and (s.get("def").get("kind") == "cook")):
+			for q in s.get("slots"):
+				if ((q.get("state") == "done") and (not G.t(q.get("grab")))):
+					out.append(self.hand("slot", q, 0.0, s.get("def").get("produces"), {"flavor": q.get("flavor"), "crispy": q.get("crispy")}, q.get("x"), q.get("y")))
+	return out
+
+func serverJob(fast = null):
+	var food = self.serverFood()
+	var _t3 = func(at = null):
+		var _t2 = func(s, _p1):
+			return G.eq(s.get("aim").get("at"), at)
+		return G.some(self.trips, _t2)
+	var busy = _t3
+	var _t5 = func(c, _p4):
+		return (c.get("state") == "waiting")
+	var _t6 = func(a, b):
+		return (a.get("frac") - b.get("frac"))
+	var people = G.sort(G.filter(self.customers, _t5), _t6)
+	for c_2 in people:
+		if G.t(busy.call(c_2)):
+			continue
+		for h in food:
+			var _t8 = func(o, _p7):
+				return ((o.get("kind") == "customer") and G.eq(o.get("at"), c_2))
+			var q = G.find(self.targets(h), _t8)
+			if G.t(q):
+				return {"load": h, "aim": q}
+	if (not G.t(fast)):
+		return null
+	var main = CONFIG.shop().get("main")
+	var _t11 = func(h_2 = null, p = null):
+		var _t10 = func(o_2, _p9):
+			return ((o_2.get("kind") == "plate") and G.eq(o_2.get("at"), p))
+		var q_2 = (G.find(self.targets(h_2), _t10) if G.t(h_2) else h_2)
+		return ({"load": h_2, "aim": q_2} if G.t(q_2) else null)
+	var onto = _t11
+	var orders = []
+	for c_3 in people:
+		for o_3 in c_3.get("order"):
+			if ((not G.t(o_3.get("done"))) and G.eq(o_3.get("id"), main)):
+				orders.append(o_3)
+	for p_2 in self.plates:
+		var d = p_2.get("dish")
+		if ((not G.t(d)) or (not G.eq(d.get("id"), main))):
+			continue
+		var _t15 = func(o_4, _p12):
+			var _t14 = func(k, _p13):
+				return G.includes(o_4.get("tops"), k)
+			return ((not G.t(d.get("tops"))) if (not G.t(d.get("tops"))) else (G.every(d.get("tops"), _t14) if G.t(o_4.get("tops")) else o_4.get("tops")))
+		var i = G.findIndex(orders, _t15)
+		if (i < 0.0):
+			continue
+		var o_5 = G.i(orders, i)
+		G.splice(orders, i, 1.0)
+		if (G.t(d.get("grab")) or G.t(busy.call(p_2))):
+			continue
+		var h_3 = null
+		if (not G.t(p_2.get("ready"))):
+			var _t17 = func(f, _p16):
+				return (f.get("item") == "patty")
+			h_3 = G.find(food, _t17)
+		else:
+			if G.t(d.get("tops")):
+				var _t19 = func(k_2, _p18):
+					return (not G.includes(d.get("tops"), k_2))
+				h_3 = self.serverBin(G.find(o_5.get("tops"), _t19))
+		var job = onto.call(h_3, p_2)
+		if G.t(job):
+			return job
+	var _t21 = func(p_3, _p20):
+		return ((not G.t(p_3.get("dish"))) and (not G.t(busy.call(p_3))))
+	var empty = G.find(self.plates, _t21)
+	var _t23 = func(p_4, _p22):
+		return (busy.call(p_4) if (not G.t(p_4.get("dish"))) else (not G.t(p_4.get("dish"))))
+	if ((not G.t(empty)) or (G.n(G.filter(self.plates, _t23)) >= G.n(orders))):
+		return null
+	if (main != "burger"):
+		var _t25 = func(f_2, _p24):
+			return (G.eq(f_2.get("item"), main) and (f_2.get("from") != "plate"))
+		return onto.call(G.find(food, _t25), empty)
+	var _t27 = func(f_3, _p26):
+		return (f_3.get("item") == "patty")
+	return (onto.call(self.serverBin("bun"), empty) if G.some(food, _t27) else null)
+
+func serverBin(id = null):
+	if (not G.t(id)):
+		return null
+	for s in self.stations:
+		if ((not G.t(s.get("active"))) or (s.get("def").get("kind") != "source")):
+			continue
+		var d = s.get("def")
+		var _t2 = func(k, _p1):
+			return G.eq(k.get("id"), id)
+		var _t4 = func(k_2, _p3):
+			return G.eq(k_2.get("id"), id)
+		var b = (G.find(s.get("bins"), _t2) if G.t(G.find(s.get("bins"), _t4)) else (s.binAt((d.get("x") + 20.0), (d.get("y") + 40.0)) if G.eq(d.get("gives"), id) else null))
+		if G.t(b):
+			return self.hand("bin", s, 0.0, b.get("id"), {}, (b.get("x") + (b.get("w") / 2.0)), (b.get("y") + (b.get("h") / 2.0)))
+	return null
 
 func drawHands(ctx = null, t = null, plain = null):
 	if plain == null: plain = false
@@ -543,7 +714,7 @@ func drawHands(ctx = null, t = null, plain = null):
 			for q in self.targets(h):
 				var hit = (G.eq(on.get("at"), q.get("at")) if G.t(on) else on)
 				var p = (4.0 if G.t(hit) else (1.5 * sin((t * 7.0))))
-				var _t1 = q.get("r")
+				var _t1 = CONFIG.liftRect(q.get("r"))
 				var x = G.at(_t1, 0)
 				var y = G.at(_t1, 1)
 				var w = G.at(_t1, 2)
@@ -568,16 +739,18 @@ func drawHands(ctx = null, t = null, plain = null):
 		var k_2 = ((h_2.get("back") * h_2.get("back")) if G.t(h_2.get("back")) else 0.0)
 		var x_2 = (h_2.get("x") + ((h_2.get("hx") - h_2.get("x")) * k_2))
 		var y_2 = ((h_2.get("y") - (18.0 * (1.0 - k_2))) + ((h_2.get("hy") - h_2.get("y")) * k_2))
-		if G.includes(CONFIG.TOPPINGS, h_2.get("item")):
-			Sprites.Art_topping(ctx, h_2.get("item"), x_2, y_2, 1.7)
-		else:
-			if (h_2.get("item") == "soda"):
-				Sprites.Art_food(ctx, "soda", x_2, (y_2 - 12.0), 0.8, {"flavor": h_2.get("opts").get("flavor")})
+		var _t2 = func():
+			if G.includes(CONFIG.TOPPINGS, h_2.get("item")):
+				Sprites.Art_topping(ctx, h_2.get("item"), x_2, y_2, 1.7)
 			else:
-				if (h_2.get("from") == "plate"):
-					Sprites.Art_food(ctx, h_2.get("item"), x_2, y_2, 0.9, {"patty": (h_2.get("opts").get("patty") if (h_2.get("item") == "burger") else null), "crispy": h_2.get("opts").get("crispy"), "tops": h_2.get("opts").get("tops")})
+				if (h_2.get("item") == "soda"):
+					Sprites.Art_food(ctx, "soda", x_2, (y_2 - 12.0), 0.8, {"flavor": h_2.get("opts").get("flavor")})
 				else:
-					Sprites.Art_food(ctx, h_2.get("item"), x_2, y_2, 0.9, {"tops": ([] if G.t(CONFIG.customOrders()) else null), "cook": 1.0, "burnt": ((h_2.get("from") == "warmer") and (G.i(h_2.get("box").get("items"), h_2.get("i")).get("state") == "ruined"))})
+					if (h_2.get("from") == "plate"):
+						Sprites.Art_food(ctx, h_2.get("item"), x_2, y_2, 0.9, {"patty": (h_2.get("opts").get("patty") if (h_2.get("item") == "burger") else null), "crispy": h_2.get("opts").get("crispy"), "tops": h_2.get("opts").get("tops")})
+					else:
+						Sprites.Art_food(ctx, h_2.get("item"), x_2, y_2, 0.9, {"tops": ([] if G.t(CONFIG.customOrders()) else null), "cook": 1.0, "burnt": ((h_2.get("from") == "warmer") and (G.i(h_2.get("box").get("items"), h_2.get("i")).get("state") == "ruined"))})
+		CONFIG.at(ctx, x_2, y_2, _t2)
 
 func deliverToPlate(item = null, opts = null):
 	for p in self.plates:
@@ -760,50 +933,47 @@ func draw(ctx = null, t = null, _p1 = null):
 	Eggs.drawBack(ctx, t, self)
 	Secrets.drawThing(ctx, "bottle")
 	Boosts.drawRain(ctx, t, self)
+	var hang = ((CONFIG.barEnd() - CONFIG.BAR) + (CONFIG.VIEW.get("y") * 0.09))
+	ctx.save()
+	ctx.translate(0.0, hang)
 	Shift.decor(ctx, t, night)
-	var _t3 = func(c, _p2):
-		return G.m(c, "draw", [ctx, t])
-	G.forEach(self.customers, _t3)
-	Sprites.Art_counter(ctx, 258.0, 120.0)
-	Sprites.Art_floor(ctx, 378.0)
-	var _t5 = func(c_2, _p4):
-		return Sprites.shadow(ctx, (c_2.get("x") + 16.0), 262.0, 50.0, 9.0, 0.3)
-	G.forEach(self.customers, _t5)
-	var _t7 = func(p, _p6):
-		return G.m(p, "draw", [ctx, t, self])
-	G.forEach(self.plates, _t7)
-	var _t9 = func(r, _p8):
-		return G.m(r, "draw", [ctx, t, self])
-	G.forEach(self.racks, _t9)
-	G.m(self.warmer, "draw", [ctx, t, self])
-	var _t11 = func(s, _p10):
-		G.m(s, "draw", [ctx, t, self])
-		if (not G.t(s.get("active"))):
-			var d = s.get("def")
-			Art.panel(ctx, d.get("x"), d.get("y"), d.get("w"), d.get("h"), 18.0, "rgba(40,50,70,.72)", null)
-			var unlock = 2.0
-			while ((unlock < 20.0) and (not G.includes(CONFIG.menuFor(unlock), ("burger" if (d.get("produces") == "patty") else d.get("produces"))))):
-				unlock += 1.0
-			Sprites.Art_text(ctx, ("LEVEL " + G.s(unlock)), (d.get("x") + (d.get("w") / 2.0)), (d.get("y") + (d.get("h") / 2.0)), 20.0, "#ffffff70")
-	G.forEach(self.stations, _t11)
-	Sprites.tag(ctx, CONFIG.keeper(), (self.warmer.get("x") + (self.warmer.get("w") / 2.0)), ((self.warmer.get("y") + self.warmer.get("h")) - 21.0), ("#2a9cf0" if G.t(CONFIG.coldBox()) else "#ff7a1a"), true)
-	var _t13 = func(c_3, _p12):
-		return c_3.drawName(ctx)
-	G.forEach(self.customers, _t13)
-	Shift.flies(ctx, t)
-	Sprites.Art_lighting(ctx, (self.fever > 0.0))
-	Neon.sunset(ctx, (dusk * (1.0 - night)))
-	Neon.glow(ctx, t, night)
+	ctx.restore()
+	var _t4 = func(c, _p2):
+		var _t3 = func():
+			return G.m(c, "draw", [ctx, t])
+		return CONFIG.at(ctx, c.get("x"), CONFIG.DESK, _t3)
+	G.forEach(self.customers, _t4)
+	var _t5 = func():
+		return self.drawKitchen(ctx, t)
+	CONFIG.desk(ctx, _t5)
+	var _t8 = func(c_2, _p6):
+		var _t7 = func():
+			return c_2.drawName(ctx)
+		return CONFIG.at(ctx, c_2.get("x"), CONFIG.DESK, _t7)
+	G.forEach(self.customers, _t8)
+	var _t9 = func():
+		Shift.flies(ctx, t)
+		Sprites.Art_lighting(ctx, (self.fever > 0.0))
+		Neon.sunset(ctx, (dusk * (1.0 - night)))
+		Neon.glow(ctx, t, night)
+	CONFIG.desk(ctx, _t9)
+	ctx.save()
+	ctx.translate(0.0, hang)
 	Neon.bulbs(ctx, t, night)
+	ctx.restore()
 	Secrets.drawThing(ctx, "star")
 	Eggs.drawFront(ctx, t)
 	if G.t(self.gull):
-		G.m(self.gull, "draw", [ctx, t])
+		var _t10 = func():
+			return G.m(self.gull, "draw", [ctx, t])
+		CONFIG.at(ctx, self.gull.get("x"), self.gull.get("y"), _t10)
 	self.drawHands(ctx, t)
 	FX.draw(ctx)
-	var _t15 = func(c_4, _p14):
-		return c_4.drawSays(ctx)
-	G.forEach(self.customers, _t15)
+	var _t13 = func(c_3, _p11):
+		var _t12 = func():
+			return c_3.drawSays(ctx)
+		return CONFIG.at(ctx, c_3.get("x"), CONFIG.DESK, _t12)
+	G.forEach(self.customers, _t13)
 	if (self.fever > 0.0):
 		ctx.save()
 		ctx.lineWidth = 4.0
@@ -812,4 +982,29 @@ func draw(ctx = null, t = null, _p1 = null):
 		ctx.shadowBlur = (14.0 + (sin((t * 10.0)) * 6.0))
 		ctx.strokeRect((2.0 - CONFIG.VIEW.get("x")), (2.0 - CONFIG.VIEW.get("y")), ((W - 4.0) + (2.0 * CONFIG.VIEW.get("x"))), ((H - 4.0) + (2.0 * CONFIG.VIEW.get("y"))))
 		ctx.restore()
+
+func drawKitchen(ctx = null, t = null):
+	Sprites.Art_counter(ctx, 258.0, 120.0)
+	Sprites.Art_floor(ctx, 378.0)
+	var _t2 = func(c, _p1):
+		return Sprites.shadow(ctx, (c.get("x") + 16.0), 262.0, 50.0, 9.0, 0.3)
+	G.forEach(self.customers, _t2)
+	var _t4 = func(p, _p3):
+		return G.m(p, "draw", [ctx, t, self])
+	G.forEach(self.plates, _t4)
+	var _t6 = func(r, _p5):
+		return G.m(r, "draw", [ctx, t, self])
+	G.forEach(self.racks, _t6)
+	G.m(self.warmer, "draw", [ctx, t, self])
+	var _t8 = func(s, _p7):
+		G.m(s, "draw", [ctx, t, self])
+		if (not G.t(s.get("active"))):
+			var d = s.get("def")
+			Art.panel(ctx, d.get("x"), d.get("y"), d.get("w"), d.get("h"), 18.0, "rgba(40,50,70,.72)", null)
+			var unlock = 2.0
+			while ((unlock < 20.0) and (not G.includes(CONFIG.menuFor(unlock), ("burger" if (d.get("produces") == "patty") else d.get("produces"))))):
+				unlock += 1.0
+			Sprites.Art_text(ctx, ("LEVEL " + G.s(unlock)), (d.get("x") + (d.get("w") / 2.0)), (d.get("y") + (d.get("h") / 2.0)), 20.0, "#ffffff70")
+	G.forEach(self.stations, _t8)
+	Sprites.tag(ctx, CONFIG.keeper(), (self.warmer.get("x") + (self.warmer.get("w") / 2.0)), ((self.warmer.get("y") + self.warmer.get("h")) - 21.0), ("#2a9cf0" if G.t(CONFIG.coldBox()) else "#ff7a1a"), true)
 

@@ -87,17 +87,17 @@ class SourceStation(def: Obj) : Entity() {
                 }
             } else {
                 val k: Double = minOf(1.25, (num(c["w"]) / 80.0))
-                arr(arr(-14.0, 22.0), arr(14.0, 26.0), arr(0.0, 40.0), arr(-12.0, 50.0), arr(14.0, 52.0)).forEach { _t423, _ ->
-                    val _t424 = (_t423 as Arr)
-                    val ox: Double = _t424.d(0)
-                    val oy: Double = _t424.d(1)
+                arr(arr(-14.0, 22.0), arr(14.0, 26.0), arr(0.0, 40.0), arr(-12.0, 50.0), arr(14.0, 52.0)).forEach { _t435, _ ->
+                    val _t436 = (_t435 as Arr)
+                    val ox: Double = _t436.d(0)
+                    val oy: Double = _t436.d(1)
                     Sprites.Art_topping(ctx, c.s("id"), (mx + (ox * k)), (cy + (oy * (ch / 90.0))), (k * 0.95))
                 }
             }
         }
         for (_c in comps) {
             val c = (_c as Obj)
-            Sprites.Art_text(ctx, (if ((c.s("id") == "bun")) "BUNS" else (obj("sourcream" to "SOUR CREAM", "pinkglaze" to "PINK GLAZE", "chocsauce" to "CHOC SAUCE", "chillioil" to "CHILLI OIL", "bbqsauce" to "BBQ SAUCE")[c.s("id")] as String?).let { _t428 -> if (truthy(_t428)) _t428!! else c.s("id").uppercase() }), (num(c["x"]) + (num(c["w"]) / 2.0)), ((ty + th) - 13.0), 11.0, "#ffffff", "center", 6.0)
+            Sprites.Art_text(ctx, (if ((c.s("id") == "bun")) "BUNS" else (obj("sourcream" to "SOUR CREAM", "pinkglaze" to "PINK GLAZE", "chocsauce" to "CHOC SAUCE", "chillioil" to "CHILLI OIL", "bbqsauce" to "BBQ SAUCE")[c.s("id")] as String?).let { _t440 -> if (truthy(_t440)) _t440!! else c.s("id").uppercase() }), (num(c["x"]) + (num(c["w"]) / 2.0)), ((ty + th) - 13.0), 11.0, "#ffffff", "center", 6.0)
         }
         for (_i in 1 until upTo(comps.len)) {
             val i = _i.toDouble()
@@ -143,7 +143,7 @@ class SourceStation(def: Obj) : Entity() {
         }
         this.bins!!.forEach { _b, _ ->
             val b = (_b as Obj)
-            label((Sprites.NAMES[b.s("id")] as String?).let { _t432 -> if (truthy(_t432)) _t432!! else b.s("id").uppercase() }, (num(b["x"]) + (num(b["w"]) / 2.0)))
+            label((Sprites.NAMES[b.s("id")] as String?).let { _t444 -> if (truthy(_t444)) _t444!! else b.s("id").uppercase() }, (num(b["x"]) + (num(b["w"]) / 2.0)))
         }
         return null
     }

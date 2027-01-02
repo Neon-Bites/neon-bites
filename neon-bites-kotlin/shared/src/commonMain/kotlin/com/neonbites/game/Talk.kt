@@ -56,7 +56,7 @@ object Talk {
     }
 
     fun need(): Double {
-        return (obj("easy" to 3.0, "normal" to 4.0, "hard" to 5.0)[Save.data.s("difficulty")] as Double?).let { _t222 -> if (truthy(_t222)) num(_t222) else 4.0 }
+        return (obj("easy" to 3.0, "normal" to 4.0, "hard" to 5.0)[Save.data.s("difficulty")] as Double?).let { _t230 -> if (truthy(_t230)) num(_t230) else 4.0 }
     }
 
     fun fit(c: Entity?, line: String?): String? {
@@ -69,9 +69,9 @@ object Talk {
             val o = (_o as Obj)
             ((o["id"] as String?) == "soda")
         }) {
-            return (Talk.THIRSTY[str(line)] as String?).let { _t223 -> if (truthy(_t223)) _t223 else line }
+            return (Talk.THIRSTY[str(line)] as String?).let { _t231 -> if (truthy(_t231)) _t231 else line }
         }
-        return ((((Talk.COOL[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[str(line)] as String?)).let { _t224 -> if (truthy(_t224)) _t224 else line }
+        return ((((Talk.COOL[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[str(line)] as String?)).let { _t232 -> if (truthy(_t232)) _t232 else line }
     }
 
     fun pick(list: Arr): String? {
@@ -122,7 +122,9 @@ object Talk {
         }
         val k: Double = minOf(1.0, (num(c.wordT) / 0.12), maxOf(0.1, (c.wordAge / 0.12)))
         val w: Double = minOf(188.0, (GUI.width(ctx, c.word!!, 14.5) + 24.0))
-        val x: Double = maxOf((((w / 2.0) + 4.0) - num(CONFIG.VIEW["x"])), minOf((((CONFIG.W + num(CONFIG.VIEW["x"])) - (w / 2.0)) - 4.0), num(c.x)))
+        val z: Double = CONFIG.folkZoom()
+        val half: Double = ((w / 2.0) + (4.0 / z))
+        val x: Double = (num(c.x) + maxOf((half - ((num(c.x) + num(CONFIG.VIEW["x"])) / z)), minOf(((((CONFIG.W + num(CONFIG.VIEW["x"])) - num(c.x)) / z) - half), 0.0)))
         val y: Double = 251.0
         ctx.save()
         ctx.translate(x, y)
@@ -228,9 +230,10 @@ object Talk {
                 continue
             }
             val R: Obj = Talk.rects(c)
+            val px: Double = (num(c.x) + ((num(x) - num(c.x)) / CONFIG.folkZoom()))
             val on: (Arr) -> Boolean = { r_: Arr ->
                 var r: Arr = r_
-                ((((num(x) >= (r.d(0) - 1.0)) && (num(x) <= ((r.d(0) + r.d(2)) + 1.0))) && (num(y) >= (r.d(1) - 8.0))) && (num(y) <= ((r.d(1) + r.d(3)) + 14.0)))
+                ((((px >= (r.d(0) - 1.0)) && (px <= ((r.d(0) + r.d(2)) + 1.0))) && (num(y) >= (r.d(1) - 8.0))) && (num(y) <= ((r.d(1) + r.d(3)) + 14.0)))
             }
             if (on(R.a("pay"))) {
                 Talk.nagging(game, c)

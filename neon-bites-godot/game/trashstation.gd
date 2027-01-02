@@ -28,10 +28,10 @@ var width
 var height
 var active
 var no
+var t
 var patience
 var maxPatience
 var introT
-var t
 var customers
 var shown
 var def

@@ -6,6 +6,7 @@ static var buttons
 static var openT
 static var mouse
 static var press
+static var WIDE
 static var SL
 static var slide
 static var awardTab
@@ -30,11 +31,12 @@ static func setup():
 	openT = 0.0
 	mouse = null
 	press = null
+	WIDE = {"welcome": 1.3, "tutdone": 1.3, "settings": 1.34, "confirmReset": 1.34, "confirmQuit": 1.34, "code": 1.34, "levels": 1.22, "title": 1.05}
 	SL = {"x": 306.0, "w": 288.0, "music": 222.0, "sound": 332.0}
 	slide = ""
 	awardTab = 0.0
 	page = 0.0
-	UPG_ICONS = {"speed": "bolt", "plates": "plate", "value": "coin", "refill": "soda", "patience": "heart", "tips": "jar", "nonstick": "pan", "fever": "flame", "keepwarm": "clock", "autobin": "trash", "pay": "happy"}
+	UPG_ICONS = {"speed": "bolt", "server": "main", "plates": "plate", "value": "coin", "refill": "soda", "patience": "heart", "tips": "jar", "nonstick": "pan", "fever": "flame", "keepwarm": "clock", "autobin": "trash", "pay": "happy"}
 	mapX = 0.0
 	mapY = 0.0
 	mapZ = 1.0
@@ -56,6 +58,22 @@ static func btn(x = null, y = null, w = null, h = null, label = null, onTap = nu
 	if opts == null: opts = {}
 	buttons.append(G.merged([{"x": x, "y": y, "w": w, "h": h, "label": label, "onTap": onTap, "color": color}, opts]))
 
+static func barBtn(right = null, w = null, label = null, onTap = null, opts = null):
+	var z = CONFIG.barZoom()
+	btn((CONFIG.W - (right * z)), CONFIG.lift(7.0), (w * z), (40.0 * z), label, onTap, "#ff5a4a", opts)
+
+static func zoom():
+	if G.includes(["map", "playing", "tutorial", "loading"], App.screen):
+		return 1.0
+	var most = (1.05 if ((App.screen == "levels") and (Save.data.get("unlocked") > 10.0)) else (G.i(WIDE, App.screen) if G.t(G.i(WIDE, App.screen)) else 1.03))
+	return min((1.0 + (CONFIG.VIEW.get("y") * 0.004)), most)
+
+static func px(x = null):
+	return ((CONFIG.W / 2.0) + ((x - (CONFIG.W / 2.0)) / float(zoom())))
+
+static func py(y = null):
+	return ((CONFIG.H / 2.0) + ((y - (CONFIG.H / 2.0)) / float(zoom())))
+
 static func render(ctx = null, app = null, t = null):
 	var POP = ["levels", "upgrades", "regulars", "reviews", "code", "book", "cheats", "shop", "styles", "awards", "daily", "missions", "settings", "paused", "howto", "confirmReset", "confirmQuit", "results", "welcome", "tutdone"]
 	var age_2 = (max(0.0, (G.now() - openT)) / 1000.0)
@@ -63,6 +81,11 @@ static func render(ctx = null, app = null, t = null):
 	if G.includes(POP, App.screen):
 		GUI.tint(ctx)
 	ctx.save()
+	var z = zoom()
+	if (z > 1.0):
+		ctx.translate((CONFIG.W / 2.0), (CONFIG.H / 2.0))
+		ctx.scale(z, z)
+		ctx.translate(((-CONFIG.W) / 2.0), ((-CONFIG.H) / 2.0))
 	if (G.includes(POP, App.screen) and (age_2 < 0.3)):
 		var k = ((age_2 / 0.3) - 1.0)
 		var s = (0.8 + (0.2 * ((1.0 + (((2.7 * k) * k) * k)) + ((1.7 * k) * k))))
@@ -89,6 +112,7 @@ static func render(ctx = null, app = null, t = null):
 
 static func drawButtons(ctx = null, t = null):
 	var now = G.now()
+	var mouse_2 = ([px(G.i(mouse, 0.0)), py(G.i(mouse, 1.0))] if G.t(mouse) else mouse)
 	var _t1 = func(b = null, p = null):
 		return ((G.i(p, 1.0) <= (b.get("y") + b.get("h"))) if (((G.t(p) and (G.i(p, 0.0) >= b.get("x"))) and (G.i(p, 0.0) <= (b.get("x") + b.get("w")))) and (G.i(p, 1.0) >= b.get("y"))) else ((G.i(p, 1.0) >= b.get("y")) if ((G.t(p) and (G.i(p, 0.0) >= b.get("x"))) and (G.i(p, 0.0) <= (b.get("x") + b.get("w")))) else ((G.i(p, 0.0) <= (b.get("x") + b.get("w"))) if (G.t(p) and (G.i(p, 0.0) >= b.get("x"))) else ((G.i(p, 0.0) >= b.get("x")) if G.t(p) else p))))
 	var over = _t1
@@ -97,7 +121,7 @@ static func drawButtons(ctx = null, t = null):
 			drawArrow(ctx, b_2)
 			continue
 		var squash = (over.call(b_2, press) if (G.t(press) and ((now - G.i(press, 2.0)) < 130.0)) else (((now - G.i(press, 2.0)) < 130.0) if G.t(press) else press))
-		var hot = (over.call(b_2, mouse) if (not G.t(b_2.get("disabled"))) else (not G.t(b_2.get("disabled"))))
+		var hot = (over.call(b_2, mouse_2) if (not G.t(b_2.get("disabled"))) else (not G.t(b_2.get("disabled"))))
 		var k = (0.92 if G.t(squash) else (1.035 if G.t(hot) else ((1.0 + (0.02 * sin((t * 4.0)))) if G.t(b_2.get("pulse")) else 1.0)))
 		ctx.save()
 		ctx.translate((b_2.get("x") + (b_2.get("w") / 2.0)), (b_2.get("y") + (b_2.get("h") / 2.0)))
@@ -171,8 +195,15 @@ static func drawArrow(ctx = null, b = null):
 	ctx.restore()
 
 static func hud(ctx = null, g = null, t = null):
+	var z = CONFIG.barZoom()
+	ctx.save()
+	ctx.translate(0.0, (-CONFIG.VIEW.get("y")))
+	ctx.scale(z, z)
+	drawBar(ctx, g, t, (CONFIG.W / float(z)))
+	ctx.restore()
+
+static func drawBar(ctx = null, g = null, t = null, W = null):
 	var V = CONFIG.VIEW
-	var W = CONFIG.W
 	var row = 27.0
 	var ex = ((V.get("x") + 30.0) if (V.get("x") > 0.0) else 0.0)
 	var _t1 = func(d = null, y = null, h = null, r = null):
@@ -395,7 +426,7 @@ static func build(app = null, _p1 = null):
 	elif _t2 == "tutorial":
 		var _t33 = func():
 			return Tutorial.skip()
-		btn((W - 66.0), 7.0, 56.0, 40.0, "SKIP", _t33, "#ff5a4a", {"size": 16.0})
+		barBtn(66.0, 56.0, "SKIP", _t33, {"size": (16.0 * CONFIG.barZoom())})
 	elif _t2 == "tutdone":
 		var _t34 = func():
 			return App.loadLevel(Save.data.get("unlocked"))
@@ -513,7 +544,7 @@ static func build(app = null, _p1 = null):
 	elif _t2 == "playing":
 		var _t59 = func():
 			return App.go("paused")
-		btn((W - 60.0), 7.0, 48.0, 40.0, "", _t59, "#ff5a4a", {"icon": "pause"})
+		barBtn(60.0, 48.0, "", _t59, {"icon": "pause"})
 	elif _t2 == "paused":
 		var _t60 = func():
 			return App.go("playing")
@@ -601,7 +632,7 @@ static func build(app = null, _p1 = null):
 				Save.setUpg(key, (lvl + 1.0))
 				Sfx.play("cash")
 				build(App)
-			btn(((x_4 + w_2) - 124.0), (y_5 + 50.0), 116.0, 35.0, GUI.num(cost), _t79, C.get("green"), {"disabled": (Save.data.get("coins") < cost), "size": 20.0, "icon": "coin", "alert": (Save.data.get("coins") >= cost)})
+			btn(((x_4 + w_2) - 122.0), (y_5 + 40.0), 114.0, 30.0, GUI.num(cost), _t79, C.get("green"), {"disabled": (Save.data.get("coins") < cost), "size": 20.0, "icon": "coin", "alert": (Save.data.get("coins") >= cost)})
 		G.forEach(CONFIG.shopUpgrades(), _t80)
 		var _t81 = func():
 			return (App.go("results") if (G.t(App.game) and G.t(App.game.get("over"))) else App.go("title"))
@@ -668,7 +699,7 @@ static func drawSettings(ctx = null, TX = null):
 		ctx.stroke()
 
 static func upgSpot(i = null):
-	return [(42.0 + (fmod(i, 3.0) * 296.0)), (74.0 + (floor((i / 3.0)) * 95.0)), 286.0]
+	return [(42.0 + ((1.0 if (i == 12.0) else fmod(i, 3.0)) * 296.0)), (73.0 + (floor((i / 3.0)) * 77.0)), 286.0]
 
 static func drawLevel(ctx = null, b = null):
 	GUI.Art_button(ctx, b.get("x"), b.get("y"), b.get("w"), b.get("h"), "", 10.0, b.get("color"), b.get("disabled"))
@@ -690,21 +721,32 @@ static func drawScreen(ctx = null, app = null, t = null):
 	var age_2 = age
 	var TX = "#6a3410"
 	var left = 300.0
-	var _t1 = func():
-		return GUI.chip(ctx, (W - 176.0), 12.0, 156.0, "coin", GUI.num(Save.data.get("coins")))
-	var coins = _t1
-	var _t2 = App.screen
-	if _t2 == "title":
+	var _t1 = func(f = null):
+		var z = zoom()
+		ctx.save()
+		ctx.translate((W / 2.0), (CONFIG.H / 2.0))
+		ctx.scale((1.0 / float(z)), (1.0 / float(z)))
+		ctx.translate(((-W) / 2.0), (((-CONFIG.H) / 2.0) - CONFIG.VIEW.get("y")))
+		G.c(f, [])
+		ctx.restore()
+	var corner = _t1
+	var _t3 = func():
+		var _t2 = func():
+			return GUI.chip(ctx, (W - 176.0), 12.0, 156.0, "coin", GUI.num(Save.data.get("coins")))
+		return corner.call(_t2)
+	var coins = _t3
+	var _t4 = App.screen
+	if _t4 == "title":
 		var sh = CONFIG.shop()
 		var d = CONFIG.diff()
 		Eggs.drawBall(ctx)
 		GUI.logo(ctx, left, (104.0 + (sin((t * 1.6)) * 4.0)), t)
 		var w = max(300.0, (GUI.width(ctx, G.toUpperCase(sh.get("name")), 30.0) + 70.0), (GUI.width(ctx, sh.get("tagline"), 18.0, 600.0) + 50.0))
-		var _t3 = func():
+		var _t5 = func():
 			Art.rr(ctx, (left - (w / 2.0)), 268.0, w, 74.0, 18.0)
 			ctx.fillStyle = "#c9661c"
 			ctx.fill()
-		GUI.shade(ctx, 8.0, 4.0, _t3)
+		GUI.shade(ctx, 8.0, 4.0, _t5)
 		Art.rr(ctx, (left - (w / 2.0)), 268.0, w, 74.0, 18.0)
 		ctx.fillStyle = SkinArt.lin(ctx, 0.0, 268.0, 0.0, 342.0, [[0.0, "#ffc65c"], [1.0, "#e67818"]])
 		ctx.fill()
@@ -716,9 +758,9 @@ static func drawScreen(ctx = null, app = null, t = null):
 		ctx.fill()
 		Sprites.Art_text(ctx, G.toUpperCase(sh.get("name")), left, 293.0, 27.0, "#ffffff", "center", 7.0, 900.0)
 		Sprites.Art_text(ctx, sh.get("tagline"), left, 326.0, 17.5, "#5a2408", "center", 0.0, 600.0)
-		for _t4 in [[(left - 50.0), 70.0], [(left + 88.0), 40.0]]:
-			var x = G.at(_t4, 0)
-			var rx = G.at(_t4, 1)
+		for _t6 in [[(left - 50.0), 70.0], [(left + 88.0), 40.0]]:
+			var x = G.at(_t6, 0)
+			var rx = G.at(_t6, 1)
 			ctx.beginPath()
 			ctx.ellipse(x, 456.0, rx, 12.0, 0.0, 0.0, 7.0)
 			ctx.fillStyle = "rgba(90,50,10,.28)"
@@ -727,14 +769,16 @@ static func drawScreen(ctx = null, app = null, t = null):
 		Sprites.Art_food(ctx, "soda", (left + 88.0), 430.0, 1.1)
 		Reviews.drawPill(ctx, left, 353.0)
 		coins.call()
-		var _t5 = func(a, b):
-			return (a + b)
-		GUI.chip(ctx, (W - 304.0), 12.0, 112.0, "star", G.reduce(G.o_values(Save.data.get("stars")), _t5, 0.0))
-		var _t6 = func():
+		var _t8 = func():
+			var _t7 = func(a, b):
+				return (a + b)
+			return GUI.chip(ctx, (W - 304.0), 12.0, 112.0, "star", G.reduce(G.o_values(Save.data.get("stars")), _t7, 0.0))
+		corner.call(_t8)
+		var _t9 = func():
 			Art.rr(ctx, 600.0, 278.0, 300.0, 112.0, 20.0)
 			ctx.fillStyle = "#c9661c"
 			ctx.fill()
-		GUI.shade(ctx, 8.0, 4.0, _t6)
+		GUI.shade(ctx, 8.0, 4.0, _t9)
 		Art.rr(ctx, 600.0, 278.0, 300.0, 112.0, 20.0)
 		ctx.fillStyle = SkinArt.lin(ctx, 0.0, 278.0, 0.0, 390.0, [[0.0, "#ffc65c"], [1.0, "#e67818"]])
 		ctx.fill()
@@ -744,66 +788,66 @@ static func drawScreen(ctx = null, app = null, t = null):
 		Sprites.Art_text(ctx, "DIFFICULTY", 750.0, 296.0, 17.0, "#ffffff", "center", 5.0, 900.0)
 		Sprites.Art_text(ctx, (G.s(d.get("customers")) + " customers · " + G.s(((G.s(d.get("toppings")) + " toppings · " + G.s(d.get("flavors")) + " drinks") if G.t(d.get("toppings")) else "no toppings · 1 drink"))), 750.0, 362.0, 15.0, "#5a2408", "center", 0.0, 600.0)
 		Sprites.Art_text(ctx, (("+" + G.s(floor(((d.get("pay") - 1.0) * 100.0) + 0.5)) + "% shells  ·  " + G.s(("best" if (Save.data.get("difficulty") == "hard") else "better")) + " missions") if (d.get("pay") > 1.0) else "Normal pay  ·  easy missions"), 750.0, 379.0, 15.0, "#ffffff", "center", 4.0, 900.0)
-	elif _t2 == "confirmReset":
+	elif _t4 == "confirmReset":
 		GUI.box(ctx, 250.0, 150.0, 460.0, 256.0, "START OVER?")
 		GUI.icon(ctx, "sad", (W / 2.0), 222.0, 24.0)
 		Sprites.Art_text(ctx, "This erases all your shells, shops and stars.", (W / 2.0), 272.0, 19.0, TX, "center", 0.0, 600.0)
-	elif _t2 == "confirmQuit":
+	elif _t4 == "confirmQuit":
 		GUI.box(ctx, 232.0, 150.0, 496.0, 256.0, "LEAVE THIS SHIFT?", "#2a9cf0")
 		Sprites.Art_text(ctx, "You keep the shells you earned,", (W / 2.0), 232.0, 20.0, TX, "center", 0.0, 600.0)
 		Sprites.Art_text(ctx, "but this level won't count.", (W / 2.0), 260.0, 20.0, TX, "center", 0.0, 600.0)
-	elif _t2 == "map":
+	elif _t4 == "map":
 		drawMap(ctx, t)
-	elif _t2 == "loading":
+	elif _t4 == "loading":
 		drawLoading(ctx, t)
-	elif _t2 == "welcome":
+	elif _t4 == "welcome":
 		Tutorial.drawWelcome(ctx, t, TX)
-	elif _t2 == "tutorial":
+	elif _t4 == "tutorial":
 		Tutorial.draw(ctx, t)
-	elif _t2 == "tutdone":
+	elif _t4 == "tutdone":
 		Tutorial.drawDone(ctx, t, TX)
-	elif _t2 == "settings":
+	elif _t4 == "settings":
 		drawSettings(ctx, TX)
-	elif _t2 == "daily":
+	elif _t4 == "daily":
 		Daily.draw(ctx, t, TX)
 		coins.call()
-	elif _t2 == "missions":
+	elif _t4 == "missions":
 		Missions.draw(ctx, t, TX)
 		coins.call()
-	elif _t2 == "reviews":
+	elif _t4 == "reviews":
 		Reviews.draw(ctx, t, TX)
 		coins.call()
-	elif _t2 == "code":
+	elif _t4 == "code":
 		Secrets.draw(ctx, t, TX)
 		coins.call()
-	elif _t2 == "book":
+	elif _t4 == "book":
 		Secrets.drawBook(ctx, t, TX)
 		coins.call()
-	elif _t2 == "cheats":
+	elif _t4 == "cheats":
 		Secrets.drawCheats(ctx, t, TX)
 		coins.call()
-	elif _t2 == "awards":
+	elif _t4 == "awards":
 		drawAwards(ctx, TX)
 		coins.call()
-	elif _t2 == "styles":
+	elif _t4 == "styles":
 		Styles.draw(ctx, t, TX)
 		coins.call()
-	elif _t2 == "shop":
+	elif _t4 == "shop":
 		drawShop(ctx, TX)
 		coins.call()
-	elif _t2 == "regulars":
+	elif _t4 == "regulars":
 		drawRegulars(ctx, t, TX)
 		coins.call()
-	elif _t2 == "levels":
+	elif _t4 == "levels":
 		GUI.box(ctx, 98.0, 58.0, 764.0, 374.0, "LEVELS", "#a050e8")
 		coins.call()
 		Sprites.Art_text(ctx, CONFIG.shop().get("name"), 126.0, 108.0, 20.0, TX, "left", 0.0, 900.0)
-		var _t7 = func(a_2, b_2):
+		var _t10 = func(a_2, b_2):
 			return (a_2 + b_2)
-		var got = G.reduce(G.o_values(Save.data.get("stars")), _t7, 0.0)
+		var got = G.reduce(G.o_values(Save.data.get("stars")), _t10, 0.0)
 		GUI.icon(ctx, "star", 786.0, 107.0, 13.0)
 		Sprites.Art_text(ctx, (G.s(got)), 806.0, 108.0, 20.0, TX, "left", 0.0, 900.0)
-	elif _t2 == "paused":
+	elif _t4 == "paused":
 		var g = App.game
 		GUI.box(ctx, 296.0, 72.0, 368.0, 388.0, "PAUSED", "#2a9cf0")
 		if G.t(g.get("challenge")):
@@ -812,75 +856,75 @@ static func drawScreen(ctx = null, app = null, t = null):
 		GUI.chip(ctx, 326.0, 132.0, 86.0, "levels", g.get("level"))
 		GUI.chip(ctx, 424.0, 132.0, 92.0, "clock", clock(g.get("time")))
 		GUI.chip(ctx, 528.0, 132.0, 106.0, "coin", (G.s(GUI.num(g.get("earned"))) + "/" + G.s(GUI.num(g.get("target")))))
-	elif _t2 == "howto":
+	elif _t4 == "howto":
 		GUI.box(ctx, 24.0, 36.0, 912.0, 426.0, "HOW TO PLAY", "#2a9cf0")
-		var _t9 = func(d_2, _p8):
+		var _t12 = func(d_2, _p11):
 			return ((d_2.get("kind") == "cook") and (d_2.get("id") != "drinks"))
-		var _t11 = func(d_3, _p10):
+		var _t14 = func(d_3, _p13):
 			return [d_3.get("label"), (("Tap to " + G.s(("smoke" if G.t(d_3.get("smoke")) else "start")) + ". Tap " + G.s((d_3.get("flipLabel") if G.t(d_3.get("flipLabel")) else "FLIP!")) + " halfway or it " + G.s(CONFIG.ruin().get("verb")) + ".") if (d_3.get("twist") == "flip") else ("Tap to start. Tap " + G.s((d_3.get("stirLabel") if G.t(d_3.get("stirLabel")) else "STIR!")) + " or it may " + G.s(("get stuck" if G.t(d_3.get("overLabel")) else "boil over")) + ".")), "main"]
-		var cook = G.map(G.filter(CONFIG.STATIONS, _t9), _t11)
+		var cook = G.map(G.filter(CONFIG.STATIONS, _t12), _t14)
 		var burger = (CONFIG.shop().get("main") == "burger")
 		var custom = CONFIG.customOrders()
-		var _t13 = func(_t12, i):
-			var h = G.at(_t12, 0)
-			var d_4 = G.at(_t12, 1)
-			var ic = G.at(_t12, 2)
+		var _t16 = func(_t15, i):
+			var h = G.at(_t15, 0)
+			var d_4 = G.at(_t15, 1)
+			var ic = G.at(_t15, 2)
 			var x_2 = (48.0 + (floor((i / 4.0)) * 436.0))
 			var y = (82.0 + (fmod(i, 4.0) * 90.0))
 			GUI.card(ctx, x_2, y, 428.0, 80.0)
 			badge(ctx, (x_2 + 42.0), (y + 40.0), ic)
 			Sprites.Art_text(ctx, h, (x_2 + 84.0), (y + 27.0), 21.0, "#d8560e", "left", 0.0, 900.0)
 			GUI.fit(ctx, d_4, (x_2 + 84.0), (y + 54.0), 16.5, 332.0, TX, "left", 0.0, 600.0)
-		G.forEach((cook + [(["BURGERS", "Drag a bun onto a plate, then drag a patty onto it.", "plate"] if G.t(burger) else ["PLATES", "Drag finished food onto a plate.", "plate"]), ["TOPPINGS", ("Drag exactly the toppings shown onto the food." if G.t(custom) else "Play on MEDIUM or HARD to add toppings!"), "topping"], ["DRINKS", ("Tap to pour. Drag the right flavour over." if G.t(custom) else "Tap to pour. Drag the cup to a customer."), "soda"], ["SERVE", "Drag finished food to the customer who wants it.", "happy"], [CONFIG.keeper(), ("Food goes off! Tap " + G.s(CONFIG.reheatWord()) + " once, or bin it."), "clock"], ["TRASH", "Drag food you do not want into the trash.", "trash"], ["HEAT", "Serve fast to fill it. Full = Double Tips!", "flame"]]), _t13)
-	elif _t2 == "results":
+		G.forEach((cook + [(["BURGERS", "Drag a bun onto a plate, then drag a patty onto it.", "plate"] if G.t(burger) else ["PLATES", "Drag finished food onto a plate.", "plate"]), ["TOPPINGS", ("Drag exactly the toppings shown onto the food." if G.t(custom) else "Play on MEDIUM or HARD to add toppings!"), "topping"], ["DRINKS", ("Tap to pour. Drag the right flavour over." if G.t(custom) else "Tap to pour. Drag the cup to a customer."), "soda"], ["SERVE", "Drag finished food to the customer who wants it.", "happy"], [CONFIG.keeper(), ("Food goes off! Tap " + G.s(CONFIG.reheatWord()) + " once, or bin it."), "clock"], ["TRASH", "Drag food you do not want into the trash.", "trash"], ["HEAT", "Serve fast to fill it. Full = Double Tips!", "flame"]]), _t16)
+	elif _t4 == "results":
 		drawResults(ctx, App.game, t, age_2, TX)
-	elif _t2 == "upgrades":
+	elif _t4 == "upgrades":
 		GUI.box(ctx, 24.0, 40.0, 912.0, 428.0, "UPGRADES", "#2a9cf0")
 		coins.call()
-		var _t14 = func():
+		var _t17 = func():
 			Art.rr(ctx, 24.0, 6.0, 230.0, 28.0, 14.0)
 			ctx.fillStyle = CONFIG.shop().get("color")
 			ctx.fill()
-		GUI.shade(ctx, 5.0, 2.0, _t14)
+		GUI.shade(ctx, 5.0, 2.0, _t17)
 		Art.rr(ctx, 24.0, 6.0, 230.0, 28.0, 14.0)
 		ctx.lineWidth = 3.0
 		ctx.strokeStyle = INK
 		ctx.stroke()
 		GUI.fit(ctx, (G.s(CONFIG.shop().get("name")) + " only"), 139.0, 20.5, 17.0, 208.0, "#ffffff", "center", 5.0)
-		var _t17 = func(_t15, i_2):
-			var key = G.at(_t15, 0)
-			var u = G.at(_t15, 1)
+		var _t20 = func(_t18, i_2):
+			var key = G.at(_t18, 0)
+			var u = G.at(_t18, 1)
 			var lvl = Save.upg(key)
 			var n = G.n(u.get("costs"))
-			var _t16 = upgSpot(i_2)
-			var x_3 = G.at(_t16, 0)
-			var y_2 = G.at(_t16, 1)
-			var cw = G.at(_t16, 2)
+			var _t19 = upgSpot(i_2)
+			var x_3 = G.at(_t19, 0)
+			var y_2 = G.at(_t19, 1)
+			var cw = G.at(_t19, 2)
 			var sp = (not (not G.t(u.get("key"))))
-			GUI.card(ctx, x_3, y_2, cw, 90.0, sp)
-			badge(ctx, (x_3 + 36.0), (y_2 + 34.0), ("star" if G.t(sp) else G.i(UPG_ICONS, key)))
-			GUI.fit(ctx, G.replace(u.get("name"), "★ ", ""), (x_3 + 72.0), (y_2 + 18.0), 18.0, (cw - 82.0), ("#a83a08" if G.t(sp) else "#d8560e"), "left")
-			GUI.fit(ctx, u.get("desc"), (x_3 + 72.0), (y_2 + 38.0), 14.0, (cw - 94.0), TX, "left", 0.0, 600.0)
+			GUI.card(ctx, x_3, y_2, cw, 73.0, sp)
+			badge(ctx, (x_3 + 34.0), (y_2 + 29.0), ("star" if G.t(sp) else G.i(UPG_ICONS, key)))
+			GUI.fit(ctx, G.replace(u.get("name"), "★ ", ""), (x_3 + 72.0), (y_2 + 15.0), 17.5, (cw - 82.0), ("#a83a08" if G.t(sp) else "#d8560e"), "left")
+			GUI.fit(ctx, u.get("desc"), (x_3 + 72.0), (y_2 + 31.0), 14.0, (cw - 94.0), TX, "left", 0.0, 600.0)
 			for k in range(0, G.up(n)):
 				var w_2 = min(40.0, ((138.0 - ((n - 1.0) * 4.0)) / float(n)))
-				var px = ((x_3 + 14.0) + (k * (w_2 + 4.0)))
-				Art.rr(ctx, px, (y_2 + 68.0), w_2, 13.0, 5.0)
-				ctx.fillStyle = (GUI.gloss(ctx, "#4cc832", (y_2 + 68.0), 13.0) if (k < lvl) else "#e8d3ae")
+				var px_2 = ((x_3 + 14.0) + (k * (w_2 + 4.0)))
+				Art.rr(ctx, px_2, (y_2 + 55.0), w_2, 12.0, 5.0)
+				ctx.fillStyle = (GUI.gloss(ctx, "#4cc832", (y_2 + 55.0), 13.0) if (k < lvl) else "#e8d3ae")
 				ctx.fill()
 				ctx.lineWidth = 2.0
 				ctx.strokeStyle = ("#2a7a1a" if (k < lvl) else "#c9a873")
 				ctx.stroke()
 			if (lvl >= n):
 				var mx = ((x_3 + cw) - 106.0)
-				Art.rr(ctx, mx, (y_2 + 52.0), 92.0, 31.0, 15.0)
-				ctx.fillStyle = GUI.gloss(ctx, "#ffb81e", (y_2 + 52.0), 31.0)
+				Art.rr(ctx, mx, (y_2 + 41.0), 92.0, 28.0, 14.0)
+				ctx.fillStyle = GUI.gloss(ctx, "#ffb81e", (y_2 + 41.0), 28.0)
 				ctx.fill()
 				ctx.lineWidth = 3.0
 				ctx.strokeStyle = INK
 				ctx.stroke()
-				GUI.icon(ctx, "check", (mx + 22.0), (y_2 + 67.0), 10.0)
-				Sprites.Art_text(ctx, "MAX", (mx + 58.0), (y_2 + 68.0), 19.0, "#ffffff", "center", 5.0, 900.0)
-		G.forEach(CONFIG.shopUpgrades(), _t17)
+				GUI.icon(ctx, "check", (mx + 22.0), (y_2 + 55.0), 10.0)
+				Sprites.Art_text(ctx, "MAX", (mx + 58.0), (y_2 + 56.0), 18.0, "#ffffff", "center", 5.0, 900.0)
+		G.forEach(CONFIG.shopUpgrades(), _t20)
 
 static func badge(ctx = null, x = null, y = null, name = null):
 	ctx.beginPath()
@@ -1008,15 +1052,15 @@ static func drawResults(ctx = null, g = null, t = null, age_2 = null, TX = null)
 		drawChallenge(ctx, g, 622.0, 434.0, 264.0, true)
 	if (G.t(g.get("twist")) and (G.t(g.get("twistWon")) or (not G.t(won)))):
 		var y_3 = (70.0 if G.t(won) else 92.0)
-		var px = (672.0 if G.t(won) else 622.0)
-		var pw = (886.0 - px)
-		Art.rr(ctx, px, y_3, pw, 32.0, 16.0)
+		var px_2 = (672.0 if G.t(won) else 622.0)
+		var pw = (886.0 - px_2)
+		Art.rr(ctx, px_2, y_3, pw, 32.0, 16.0)
 		ctx.fillStyle = GUI.gloss(ctx, ("#a050e8" if G.t(g.get("twistWon")) else "#b5a999"), y_3, 32.0)
 		ctx.fill()
 		ctx.lineWidth = 3.0
 		ctx.strokeStyle = GUI.INK
 		ctx.stroke()
-		GUI.fit(ctx, ((G.s(g.get("twistName")) + "  +" + G.s(CONFIG.CURRENCY) + G.s(GUI.num(g.get("twistPrize")))) if G.t(g.get("twistWon")) else (G.s(g.get("twistName")) + ": not yet!")), (px + (pw / 2.0)), (y_3 + 17.0), 17.0, (pw - 20.0), "#ffffff", "center", 4.0)
+		GUI.fit(ctx, ((G.s(g.get("twistName")) + "  +" + G.s(CONFIG.CURRENCY) + G.s(GUI.num(g.get("twistPrize")))) if G.t(g.get("twistWon")) else (G.s(g.get("twistName")) + ": not yet!")), (px_2 + (pw / 2.0)), (y_3 + 17.0), 17.0, (pw - 20.0), "#ffffff", "center", 4.0)
 	var r_2 = g.get("rating")
 	var any = G.n(g.get("ratings"))
 	GUI.card(ctx, 66.0, 318.0, 512.0, 172.0)
@@ -1625,8 +1669,9 @@ static func drawIntro(ctx = null, g = null):
 	ctx.globalAlpha = out
 	ctx.fillStyle = "rgba(60,24,4,.45)"
 	CONFIG.fill(ctx)
+	var z = (s * CONFIG.folkZoom())
 	ctx.translate((W / 2.0), 270.0)
-	ctx.scale(s, s)
+	ctx.scale(z, z)
 	ctx.translate(((-W) / 2.0), -270.0)
 	GUI.box(ctx, 270.0, 176.0, 420.0, (246.0 if G.t(g.get("challenge")) else 190.0), ("LEVEL " + G.s(g.get("level"))), "#ff4f86")
 	var _t1 = func(key, i):

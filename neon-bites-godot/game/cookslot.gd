@@ -28,10 +28,10 @@ var width
 var height
 var active
 var no
+var t
 var patience
 var maxPatience
 var introT
-var t
 var customers
 var shown
 var st
@@ -442,18 +442,22 @@ func drawArt(ctx = null, t = null):
 			Sprites.smoker(ctx, self, t, c)
 		if (((shop != "icecream") and (not (G.t(d.get("smoke")) and G.t(cooking)))) and (randf() < ((8.0 if G.t(cooking) else (12.0 if G.t(burnt) else 2.4)) * FX.live))):
 			FX.puff(self.x, (gy - 14.0), ("#4a4038" if (G.t(burnt) and (CONFIG.ruinKind() == "burn")) else "#ffffff"), 1.0, (9.0 if G.t(burnt) else 6.0), 34.0)
-	var _t2 = func(p = null, col_2 = null, r_2 = null):
+	var _t3 = func(p = null, col_2 = null, r_2 = null):
 		if r_2 == null: r_2 = self.r
-		return Art.ring(ctx, self.x, (y - (8.0 if G.t(drinks) else 6.0)), r_2, p, col_2)
-	var ring = _t2
-	var _t3 = func(s_2 = null, col_3 = null):
-		var k = (1.0 + (sin((t * 14.0)) * 0.08))
-		ctx.save()
-		ctx.translate(self.x, (y - 58.0))
-		ctx.scale(k, k)
-		GUI.Art_button(ctx, -46.0, -18.0, 92.0, 36.0, s_2, 21.0, col_3)
-		ctx.restore()
-	var prompt = _t3
+		var _t2 = func():
+			return Art.ring(ctx, self.x, (y - (8.0 if G.t(drinks) else 6.0)), r_2, p, col_2)
+		return CONFIG.keep(ctx, self.x, y, _t2)
+	var ring = _t3
+	var _t5 = func(s_2 = null, col_3 = null):
+		var _t4 = func():
+			var k = (1.0 + (sin((t * 14.0)) * 0.08))
+			ctx.save()
+			ctx.translate(self.x, (y - 58.0))
+			ctx.scale(k, k)
+			GUI.Art_button(ctx, -46.0, -18.0, 92.0, 36.0, s_2, 21.0, col_3)
+			ctx.restore()
+		CONFIG.keep(ctx, self.x, y, _t4)
+	var prompt = _t5
 	if (self.state == "cooking"):
 		ring.call(self.progress, C.get("green"))
 	if (self.state == "flip"):

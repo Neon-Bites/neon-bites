@@ -51,7 +51,7 @@ static func setup():
 	GULLS = 3.0
 	DIG = 5.0
 	bookPage = 0.0
-	CHEATS = [{"key": "burn", "name": "NEVER BURN", "icon": "pan", "desc": "Food never gets ruined", "once": false}, {"key": "cook", "name": "INSTANT COOK", "icon": "bolt", "desc": "Everything is ready in a blink", "once": false}, {"key": "calm", "name": "ENDLESS PATIENCE", "icon": "heart", "desc": "Customers wait forever", "once": false}, {"key": "money", "name": "10x MONEY", "icon": "trophy", "desc": "Every order pays ten times as much", "once": false}, {"key": "fever", "name": "ALWAYS FEVER", "icon": "flame", "desc": "Double tips all shift long", "once": false}, {"key": "time", "name": "+60 SECONDS", "icon": "clock", "desc": "Every shift lasts a minute longer", "once": false}, {"key": "polite", "name": "NO RUDE GUESTS", "icon": "happy", "desc": "Everybody pays", "once": false}, {"key": "shells", "name": "+10,000 SHELLS", "icon": "coin", "desc": "As often as you like", "once": true}, {"key": "shops", "name": "ALL RESTAURANTS", "icon": "map", "desc": "The whole town is yours", "once": true}, {"key": "upgrades", "name": "MAX UPGRADES", "icon": "upgrade", "desc": "For the restaurant you are in", "once": true}, {"key": "stars", "name": "5 STAR NAME", "icon": "star", "desc": "For the restaurant you are in", "once": true}, {"key": "boosts", "name": "FULL BOOSTS", "icon": "gift", "desc": "9 of every boost", "once": true}, {"key": "combo", "name": "ENDLESS COMBO", "icon": "bolt", "desc": "Your combo never runs out", "once": false}, {"key": "tips", "name": "TRIPLE TIPS", "icon": "coin", "desc": "Tips are three times bigger", "once": false}, {"key": "self", "name": "SELF COOKING", "icon": "pan", "desc": "Food flips and stirs itself", "once": false}, {"key": "warm", "name": "MAGIC WARMER", "icon": "flame", "desc": "Food in it never goes off", "once": false}, {"key": "nogull", "name": "NO SEAGULLS", "icon": "trash", "desc": "Your food is safe from birds", "once": false}, {"key": "crowd", "name": "BUSY BEACH", "icon": "happy", "desc": "The queue is always full", "once": false}, {"key": "small", "name": "SMALL ORDERS", "icon": "plate", "desc": "Everyone wants just one thing", "once": false}, {"key": "night", "name": "NEON ALL DAY", "icon": "star", "desc": "Neon Rush lasts the whole shift", "once": false}, {"key": "reviews", "name": "HAPPY REVIEWS", "icon": "heart", "desc": "Served customers give 5 stars", "once": false}, {"key": "dance", "name": "DANCE PARTY", "icon": "music", "desc": "Customers cannot stand still", "once": false}, {"key": "friends", "name": "BEST FRIENDS", "icon": "gift", "desc": "With all regulars of this place", "once": true}, {"key": "levels", "name": "+5 LEVELS", "icon": "levels", "desc": "For the restaurant you are in", "once": true}]
+	CHEATS = [{"key": "burn", "name": "NEVER BURN", "icon": "pan", "desc": "Food never gets ruined", "once": false}, {"key": "cook", "name": "INSTANT COOK", "icon": "bolt", "desc": "Everything is ready in a blink", "once": false}, {"key": "calm", "name": "ENDLESS PATIENCE", "icon": "heart", "desc": "Customers wait forever", "once": false}, {"key": "money", "name": "10x MONEY", "icon": "trophy", "desc": "Every order pays ten times as much", "once": false}, {"key": "fever", "name": "ALWAYS FEVER", "icon": "flame", "desc": "Double tips all shift long", "once": false}, {"key": "time", "name": "+60 SECONDS", "icon": "clock", "desc": "Every shift lasts a minute longer", "once": false}, {"key": "polite", "name": "NO RUDE GUESTS", "icon": "happy", "desc": "Everybody pays", "once": false}, {"key": "shells", "name": "+10,000 SHELLS", "icon": "coin", "desc": "As often as you like", "once": true}, {"key": "shops", "name": "ALL RESTAURANTS", "icon": "map", "desc": "The whole town is yours", "once": true}, {"key": "upgrades", "name": "MAX UPGRADES", "icon": "upgrade", "desc": "For the restaurant you are in", "once": true}, {"key": "stars", "name": "5 STAR NAME", "icon": "star", "desc": "For the restaurant you are in", "once": true}, {"key": "boosts", "name": "FULL BOOSTS", "icon": "gift", "desc": "9 of every boost", "once": true}, {"key": "server", "name": "AUTO SERVER", "icon": "main", "desc": "Dresses and serves, super fast", "once": false}, {"key": "combo", "name": "ENDLESS COMBO", "icon": "bolt", "desc": "Your combo never runs out", "once": false}, {"key": "tips", "name": "TRIPLE TIPS", "icon": "coin", "desc": "Tips are three times bigger", "once": false}, {"key": "self", "name": "SELF COOKING", "icon": "pan", "desc": "Food flips and stirs itself", "once": false}, {"key": "warm", "name": "MAGIC WARMER", "icon": "flame", "desc": "Food in it never goes off", "once": false}, {"key": "nogull", "name": "NO SEAGULLS", "icon": "trash", "desc": "Your food is safe from birds", "once": false}, {"key": "crowd", "name": "BUSY BEACH", "icon": "happy", "desc": "The queue is always full", "once": false}, {"key": "small", "name": "SMALL ORDERS", "icon": "plate", "desc": "Everyone wants just one thing", "once": false}, {"key": "night", "name": "NEON ALL DAY", "icon": "star", "desc": "Neon Rush lasts the whole shift", "once": false}, {"key": "reviews", "name": "HAPPY REVIEWS", "icon": "heart", "desc": "Served customers give 5 stars", "once": false}, {"key": "dance", "name": "DANCE PARTY", "icon": "music", "desc": "Customers cannot stand still", "once": false}, {"key": "friends", "name": "BEST FRIENDS", "icon": "gift", "desc": "With all regulars of this place", "once": true}, {"key": "levels", "name": "+5 LEVELS", "icon": "levels", "desc": "For the restaurant you are in", "once": true}]
 	said = ""
 	page = 0.0
 	KEYS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
@@ -242,6 +242,11 @@ static func drawThing(ctx = null, kind = null):
 	var q = thing
 	if (((not G.t(q)) or (not G.eq(q.get("kind"), kind))) or G.t(Save.locked)):
 		return
+	var _t1 = func():
+		return paintThing(ctx, kind, q)
+	CONFIG.at(ctx, q.get("x"), q.get("y"), _t1)
+
+static func paintThing(ctx = null, kind = null, q = null):
 	ctx.save()
 	ctx.lineJoin = "round"
 	ctx.lineCap = "round"
@@ -320,7 +325,7 @@ static func drawPaper(ctx = null):
 	var play = (App.screen == "playing")
 	var k = min(1.0, (age / 0.25))
 	var x = (672.0 if G.t(play) else 480.0)
-	var y = ((31.0 - CONFIG.VIEW.get("y")) if G.t(play) else 60.0)
+	var y = (CONFIG.lift(31.0) if G.t(play) else 60.0)
 	var s = (((0.92 if G.t(play) else 1.25) * (0.6 + (0.4 * k))) * (1.0 + (0.12 * sin((k * PI)))))
 	ctx.save()
 	ctx.globalAlpha = max(0.0, min(1.0, (age / 0.1), ((5.0 - age) / 0.4)))
@@ -477,10 +482,10 @@ static func cheat(c = null):
 	UI.build(App)
 
 static func spotOf(i = null):
-	return [(42.0 + (fmod(i, 3.0) * 296.0)), (78.0 + (floor((i / 3.0)) * 88.0))]
+	return ([(42.0 + (fmod(i, 3.0) * 296.0)), (76.0 + (floor((i / 3.0)) * 89.0))] if G.t(page) else [(42.0 + ((1.0 if (i == 12.0) else fmod(i, 3.0)) * 296.0)), (73.0 + (floor((i / 3.0)) * 71.0))])
 
 static func shown():
-	return G.slice(CHEATS, (page * 12.0), ((page * 12.0) + 12.0))
+	return (G.slice(CHEATS, 13.0) if G.t(page) else G.slice(CHEATS, 0.0, 13.0))
 
 static func anyOn():
 	var _t2 = func(c, _p1):
@@ -502,7 +507,7 @@ static func buildCheats(ui = null, app = null):
 		var spent_2 = (spent(c.get("key")) if G.t(c.get("once")) else c.get("once"))
 		var _t2 = func():
 			return cheat(c)
-		G.c(ui.get("btn"), [(x + 194.0), (y + 38.0), 82.0, 36.0, (("DONE" if G.t(spent_2) else "GET") if G.t(c.get("once")) else ("ON" if G.t(on_2) else "OFF")), _t2, ("#ffe14d" if G.t(c.get("once")) else ("#39ff88" if G.t(on_2) else "#ffffff")), {"size": 19.0, "disabled": spent_2}])
+		G.c(ui.get("btn"), [(x + 194.0), (y + (38.0 if G.t(page) else 28.0)), 82.0, (36.0 if G.t(page) else 33.0), (("DONE" if G.t(spent_2) else "GET") if G.t(c.get("once")) else ("ON" if G.t(on_2) else "OFF")), _t2, ("#ffe14d" if G.t(c.get("once")) else ("#39ff88" if G.t(on_2) else "#ffffff")), {"size": 19.0, "disabled": spent_2}])
 	G.forEach(shown(), _t3)
 	var _t4 = func():
 		return allOff()
@@ -523,10 +528,10 @@ static func drawCheats(ctx = null, t = null, TX = null):
 		var _t1 = spotOf(i)
 		var x = G.at(_t1, 0)
 		var y = G.at(_t1, 1)
-		GUI.card(ctx, x, y, 286.0, 82.0, (on(c.get("key")) if (not G.t(c.get("once"))) else (not G.t(c.get("once")))))
-		UI.badge(ctx, (x + 36.0), (y + 41.0), c.get("icon"))
-		GUI.fit(ctx, cheatName(c), (x + 72.0), (y + 20.0), 18.0, 204.0, "#8a2ac8", "left")
-		GUI.wrap_(ctx, c.get("desc"), (x + 72.0), (y + 54.0), 14.0, 118.0, 16.0, TX)
+		GUI.card(ctx, x, y, 286.0, (82.0 if G.t(page) else 66.0), (on(c.get("key")) if (not G.t(c.get("once"))) else (not G.t(c.get("once")))))
+		UI.badge(ctx, (x + 36.0), (y + (41.0 if G.t(page) else 33.0)), c.get("icon"))
+		GUI.fit(ctx, cheatName(c), (x + 72.0), (y + (20.0 if G.t(page) else 15.0)), 18.0, 204.0, "#8a2ac8", "left")
+		GUI.wrap_(ctx, c.get("desc"), (x + 72.0), (y + (54.0 if G.t(page) else 43.0)), 14.0, 118.0, 16.0, TX)
 	G.forEach(shown(), _t2)
 	GUI.fit(ctx, (said if G.t(said) else ("Page " + G.s((page + 1.0)) + " of 2. Cheats stay on until you switch them off.")), 480.0, 446.0, 17.0, 700.0, ("#2a8a1a" if G.t(said) else TX), "center", 0.0, 600.0)
 

@@ -407,12 +407,13 @@ function setTo(F, sc, t, op, v, vc) { const st = simple(t) ? text(F, t) : null;
   const o = E(F, sc, t.object), oc = t.object._t, nb = oc.k.has('N') ? P1(o) + '!!' : o, ks = kinds(oc);
   if (t.computed) { const K = t.property, k = E(F, sc, K), lit = K.type === 'Literal' ? String(K.value) : null, stt = oc.arr || oc.ob; if (!stt) { F.put(`putAny(${o}, ${k}, ${v})`); return; } const cell = lit ? sfield(stt, lit) : sfind(stt).star; const isA = !!oc.arr, key = isA ? conv(k, kt(K._t), 'Double') : kt(K._t) === 'String' ? k : `str(${k})`, b = to(o, oc, isA ? mkArr : mkObj); if (!lit && op !== '=') elems(stt); put(rd(b, key, cell), cell, x => `${b}[${key}] = ${x}`); return; }
   const p = t.property.name; for (const k of oc.cls) if (NCLASS[k]) { const ty = NCLASS[k][p]; if (!ty) err(F, t, `no ${k}.${p}`); F.put(`${nb}.${p} ${op} ${ty === '*' ? v : conv(v, kt(vc), kt(tc(ty)))}`); return; }
-  if (!ks.length) { F.put(`putAny(${o}, ${Q(p)}, ${v})`); return; }
+  if (!ks.length) { blur(F, t, op); F.put(`putAny(${o}, ${Q(p)}, ${v})`); return; }
   const list = fieldOf(F, t, oc, p, null, true); for (const c of list) flow(vc, c); if (op !== '=' && op !== '+=') for (const c of list) add(c, 'D');
   if (ks.length === 1 && ks[0] === 'Obj') { const c = list[0]; put(rd(nb, Q(p), c), c, x => `${nb}[${Q(p)}] = ${x}`); return; }
-  if (oc.ob) { F.put(`putAny(${o}, ${Q(p)}, ${v})`); needAll = true; return; }
+  if (oc.ob) { blur(F, t, op); F.put(`putAny(${o}, ${Q(p)}, ${v})`); needAll = true; return; }
   const c = list[0], q = kt(oc) === 'Any?' || kt(oc) === 'Any' ? `(${o} as Entity).${kn(p)}` : `${nb}.${kn(p)}`; put(q, c, x => `${q} = ${x}`); }
 let needAll = false;
+const blurred = new Set(); const blur = (F, t, op) => { if (op !== '=') blurred.add(`${F.name || ''} ${t.property.name || ''} ${op}`); };          // x.y += 1 where the type of x is not known: it would be written wrongly
 function stmtX(F, sc, n) {
   switch (n.type) {
     case 'AssignmentExpression': {
@@ -461,7 +462,7 @@ function doJob(j) { const f = fnOf(j), F = new Fn(j.mod, j.cls), sc = new Scope(
   else { const b = j.node.body; E(F, sc, b); if (b._void || /^(Assignment|Update)Expression$/.test(b.type)) stmtX(F, sc, b); else { flow(b._t, f.ret); F.put(`return ${EX(F, sc, b, f.ret)}`); } }
   j.heads = heads; j.lines = F.lines; j.ret = kr(f.ret); }
 const truthy_ = c => c;
-function round() { tmpN = 0; bad.length = 0;
+function round() { tmpN = 0; bad.length = 0; blurred.clear();
   for (const m of mods) { const F = new Fn(m, null); m.F = F; for (const s of m.setup) guard(() => { const n = s.stmt || s.node || s.destr; if (!n) { add(s.set.c, 'N'); return; } F.vars = m.scopeAt(n.start); const sc = new Scope(null); sc.self = s.self || null; sc.ret = new Cell(); sc.body = m.ast;
       if (s.set) { E(F, sc, s.node); flow(s.node._t, s.set.c); F.put(`${s.set.name} = ${EX(F, sc, s.node, s.set.c)}`); } else if (s.destr) { const q = E(F, sc, s.destr.init), v = temp(); F.put(`val ${v} = ${q}`); destruct(F, sc, s.destr.id, v, s.destr.init._t, true); } else S_(F, sc, s.stmt); }); }
   for (const j of [...jobs, ...Object.values(classes).flatMap(C => [C.ctor, ...Object.values(C.meth), ...Object.values(C.get), ...Object.values(C.stat)])]) if (j.live && !j.natv) guard(() => doJob(j)); tick(); }
@@ -474,6 +475,7 @@ if (DBG) { const [S, p, k] = DBG.split('.'); (members[S] || {})[p].c.trace = k; 
 const start = () => { for (const [k, ps] of Object.entries(SEEDS)) { const [M, p] = k.split('.'); const j = classes[M] ? classes[M].meth[p] : members[M][p]; if (!j) { console.log('no ' + k); continue; } live(j); const f = fnOf(j); ps.forEach((t, i) => { f.ps[i] = f.ps[i] || new Cell(); flow(tc(t), f.ps[i]); }); } };
 do { changed = false; start(); round(); iter++; } while (changed && iter < 80);
 if (process.argv[2] === '-v') console.log('rounds', iter);
+for (const b of blurred) bad.push('unclear type, would be written wrongly: ' + b);
 if (bad.length) { for (const b of [...new Set(bad)]) console.log('  ' + b); console.log(`${bad.length} problems`); process.exit(1); }
 fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(OUT + f);
 const HEAD = '// Made by tools/convert.js from the game code. Change the game there, not here.\n@file:Suppress("ALL", "UNCHECKED_CAST")\n\npackage com.neonbites.game\n\nimport com.neonbites.engine.*\nimport kotlin.math.*\n\n';

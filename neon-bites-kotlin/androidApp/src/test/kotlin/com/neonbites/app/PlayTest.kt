@@ -212,4 +212,34 @@ class PlayTest {
     }
     @Test fun burnt() { Bench.start(); booted(); fresh(); for (id in listOf("donut", "icecream")) { val g = kitchen(id); for (k in (g.stations[0] as CookStation).slots!!) (k as CookSlot).tap(g, null, null); wait(16.0); ok("burnt $id", ((g.stations[0] as CookStation).slots!![0] as CookSlot).state == "burnt"); Bench.shot("burnt_$id") }; Bench.end("burnt") }
     @Test fun shapes() { for ((w, h) in listOf(2400 to 1080, 2048 to 1536, 2560 to 1080, 1280 to 720)) { Bench.start(w, h); booted(); fresh(); Save.data["coins"] = 700.0; App.go("title"); wait(1.0); Bench.shot("w${w}_title"); App.openMap(); wait(0.5); Bench.shot("w${w}_map"); val g = kitchen("burger", 9.0); repeat(3) { g.spawnT = 0.0; g.update(0.016, null) }; wait(2.0); Bench.shot("w${w}_play") }; Bench.end("shapes") }
+
+    /** tablets: the bar sits at the very top, everything is bigger, and every touch still lands where the picture is */
+    @Test fun tablet() {
+        for ((w, h) in listOf(2048 to 1536, 2360 to 1640)) {
+            Bench.start(w, h); booted(); fresh(); Save.data["coins"] = 9000.0; Save.data["difficulty"] = "easy"; val v = CONFIG.VIEW.d("y"); ok("room above", v > 60.0, v)
+            val at = { x: Double, y: Double -> val z = num(UI.zoom()); tap(480 + (x - 480) * z, 270 + (y - 270) * z) }
+            App.go("upgrades"); wait(0.5); Bench.shot("tab${w}_upgrades"); val i = CONFIG.shopUpgrades().map { u, _ -> str((u as Arr)[0]) }.let { l -> (0 until num(l.len).toInt()).first { l[it] == "server" } }
+            val spot = UI.upgSpot(i.toDouble()) as Arr; at(num(spot[0]) + num(spot[2]) - 60, num(spot[1]) + 54); ok("buys the server", num(Save.upg("server")) == 1.0 && Save.data.d("coins") < 9000.0, Save.data["coins"]); Save.setUpg("server", 0.0)
+            UI.openSettings(null); wait(0.5); val z = num(UI.zoom()); press(480 - 80 * z, 270 - 48 * z); move(480 - 30 * z, 270 - 45 * z); ok("slider", abs(Sfx.musicVol - 0.5) < 0.01, Sfx.musicVol); lift(480 - 30 * z, 270 - 45 * z)
+            val g = kitchen(); App.go("playing"); ok("the bar is at the top", abs(num(CONFIG.lift(0.0)) + v) < 0.01); g.spawnT = 0.0; wait(0.1); g.spawnT = 99.0; wait(3.0); val c = g.customers[0] as Customer; c.order = arr(obj("id" to "hotdog", "done" to false))
+            val s = (g.stations[0] as CookStation).slots!![0] as CookSlot; val sy = num(CONFIG.lift(num(s.y))); tap(num(s.x), sy); ok("the grill feels it", s.state == "cooking", s.state); s.state = "done"; s.held = 0.0; Bench.shot("tab${w}_play")
+            Bench.drag(num(s.x) to sy, num(c.x) to num(CONFIG.lift(150.0))); ok("served by dragging", num(g.served) == 1.0, g.served)
+            tap(960 - 36 * num(CONFIG.barZoom()), num(CONFIG.lift(27.0))); ok("pause button", App.screen == "paused", App.screen)
+            var k = -60.0; while (k < 620) { ok("there and back $k", abs(num(CONFIG.unlift(num(CONFIG.lift(k)))) - k) < 0.01); k += 17 }
+        }
+        Bench.end("tablet")
+    }
+
+    /** the auto server: the cheat is fast and does it all, the upgrade is slow */
+    @Test fun server() {
+        Bench.start(); booted(); fresh()
+        val shift = { shop: String, cheat: Boolean, level: Double ->
+            val g = kitchen(shop, 5.0); Save.data["cheats"] = obj("self" to true, "server" to cheat); Save.setUpg("server", level); g.spawnT = 0.0; App.go("playing")
+            var t = 0; while (t++ < 60 * 60 && !g.over) { for (st in g.stations) if (st is CookStation && st.active == true) for (q in st.slots!!) { val s = q as CookSlot; if (s.state == "empty" || s.state == "burnt") s.tap(g, null, null) }; g.update(1 / 60.0, null) }
+            num(g.served) to num(g.lost)
+        }
+        for (k in CONFIG.SHOPS.keys()) { val (served, lost) = shift(str(k), true, 0.0); ok("fast server ${str(k)}", served >= 15 && lost == 0.0, "$served $lost") }
+        Save.data["difficulty"] = "easy"; val none = shift("hotdog", false, 0.0).first; val slow = shift("hotdog", false, 1.0).first; val quick = shift("hotdog", false, 3.0).first; val cheat = shift("hotdog", true, 0.0).first
+        ok("nobody serves without it", none == 0.0, none); ok("the upgrade is slow", slow in 1.0..8.0, slow); ok("the last step is still slower than the cheat", quick >= slow && quick < cheat, "$slow $quick $cheat"); println("served in a minute: $slow, $quick, cheat $cheat"); Bench.end("server")
+    }
 }

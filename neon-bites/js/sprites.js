@@ -167,6 +167,10 @@
   /* ---------- food ---------- */
   const oldFood = Art.food;
   Art.food = function (ctx, id, x, y, s = 1, o = {}) {
+    if (CONFIG.tall > 1) {
+      CONFIG.keep(ctx, x, y + 20 * s, () => Art.food(ctx, id, x, y, s, o));
+      return;
+    }
     if (id === 'soda') {
       const im = img('cups');
       if (!im) return oldFood.call(this, ctx, id, x, y, s, o);
@@ -234,6 +238,10 @@
     return true;
   };
   const tag = (ctx, label, x, y, color, centre) => {
+    if (CONFIG.tall > 1) {
+      CONFIG.keep(ctx, centre ? x : x + 20, y + 20, () => tag(ctx, label, x, y, color, centre));
+      return;
+    }
     ctx.font = '15px "Lilita One", "Trebuchet MS", sans-serif';
     const w = ctx.measureText(label).width + 20;
     if (centre) x -= w / 2;
@@ -291,7 +299,10 @@
     if (!img(name) || (!drinks && !img('food_' + Save.data.shop))) return false;
     piece(ctx, name, d);
     tag(ctx, d.label, d.x + d.w / 2, d.y + d.h - 21, d.color, true);
-    this.slots.forEach(s => s.drawArt(ctx, t));
+    this.slots.forEach(s => {
+      if (CONFIG.tall > 1 && !d.smoke) CONFIG.keep(ctx, s.x, s.y + 20, () => s.drawArt(ctx, t));
+      else s.drawArt(ctx, t); // (the lid of the smoker has to fit the smoker)
+    });
   });
 
   /* The smoker works like a real one: the lid comes down over the ribs, wood smoke rolls out, and it opens to baste and when they are ready.
@@ -430,14 +441,16 @@
       if (shop !== 'icecream' && !(d.smoke && cooking) && Math.random() < (cooking ? 8 : burnt ? 12 : 2.4) * FX.live)
         FX.puff(this.x, gy - 14, burnt && CONFIG.ruinKind() === 'burn' ? '#4a4038' : '#ffffff', 1, burnt ? 9 : 6, 34);
     }
-    const ring = (p, col, r = this.r) => Art.ring(ctx, this.x, y - (drinks ? 8 : 6), r, p, col);
+    const ring = (p, col, r = this.r) => CONFIG.keep(ctx, this.x, y, () => Art.ring(ctx, this.x, y - (drinks ? 8 : 6), r, p, col));
     const prompt = (s, col) => {
-      const k = 1 + Math.sin(t * 14) * 0.08;
-      ctx.save();
-      ctx.translate(this.x, y - 58);
-      ctx.scale(k, k);
-      Art.button(ctx, -46, -18, 92, 36, s, 21, col);
-      ctx.restore();
+      CONFIG.keep(ctx, this.x, y, () => {
+        const k = 1 + Math.sin(t * 14) * 0.08;
+        ctx.save();
+        ctx.translate(this.x, y - 58);
+        ctx.scale(k, k);
+        Art.button(ctx, -46, -18, 92, 36, s, 21, col);
+        ctx.restore();
+      });
     };
     if (this.state === 'cooking') ring(this.progress, C.green);
     if (this.state === 'flip') {
@@ -712,6 +725,10 @@
 
   /* ---------- lettering in the same style (buttons and windows are in gui.js) ---------- */
   Art.text = function (ctx, str, x, y, size, color, align = 'center', glow = 0, weight = 800) {
+    if (CONFIG.tall > 1) {
+      CONFIG.keep(ctx, x, y, () => Art.text(ctx, str, x, y, size, color, align, glow, weight));
+      return;
+    }
     if (`${str}`.includes(CONFIG.CURRENCY)) {
       // prices: a small seashell in the middle of the text
       let at = x - GUI.width(ctx, str, size, weight) * (align === 'center' ? 0.5 : align === 'right' ? 1 : 0);

@@ -21,14 +21,14 @@ object Awards {
     }
 
     fun stat(k: String): Double {
-        return (((Save.data["stat"] as Obj?) ?: obj())[k] as Double?).let { _t248 -> if (truthy(_t248)) num(_t248) else 0.0 }
+        return (((Save.data["stat"] as Obj?) ?: obj())[k] as Double?).let { _t256 -> if (truthy(_t256)) num(_t256) else 0.0 }
     }
 
     fun add(k: String, n: Double = 1.0) {
         val s: Obj? = run { Save.data["stat"] = ((Save.data["stat"] as Obj?) ?: obj()); (Save.data["stat"] as Obj?) }
         val q: String = "${k}@${Save.data.s("difficulty")}"
-        s!![k] = ((s!![k] as Double?).let { _t250 -> if (truthy(_t250)) num(_t250) else 0.0 } + n)
-        s!![q] = ((s!![q] as Double?).let { _t252 -> if (truthy(_t252)) num(_t252) else 0.0 } + n)
+        s!![k] = ((s!![k] as Double?).let { _t258 -> if (truthy(_t258)) num(_t258) else 0.0 } + n)
+        s!![q] = ((s!![q] as Double?).let { _t260 -> if (truthy(_t260)) num(_t260) else 0.0 } + n)
     }
 
     fun upgrades(): Double {
@@ -53,7 +53,7 @@ object Awards {
     }
 
     fun state(a: Obj): Double {
-        return (((Save.data["awards"] as Obj?) ?: obj())[a.s("id")] as Double?).let { _t253 -> if (truthy(_t253)) num(_t253) else 0.0 }
+        return (((Save.data["awards"] as Obj?) ?: obj())[a.s("id")] as Double?).let { _t261 -> if (truthy(_t261)) num(_t261) else 0.0 }
     }
 
     fun mark(a: Obj, v: Double) {
@@ -93,7 +93,7 @@ object Awards {
 
     fun gifts(a: Obj): Arr {
         val T: Obj? = (Awards.TIERS[a.d("tier")] as Obj?)
-        return arr((a["prize"] as String?).let { _t255 -> if (truthy(_t255)) _t255 else (T!!["prize"] as String?) }, (T!!["extra"] as String?)).filter { _k, _ ->
+        return arr((a["prize"] as String?).let { _t263 -> if (truthy(_t263)) _t263 else (T!!["prize"] as String?) }, (T!!["extra"] as String?)).filter { _k, _ ->
             val k = (_k as String?)
             truthy(k)
         }

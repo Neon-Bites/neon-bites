@@ -136,11 +136,11 @@ const App = {
   },
   move(x, y, sx, sy, id = 0) {
     if (UI.slide && x !== null) {
-      UI.slideTo(x);
+      UI.slideTo(UI.px(x));
       return;
     }
     if (x !== null && (this.screen === 'playing' || this.screen === 'tutorial') && this.game) {
-      this.game.moveHand(x, y, id);
+      this.game.moveHand(x, CONFIG.unlift(y), id);
       return;
     } // dragging food
     if (this.screen !== 'map' || UI.shopCard) return;
@@ -194,8 +194,9 @@ const App = {
   },
   up(x, y, id = 0) {
     UI.letGo();
-    if (this.screen === 'playing' && this.game) this.game.letGo(x, y, id);
-    if (this.screen === 'tutorial') Tutorial.up(x, y, id);
+    const gy = y === null ? null : CONFIG.unlift(y);
+    if (this.screen === 'playing' && this.game) this.game.letGo(x, gy, id);
+    if (this.screen === 'tutorial') Tutorial.up(x, gy, id);
     const d = this.drag;
     this.drag = null;
     this.hold = null;
@@ -227,7 +228,7 @@ const App = {
     }
     if (this.screen === 'settings') {
       if (special) this.go(this.from);
-      else if (!UI.tap(x, y)) UI.grab(x, y);
+      else if (!UI.tap(UI.px(x), UI.py(y))) UI.grab(UI.px(x), UI.py(y));
       return;
     }
     if (special === 'pause') {
@@ -235,16 +236,19 @@ const App = {
       else if (['paused', 'howto', 'confirmQuit'].includes(this.screen)) this.go('playing');
       return;
     }
-    if (UI.tap(x, y)) return;
+    const mx = UI.px(x),
+      my = UI.py(y),
+      gy = CONFIG.unlift(y);
+    if (UI.tap(mx, my)) return;
     if (this.screen === 'title') {
-      if (!Eggs.title(x, y)) Secrets.title(x, y);
+      if (!Eggs.title(mx, my)) Secrets.title(mx, my);
       return;
     }
     if (this.screen === 'tutorial') {
-      Tutorial.tap(x, y, id);
+      Tutorial.tap(x, gy, id);
       return;
     }
-    if (this.screen === 'playing' && this.game.introT <= 0) this.game.tap(x, y, id);
+    if (this.screen === 'playing' && this.game.introT <= 0) this.game.tap(x, gy, id);
   },
 };
 
@@ -266,10 +270,8 @@ function resize() {
   const kx = canvas.width / (W + 2 * V.x),
     ky = canvas.height / (H + 2 * V.y);
   ctx.setTransform(kx, 0, 0, ky, V.x * kx, V.y * ky);
-  if (App.screen === 'map') {
-    UI.setZoom(UI.mapZ, W / 2, H / 2);
-    UI.build(App);
-  }
+  if (App.screen === 'map') UI.setZoom(UI.mapZ, W / 2, H / 2);
+  if (['map', 'playing', 'tutorial'].includes(App.screen)) UI.build(App); // their buttons sit at the edges
 }
 
 let last = performance.now();

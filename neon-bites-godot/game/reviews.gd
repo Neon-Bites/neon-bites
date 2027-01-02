@@ -146,7 +146,7 @@ static func drawBubble(ctx = null, c = null):
 	GUI.wrap_(ctx, s.get("text"), c.get("x"), (y + (63.0 if G.t(two) else 49.0)), 23.0, 254.0, 25.0, "#5a2e12", "center")
 	ctx.restore()
 
-static func keep(id = null, note = null):
+static func keep(id = null, note = null, _p1 = null, _p2 = null):
 	Save.data.said = (Save.data.get("said") if G.t(Save.data.get("said")) else {})
 	var all = Save.data.get("said")
 	G.si(all, id, G.slice(([note] + (G.i(all, id) if G.t(G.i(all, id)) else [])), 0.0, KEEP))

@@ -39,7 +39,7 @@ object Boosts {
     }
 
     fun have(key: String?): Double {
-        return (((Save.data["boosts"] as Obj?) ?: obj())[str(key)] as Double?).let { _t225 -> if (truthy(_t225)) num(_t225) else 0.0 }
+        return (((Save.data["boosts"] as Obj?) ?: obj())[str(key)] as Double?).let { _t233 -> if (truthy(_t233)) num(_t233) else 0.0 }
     }
 
     fun cost(b: Obj): Double {
@@ -71,7 +71,7 @@ object Boosts {
             game!!.time += 60.0
         }
         val mega: Boolean = (Boosts.have("mega") > 0.0)
-        val armed: String = (Save.data["armed"] as String?).let { _t227 -> if (truthy(_t227)) _t227!! else "" }
+        val armed: String = (Save.data["armed"] as String?).let { _t235 -> if (truthy(_t235)) _t235!! else "" }
         val big: Boolean = (mega || ((armed != "") && (Boosts.have(armed) > 0.0)))
         if (mega) {
             game!!.perks.push("mega")
@@ -127,7 +127,7 @@ object Boosts {
             val x: Double = (((i * 137.0) % w) - maxOf(0.0, num(V["x"])))
             val y: Double = (40.0 + (((i * 83.0) + (t * (60.0 + ((i % 4.0) * 22.0)))) % 230.0))
             ctx.save()
-            ctx.translate(x, y)
+            ctx.translate(x, CONFIG.lift(y))
             ctx.rotate((sin(((t * 2.0) + i)) * 0.7))
             GUI.icon(ctx, (if (truthy((i % 3.0))) "coin" else "star"), 0.0, 0.0, (9.0 + ((i % 3.0) * 2.0)), null)
             ctx.restore()

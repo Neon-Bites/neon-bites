@@ -25,11 +25,11 @@ class CookStation(def: Obj) : Entity() {
 
     init {
         this.def = def
-        this.slots = (def["slots"] as Arr?)!!.map { _t421, _ ->
-            val _t422 = (_t421 as Arr)
-            val x: Double = _t422.d(0)
-            val y: Double = _t422.d(1)
-            val flavor: String? = (_t422[2] as String?)
+        this.slots = (def["slots"] as Arr?)!!.map { _t433, _ ->
+            val _t434 = (_t433 as Arr)
+            val x: Double = _t434.d(0)
+            val y: Double = _t434.d(1)
+            val flavor: String? = (_t434[2] as String?)
             CookSlot(this, x, y, flavor)
         }
     }
@@ -81,7 +81,11 @@ class CookStation(def: Obj) : Entity() {
         Sprites.tag(ctx, d!!["label"], (num(d!!["x"]) + (num(d!!["w"]) / 2.0)), ((num((d!!["y"] as Double?)) + num((d!!["h"] as Double?))) - 21.0), d!!["color"], true)
         this.slots!!.forEach { _s, _ ->
             val s = _s
-            (s as CookSlot).drawArt(ctx, t)
+            if (((CONFIG.tall > 1.0) && !((d!!["smoke"] as Boolean?) == true))) {
+                CONFIG.keep(ctx, prop(s, "x"), (num((prop(s, "y") as Double?)) + 20.0), { (s as CookSlot).drawArt(ctx, t) })
+            } else {
+                (s as CookSlot).drawArt(ctx, t)
+            }
         }
         return null
     }

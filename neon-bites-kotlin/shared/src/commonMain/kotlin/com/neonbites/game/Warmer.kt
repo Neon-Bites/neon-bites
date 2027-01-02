@@ -15,7 +15,6 @@ class Warmer(x: Double) : Entity() {
     lateinit var spots: Arr
     var wiggle: Double = 0.0
     override var grab: Boolean? = null
-    override var dish: Obj? = null
     override var says: Obj? = null
     override var stay: Double? = null
     override var state: String? = null
@@ -25,6 +24,7 @@ class Warmer(x: Double) : Entity() {
     override var sulk: Double? = null
     override var wordT: Double? = null
     override var line: String? = null
+    override var dish: Obj? = null
 
     init {
         this.x = x
@@ -268,7 +268,6 @@ class Warmer(x: Double) : Entity() {
         "spots" -> spots = (v as Arr)
         "wiggle" -> wiggle = num(v)
         "grab" -> grab = (v as Boolean?)
-        "dish" -> dish = (v as Obj?)
         "says" -> says = (v as Obj?)
         "stay" -> stay = (v as Double?)
         "state" -> state = (v as String?)
@@ -278,6 +277,7 @@ class Warmer(x: Double) : Entity() {
         "sulk" -> sulk = (v as Double?)
         "wordT" -> wordT = (v as Double?)
         "line" -> line = (v as String?)
+        "dish" -> dish = (v as Obj?)
         else -> super.put(name, v) } }
 
     override fun prop(name: String): Any? = when (name) {
@@ -289,7 +289,6 @@ class Warmer(x: Double) : Entity() {
         "spots" -> spots
         "wiggle" -> wiggle
         "grab" -> grab
-        "dish" -> dish
         "says" -> says
         "stay" -> stay
         "state" -> state
@@ -299,6 +298,7 @@ class Warmer(x: Double) : Entity() {
         "sulk" -> sulk
         "wordT" -> wordT
         "line" -> line
+        "dish" -> dish
         "keep" -> keep
         else -> none("Warmer", name)
     }

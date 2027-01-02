@@ -140,6 +140,11 @@ static func maskOf(shop = null, tops = null):
 static func Art_food(ctx = null, id = null, x = null, y = null, s = null, o = null):
 	if s == null: s = 1.0
 	if o == null: o = {}
+	if (CONFIG.tall > 1.0):
+		var _t1 = func():
+			return Art_food(ctx, id, x, y, s, o)
+		CONFIG.keep(ctx, x, (y + (20.0 * s)), _t1)
+		return
 	if (id == "soda"):
 		var im = img("cups")
 		if (not G.t(im)):
@@ -149,9 +154,9 @@ static func Art_food(ctx = null, id = null, x = null, y = null, s = null, o = nu
 		var gy = (y + (32.0 * s))
 		var col = G.i({"cola": 1.0, "orange": 2.0, "lemon": 3.0}, (o.get("flavor") if G.t(o.get("flavor")) else "cola"))
 		var top = (gy - (92.4 * k))
-		var _t1 = func(c = null, from = null):
+		var _t2 = func(c = null, from = null):
 			ctx.drawImage(im, (c * 160.0), (220.0 * from), 160.0, (220.0 * (1.0 - from)), (x - (40.0 * k)), (top + ((110.0 * k) * from)), (80.0 * k), ((110.0 * k) * (1.0 - from)))
-		var cup = _t1
+		var cup = _t2
 		if (f >= 1.0):
 			return cup.call(col, 0.0)
 		cup.call(0.0, 0.0)
@@ -203,20 +208,26 @@ static func piece(ctx = null, name = null, d = null, dx = null):
 	return true
 
 static func tag(ctx = null, label = null, x = null, y = null, color = null, centre = null):
+	var _b_x = [x]
+	if (CONFIG.tall > 1.0):
+		var _t1 = func():
+			return tag(ctx, label, _b_x[0], y, color, centre)
+		CONFIG.keep(ctx, (_b_x[0] if G.t(centre) else (_b_x[0] + 20.0)), (y + 20.0), _t1)
+		return
 	ctx.font = "15px \"Lilita One\", \"Trebuchet MS\", sans-serif"
 	var w = (ctx.measureText(label).get("width") + 20.0)
 	if G.t(centre):
-		x -= (w / 2.0)
-	Art.rr(ctx, x, y, w, 20.0, 10.0)
+		_b_x[0] -= (w / 2.0)
+	Art.rr(ctx, _b_x[0], y, w, 20.0, 10.0)
 	ctx.fillStyle = SkinArt.lin(ctx, 0.0, y, 0.0, (y + 20.0), [[0.0, Art.lerpColor(color, "#ffffff", 0.35)], [0.5, color], [1.0, Art.lerpColor(color, "#000000", 0.18)]])
 	ctx.fill()
 	ctx.lineWidth = 2.0
 	ctx.strokeStyle = "#4a2408"
 	ctx.stroke()
-	Art.rr(ctx, (x + 5.0), (y + 3.0), (w - 10.0), 5.0, 2.5)
+	Art.rr(ctx, (_b_x[0] + 5.0), (y + 3.0), (w - 10.0), 5.0, 2.5)
 	ctx.fillStyle = "rgba(255,255,255,.35)"
 	ctx.fill()
-	Art_text(ctx, label, (x + (w / 2.0)), (y + 11.0), 13.0, "#ffffff", "center", 0.0, 900.0)
+	Art_text(ctx, label, (_b_x[0] + (w / 2.0)), (y + 11.0), 13.0, "#ffffff", "center", 0.0, 900.0)
 
 static func Art_stylePic(ctx = null, piece_2 = null, look = null, x = null, y = null):
 	var n = G.n(G.i(CONFIG.STATIONS, 0.0).get("slots"))
@@ -452,16 +463,21 @@ static func Art_text(ctx = null, str_ = null, x = null, y = null, size = null, c
 	if align == null: align = "center"
 	if glow == null: glow = 0.0
 	if weight == null: weight = 800.0
+	if (CONFIG.tall > 1.0):
+		var _t1 = func():
+			return Art_text(ctx, str_, x, y, size, color, align, glow, weight)
+		CONFIG.keep(ctx, x, y, _t1)
+		return
 	if G.includes((G.s(str_)), CONFIG.CURRENCY):
 		var at = [(x - (GUI.width(ctx, str_, size, weight) * (0.5 if (align == "center") else (1.0 if (align == "right") else 0.0))))]
-		var _t1 = func(part, i):
+		var _t2 = func(part, i):
 			if G.t(i):
 				GUI.icon(ctx, "coin", (at[0] + (size * 0.53)), (y - (size * 0.03)), (size * 0.56))
 				at[0] += (size * 1.2)
 			if G.t(part):
 				Art_text(ctx, part, at[0], y, size, color, "left", glow, weight)
 				at[0] += GUI.width(ctx, part, size, weight)
-		G.forEach(G.split((G.s(str_)), CONFIG.CURRENCY), _t1)
+		G.forEach(G.split((G.s(str_)), CONFIG.CURRENCY), _t2)
 		return
 	ctx.save()
 	ctx.font = ((G.s(size) + "px \"Lilita One\", \"Trebuchet MS\", sans-serif") if (weight >= 700.0) else ("600 " + G.s(size) + "px \"Fredoka\", \"Trebuchet MS\", sans-serif"))

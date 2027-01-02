@@ -314,12 +314,16 @@ static func drawBack(ctx = null, t = null, game = null):
 		disco(ctx, t)
 	var q = guest
 	if (G.t(q) and (q.get("kind") != "ufo")):
-		drawGuest(ctx, q)
+		var _t1 = func():
+			return drawGuest(ctx, q)
+		CONFIG.at(ctx, q.get("x"), q.get("y"), _t1)
 
 static func drawFront(ctx = null, t = null):
 	var q = guest
 	if (G.t(q) and (q.get("kind") == "ufo")):
-		drawGuest(ctx, q)
+		var _t1 = func():
+			return drawGuest(ctx, q)
+		CONFIG.at(ctx, q.get("x"), q.get("y"), _t1)
 	if G.t(on("cold")):
 		snow(ctx, t)
 
@@ -612,7 +616,7 @@ static func snow(ctx = null, t = null):
 		var x = (fmod((((rnd((i + 0.6)) * W) + (sin(((t * 0.8) + i)) * 20.0)) + (t * 9.0)), W) - CONFIG.VIEW.get("x"))
 		ctx.globalAlpha = min(0.95, ((256.0 - y) / 30.0))
 		ctx.beginPath()
-		ctx.arc(x, y, (1.6 + (2.0 * rnd((i + 0.9)))), 0.0, 7.0)
+		ctx.arc(x, CONFIG.lift(y), (1.6 + (2.0 * rnd((i + 0.9)))), 0.0, 7.0)
 		ctx.fill()
 	ctx.restore()
 
@@ -631,7 +635,7 @@ static func drawNote(ctx = null, _p1 = null, _p2 = null, _p3 = null, _p4 = null)
 	var s = ((0.92 * (0.6 + (0.4 * k))) * (1.0 + (0.12 * sin((k * PI)))))
 	ctx.save()
 	ctx.globalAlpha = max(0.0, min(1.0, (age / 0.1), ((4.5 - age) / 0.4)))
-	ctx.translate(672.0, (31.0 - CONFIG.VIEW.get("y")))
+	ctx.translate(672.0, CONFIG.lift(31.0))
 	ctx.scale(s, s)
 	Art.rr(ctx, -222.0, -29.0, 444.0, 58.0, 18.0)
 	ctx.fillStyle = GUI.gloss(ctx, "#a050e8", -29.0, 58.0)

@@ -99,7 +99,7 @@ static func drawRain(ctx = null, t = null, game = null):
 		var x = (fmod((i * 137.0), w) - max(0.0, V.get("x")))
 		var y = (40.0 + fmod(((i * 83.0) + (t * (60.0 + (fmod(i, 4.0) * 22.0)))), 230.0))
 		ctx.save()
-		ctx.translate(x, y)
+		ctx.translate(x, CONFIG.lift(y))
 		ctx.rotate((sin(((t * 2.0) + i)) * 0.7))
 		GUI.icon(ctx, ("coin" if G.t(fmod(i, 3.0)) else "star"), 0.0, 0.0, (9.0 + (fmod(i, 3.0) * 2.0)))
 		ctx.restore()

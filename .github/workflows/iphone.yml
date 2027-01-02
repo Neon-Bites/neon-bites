@@ -53,7 +53,7 @@ jobs:
         with: { name: pictures, path: "neon-bites-kotlin/iosApp/shots\nneon-bites-kotlin/iosApp/*.log\nneon-bites-kotlin/iosApp/*-save.json", retention-days: 14 }
   # the web game plays 63 games with fixed dice and writes them down
   games:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -85,10 +85,10 @@ jobs:
           U=$(xcrun simctl list devices available | grep -E 'iPhone .*Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $U; xcrun simctl bootstatus $U -b > /dev/null
           T=$(find "$PWD/apple/build/bin/iosSimulatorArm64" -name "*.kexe" | grep -i full); F=$PWD/phonefiles; mkdir -p $F/snd tests/results; cp -R assets/img assets/fonts iosApp/music $F/; cp assets/snd/*.wav $F/snd/
           play() { mkdir -p "$PWD/tests/results/$1" "$PWD/tests/folder/$1"; SIMCTL_CHILD_NB_SHOTS="$PWD/tests/results" SIMCTL_CHILD_NB_FILES=$F SIMCTL_CHILD_NB_FOLDER="$PWD/tests/folder/$1" xcrun simctl spawn $U "$T" --ktest_filter="$2" > tests/results/$1.log 2>&1; echo "$1 ended with $?" >> tests/results/$1.log; }
-          play play 'com.neonbites.app.PlayTest.*' & play monkey 'com.neonbites.app.MonkeyTest.*' & play twins 'com.neonbites.app.TwinTest.*' & wait
-          for t in play monkey twins; do grep -hE "checks,|FAIL |Exception|Error|ended with|FAILED" tests/results/$t.log | cut -c1-300 | tail -24 | sed "s/^/$t: /"; done | tee all.txt
+          play play 'com.neonbites.app.PlayTest.*' & play monkey 'com.neonbites.app.MonkeyTest.*' & play sound 'com.neonbites.app.SoundTest.*' & play twins 'com.neonbites.app.TwinTest.*' & wait
+          for t in play monkey sound twins; do grep -hE "checks,|FAIL |Exception|Error|ended with|FAILED" tests/results/$t.log | cut -c1-300 | tail -24 | sed "s/^/$t: /"; done | tee all.txt
           grep -E "ended with [^0]|FAIL|[1-9][0-9]* failed" all.txt | head -9 | sed 's/^/::error::/' || true
-          [ $(grep -c "ended with 0" all.txt) = 3 ] && ! grep -qE "FAIL |, [1-9][0-9]* failed" all.txt
+          [ $(grep -c "ended with 0" all.txt) = 4 ] && ! grep -qE "FAIL |, [1-9][0-9]* failed" all.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: rules, path: "neon-bites-kotlin/tests/results\nneon-bites-kotlin/build.log", retention-days: 14 }

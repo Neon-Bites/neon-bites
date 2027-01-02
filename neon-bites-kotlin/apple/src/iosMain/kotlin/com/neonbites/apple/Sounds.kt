@@ -10,7 +10,8 @@ import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
 
 /** Short sounds, and the ones that repeat (songs, the sea, frying). Repeating ones are unpacked first, so there is no gap when they start again. */
-class Sounds {
+/** record: play into a recording in place of the loudspeaker, for the tests */
+class Sounds(private val record: Boolean = false) {
     private val engine = AVAudioEngine()
     private val mono = AVAudioFormat(standardFormatWithSampleRate = 44100.0, channels = 1u)
     private class Voice { val node = AVAudioPlayerNode(); val speed = AVAudioUnitVarispeed() }
@@ -18,14 +19,24 @@ class Sounds {
     private val short = HashMap<String, AVAudioPCMBuffer>()
     private val loops = HashMap<String, Loop>()
     private var held = false
-    private var ready = false; private val early = LinkedHashMap<String, Float>()          // getting the sound going takes a moment: the game does not wait for it
+    internal var ready = false; private set
+    private val early = LinkedHashMap<String, Float>()          // getting the sound going takes a moment: the game does not wait for it
 
     init { dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) { prepare(); dispatch_async(dispatch_get_main_queue()) { ready = true; if (held) engine.pause(); listen(); for ((n, v) in early) loop(n, v); early.clear(); Clock.mark("sounds ready") } } }
     private fun prepare() {
         val session = AVAudioSession.sharedInstance(); session.setCategory(AVAudioSessionCategoryAmbient, null); session.setActive(true, null)          // the silent switch works, and the player's own music keeps playing
         for (v in voices) { engine.attachNode(v.node); engine.attachNode(v.speed); engine.connect(v.node, v.speed, mono); engine.connect(v.speed, engine.mainMixerNode, mono) }
         for (f in NSFileManager.defaultManager.contentsOfDirectoryAtPath("$files/snd", null).orEmpty().map { it.toString() }) if (f.endsWith(".wav")) unpack("$files/snd/$f")?.let { short[f.removeSuffix(".wav")] = it }
+        if (record) engine.enableManualRenderingMode(AVAudioEngineManualRenderingModeOffline, AVAudioFormat(standardFormatWithSampleRate = 44100.0, channels = 2u), 4096u, null)
         engine.startAndReturnError(null)
+    }
+    internal fun loaded(name: String) = loops[name]?.loaded == true
+    internal val works get() = engine.running
+    /** the next bit of the recording: left and right in turns */
+    internal fun listenFor(seconds: Double): FloatArray {
+        val page = AVAudioPCMBuffer(pCMFormat = engine.manualRenderingFormat, frameCapacity = 4096u); val want = (seconds * 44100).toInt(); val out = FloatArray(want * 2); var at = 0
+        while (at < want) { val n = minOf(4096, want - at); if (engine.renderOffline(n.toUInt(), page, null) != AVAudioEngineManualRenderingStatusSuccess) break; val c = page.floatChannelData!!; for (i in 0 until page.frameLength.toInt()) { out[(at + i) * 2] = c[0]!![i]; out[(at + i) * 2 + 1] = c[1]!![i] }; at += n }
+        return out
     }
     private fun listen() {
         val main = NSOperationQueue.mainQueue; val news = NSNotificationCenter.defaultCenter
@@ -58,6 +69,7 @@ class Sounds {
                 dispatch_async(dispatch_get_main_queue()) { if (b != null && !gone) { engine.attachNode(node); engine.connect(node, engine.mainMixerNode, b.format); sound = b; apply() } }
             }
         }
+        val loaded get() = sound != null
         fun apply() {
             val b = sound ?: return; node.volume = volume
             if (volume <= 0f) silent() else if (!on && awake()) { node.scheduleBuffer(b, null, AVAudioPlayerNodeBufferLoops, null); node.play(); on = true }

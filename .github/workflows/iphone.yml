@@ -83,7 +83,7 @@ jobs:
       - name: Play on a simulated iPhone
         run: |
           U=$(xcrun simctl list devices available | grep -E 'iPhone .*Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $U; xcrun simctl bootstatus $U -b > /dev/null
-          T=$(find "$PWD/apple/build/bin/iosSimulatorArm64" -name "*.kexe" | grep -i full); F=$PWD/phonefiles; mkdir -p $F/snd tests/results; cp -R assets/img assets/fonts iosApp/music $F/; cp assets/snd/*.wav $F/snd/
+          find apple/build/bin/iosSimulatorArm64 -name "*.kexe"; T=$(find "$PWD/apple/build/bin/iosSimulatorArm64" -type f -name "*.kexe" -not -path "*.dSYM/*" | grep -i full | head -1); [ -x "$T" ]; F=$PWD/phonefiles; mkdir -p $F/snd tests/results; cp -R assets/img assets/fonts iosApp/music $F/; cp assets/snd/*.wav $F/snd/
           play() { mkdir -p "$PWD/tests/results/$1" "$PWD/tests/folder/$1"; SIMCTL_CHILD_NB_SHOTS="$PWD/tests/results" SIMCTL_CHILD_NB_FILES=$F SIMCTL_CHILD_NB_FOLDER="$PWD/tests/folder/$1" xcrun simctl spawn $U "$T" --ktest_filter="$2" > tests/results/$1.log 2>&1; echo "$1 ended with $?" >> tests/results/$1.log; }
           play play 'com.neonbites.app.PlayTest.*' & play monkey 'com.neonbites.app.MonkeyTest.*' & play sound 'com.neonbites.app.SoundTest.*' & play twins 'com.neonbites.app.TwinTest.*' & wait
           for t in play monkey sound twins; do grep -hE "checks,|FAIL |Exception|Error|ended with|FAILED" tests/results/$t.log | cut -c1-300 | tail -24 | sed "s/^/$t: /"; done | tee all.txt

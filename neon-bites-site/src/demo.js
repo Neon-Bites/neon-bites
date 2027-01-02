@@ -7,8 +7,36 @@
     badge = document.getElementById('badge');
   const ask = why => {
     document.getElementById('why').textContent = why;
-    if (!wall.open) wall.showModal();
+    if (fingers) waiting = true;
+    else show();
   };
+  /* The window only opens once the finger is off the screen, and ignores the click that the same tap still sends: it must not press a button in it. */
+  let fingers = 0,
+    waiting = false,
+    opened = 0;
+  const show = () => {
+    waiting = false;
+    if (wall.open) return;
+    opened = performance.now();
+    wall.showModal();
+  };
+  const off = () => {
+    fingers = 0;
+    if (waiting) setTimeout(show, 30);
+  };
+  window.addEventListener('pointerdown', () => (fingers = 1), true);
+  window.addEventListener('pointerup', off, true);
+  window.addEventListener('pointercancel', off, true);
+  window.addEventListener('blur', off);
+  wall.addEventListener(
+    'click',
+    e => {
+      if (performance.now() - opened > 350) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
   badge.onclick = () => ask('You are playing the free demo.');
 
   /* no levels: only the tutorial and its trial game can start a kitchen */

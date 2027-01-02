@@ -4,14 +4,14 @@ A bright, cartoony cooking game by the sea. Cook, drag the food to hungry custom
 
 <p align="center"><img src=".github/images/screenshot.jpg" width="640" alt="The start screen of Neon Bites"></p>
 
-<p align="center"><a href="https://github.com/Neon-Bites/neon-bites/releases/download/v3.29/NeonBites.apk"><img src=".github/images/button.png" width="340" alt="Download for Android"></a></p>
+<p align="center"><a href="https://github.com/Neon-Bites/neon-bites/releases"><img src=".github/images/button.png" width="340" alt="Download for Android"></a></p>
 
 <p align="center">Free, 31 MB, for Android 7 or newer</p>
 
 <p align="center"><a href="https://neon-bites.github.io/neon-bites/"><b>Try the free demo in your browser</b></a></p>
 
 ## How to install it
-1. On your Android phone, tap the green button above.
+1. On your Android phone, tap the green button above, then tap **NeonBites.apk** under the newest version.
 2. Open **NeonBites.apk** when the download is done.
 3. If Android asks, allow your browser to install apps, then tap **Install**.
 

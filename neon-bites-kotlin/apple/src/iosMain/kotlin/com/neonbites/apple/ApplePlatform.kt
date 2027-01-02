@@ -17,8 +17,8 @@ internal fun bytes(path: String): ByteArray? { val d = NSData.dataWithContentsOf
 
 /** Pictures, sounds, the save file and the clock of an iPhone or iPad. */
 class ApplePlatform : Platform {
-    val fonts = Fonts(bytes("$files/fonts/lilita.ttf")!!, bytes("$files/fonts/fredoka.ttf")!!)
-    val sounds = Sounds()
+    val fonts = Clock.mark("start").let { Fonts(bytes("$files/fonts/lilita.ttf")!!, bytes("$files/fonts/fredoka.ttf")!!) }
+    val sounds = Sounds().also { Clock.mark("sounds") }
     private val crew = NSOperationQueue().apply { maxConcurrentOperationCount = 3; qualityOfService = NSQualityOfServiceUserInitiated }
     private val pics = Pictures(
         NSFileManager.defaultManager.contentsOfDirectoryAtPath("$files/img", null).orEmpty().map { it.toString() }.filter { it.endsWith(".webp") }.map { it.removeSuffix(".webp") },

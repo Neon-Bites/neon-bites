@@ -29,10 +29,17 @@ jobs:
       - name: Play on an iPhone and an iPad
         run: |
           pick() { xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE '[0-9A-F-]{36}'; }
-          A=$(pick 'iPhone .*Pro \('); B=$(pick 'iPad'); ok=0
-          for d in "iphone $A" "ipad $B"; do set -- $d
-            xcodebuild test-without-building -project NeonBites.xcodeproj -scheme NeonBites -configuration Release -destination "id=$2" -derivedDataPath out -resultBundlePath "$1.xcresult" CODE_SIGNING_ALLOWED=NO > "$1.log" 2>&1 || { ok=1; grep -E "error:|crash" "$1.log" | head -8 | sed "s/^/::error::$1 /"; tail -40 "$1.log"; }
-            xcrun xcresulttool export attachments --path "$1.xcresult" --output-path "shots/$1" || true
+          ok=0; APP="out/Build/Products/Release-iphonesimulator/Neon Bites.app"
+          for d in "iphone $(pick 'iPhone .*Pro \(')" "ipad $(pick 'iPad')"; do set -- $d
+            xcrun simctl boot "$2" || true; xcrun simctl bootstatus "$2" -b > /dev/null; sleep 20; xcrun simctl install "$2" "$APP"
+            (SIMCTL_CHILD_NB_TIME=1 xcrun simctl launch --console-pty "$2" com.neonbites.app > "$1-time.log" 2>&1 & sleep 40; ps -axo rss,comm | grep "Neon Bites.app/Neon Bites" | head -1 >> "$1-time.log"; xcrun simctl terminate "$2" com.neonbites.app || true)
+            grep -E "NBTIME|Neon Bites.app" "$1-time.log" | head -14 | sed "s/.*NBTIME//; s/^/::notice::$1 /"
+            xcrun simctl uninstall "$2" com.neonbites.app; good=1
+            for try in 1 2; do rm -rf "$1.xcresult"; good=0
+              xcodebuild test-without-building -project NeonBites.xcodeproj -scheme NeonBites -configuration Release -destination "id=$2" -derivedDataPath out -resultBundlePath "$1.xcresult" CODE_SIGNING_ALLOWED=NO > "$1.log" 2>&1 && break
+              good=1; grep -E "error:|crash" "$1.log" | head -4 | sed "s/^/::warning::$1 try $try /"; grep -q "Timed out while launching" "$1.log" || break
+            done; [ $good = 0 ] || ok=1
+            xcrun xcresulttool export attachments --path "$1.xcresult" --output-path "shots/$1" || true; xcrun simctl shutdown "$2"
           done; exit $ok
       - name: Build for a real iPhone (not signed)
         if: always()

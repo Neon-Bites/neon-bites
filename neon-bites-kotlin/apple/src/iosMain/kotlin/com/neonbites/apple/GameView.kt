@@ -12,6 +12,13 @@ import platform.Metal.*
 import platform.QuartzCore.*
 import platform.UIKit.*
 
+/** Writes down how long things take, only when the test asks for it (NB_TIME). */
+internal object Clock {
+    private val on = NSProcessInfo.processInfo.environment["NB_TIME"] != null; private val zero = CACurrentMediaTime(); private var n = 0; private var sum = 0.0; private var worst = 0.0
+    fun mark(what: String) { if (on) NSLog("NBTIME %s", "$what ${((CACurrentMediaTime() - zero) * 1000).toInt()} ms") }
+    fun frame(seconds: Double) { if (!on) return; n++; sum += seconds; worst = maxOf(worst, seconds); if (n == 1) mark("first picture"); if (n % 120 == 0) { mark("frames $n: average ${(sum / 1.2).toInt() / 100.0} ms, worst ${(worst * 1000).toInt()} ms, at"); sum = 0.0; worst = 0.0 } }
+}
+
 /** Runs the game: one step and one drawing for every frame of the screen, and passes on every finger. The iPhone's graphics chip does the drawing. */
 class GameView : UIView(CGRectMake(0.0, 0.0, 960.0, 540.0)) {
     companion object : UIViewMeta() { override fun layerClass() = CAMetalLayer }
@@ -19,8 +26,8 @@ class GameView : UIView(CGRectMake(0.0, 0.0, 960.0, 540.0)) {
     private val chip = MTLCreateSystemDefaultDevice()!!
     private val queue = chip.newCommandQueue()!!
     private val skia = DirectContext.makeMetal(chip.objcPtr(), queue.objcPtr()).apply { resourceCacheLimit = 400_000_000 }
-    private val phone = ApplePlatform().also { Host.os = it }
-    private val game = Shell()
+    private val phone = ApplePlatform().also { Host.os = it; Clock.mark("platform") }
+    private val game = Shell().also { Clock.mark("game") }
     private val ctx = SkiaCtx(phone.fonts)
     private var link: CADisplayLink? = null
     private var last = 0.0
@@ -44,7 +51,7 @@ class GameView : UIView(CGRectMake(0.0, 0.0, 960.0, 540.0)) {
 
     @ObjCAction fun frame(l: CADisplayLink) {
         val now = l.timestamp; val dt = if (last == 0.0) 0.016 else now - last; last = now
-        game.update(dt); if (wide > 0) autoreleasepool { paint() }
+        val t = CACurrentMediaTime(); game.update(dt); if (wide > 0) autoreleasepool { paint() }; Clock.frame(CACurrentMediaTime() - t)
     }
     private fun paint() {
         val page = metal.nextDrawable() ?: return

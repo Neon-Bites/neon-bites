@@ -16,9 +16,8 @@ final class PlayTest: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch(); Thread.sleep(forTimeInterval: 2); shot("1-loading")
-        Thread.sleep(forTimeInterval: 10); shot("2-welcome")
+        Thread.sleep(forTimeInterval: 12); shot("2-welcome")
         tap(696, 374); shot("3-after-skip")
-        tap(480, 520); shot("4-next")
         tap(646, 218, wait: 2); shot("5-map")
         at(480, 300).press(forDuration: 0.05, thenDragTo: at(300, 260)); Thread.sleep(forTimeInterval: 1); shot("6-map-moved")
         tap(94, 500); shot("7-title")

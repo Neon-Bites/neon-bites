@@ -36,3 +36,4 @@ local.properties
 /neon-bites-kotlin/iosApp/out/
 *.xcresult
 xcuserdata/
+/neon-bites-kotlin/apple/src/iosTest/kotlin/com/neonbites/app/made/

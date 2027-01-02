@@ -4,9 +4,12 @@
 plugins { kotlin("multiplatform") }
 kotlin {
     jvm { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { it.binaries.framework { baseName = "NeonBitesKit"; isStatic = true; binaryOption("bundleId", "com.neonbites.kit") } }
+    listOf(iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework { baseName = "NeonBitesKit"; isStatic = true; binaryOption("bundleId", "com.neonbites.kit") }; it.binaries.test("full", listOf(org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType.RELEASE))
+    }
     sourceSets {
         commonMain.dependencies { implementation(project(":shared")); implementation("org.jetbrains.skiko:skiko:0.9.37.3") }
+        iosTest.dependencies { implementation(kotlin("test")) }
         jvmTest.dependencies { implementation("junit:junit:4.13.2"); implementation("org.jetbrains.skiko:skiko-awt-runtime-linux-x64:0.9.37.3") }
     }
 }

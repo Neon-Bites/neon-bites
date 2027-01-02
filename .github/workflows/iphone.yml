@@ -4,14 +4,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['neon-bites-kotlin/apple/**', 'neon-bites-kotlin/iosApp/**', 'neon-bites-kotlin/shared/src/commonMain/kotlin/com/neonbites/engine/**', '.github/workflows/iphone.yml']
+    paths: ['neon-bites-kotlin/apple/**', 'neon-bites-kotlin/iosApp/**', 'neon-bites-kotlin/shared/**', 'neon-bites-kotlin/androidApp/src/test/**', '.github/workflows/iphone.yml']
 permissions:
   contents: read
+env: { PLAYWRIGHT: "1.56.1" }
 concurrency: { group: iphone, cancel-in-progress: true }
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 80
     defaults: { run: { working-directory: neon-bites-kotlin/iosApp, shell: 'bash -eo pipefail {0}' } }
     steps:
       - uses: actions/checkout@v5
@@ -33,12 +34,13 @@ jobs:
           for d in "iphone $(pick 'iPhone .*Pro \(')" "ipad $(pick 'iPad')"; do set -- $d
             xcrun simctl boot "$2" || true; xcrun simctl bootstatus "$2" -b > /dev/null; sleep 20; xcrun simctl install "$2" "$APP"
             (SIMCTL_CHILD_NB_TIME=1 xcrun simctl launch --console-pty "$2" com.neonbites.app > "$1-time.log" 2>&1 & sleep 40; ps -axo rss,args | grep "[N]eon Bites.app/Neon Bites" | sed "s/^/memory in KB: /" | cut -c1-40 >> "$1-time.log"; xcrun simctl terminate "$2" com.neonbites.app || true)
-            grep -E "NBTIME|memory in" "$1-time.log" | (head -8; tail -1) | sed "s/.*NBTIME//; s/^/::notice::$1 /"
+            grep -E "NBTIME|memory in" "$1-time.log" | (head -12; tail -1) | sed "s/.*NBTIME//; s/^/::notice::$1 /"
             xcrun simctl uninstall "$2" com.neonbites.app; good=1
             for try in 1 2; do rm -rf "$1.xcresult"; good=0
               xcodebuild test-without-building -project NeonBites.xcodeproj -scheme NeonBites -configuration Release -destination "id=$2" -derivedDataPath out -resultBundlePath "$1.xcresult" CODE_SIGNING_ALLOWED=NO > "$1.log" 2>&1 && break
               good=1; grep -E "error:|crash" "$1.log" | head -4 | sed "s/^/::warning::$1 try $try /"; grep -q "Timed out while launching" "$1.log" || break
             done; [ $good = 0 ] || ok=1
+            cp "$(xcrun simctl get_app_container "$2" com.neonbites.app data)/Library/Application Support/save.json" "$1-save.json" || true; grep -h TOUR "$1.log" || true
             xcrun xcresulttool export attachments --path "$1.xcresult" --output-path "shots/$1" || true; xcrun simctl shutdown "$2"
           done; exit $ok
       - name: Build for a real iPhone (not signed)
@@ -48,4 +50,45 @@ jobs:
           du -sh "out/Build/Products/Release-iphoneos/Neon Bites.app"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: pictures, path: "neon-bites-kotlin/iosApp/shots\nneon-bites-kotlin/iosApp/*.log", retention-days: 14 }
+        with: { name: pictures, path: "neon-bites-kotlin/iosApp/shots\nneon-bites-kotlin/iosApp/*.log\nneon-bites-kotlin/iosApp/*-save.json", retention-days: 14 }
+  # the web game plays 63 games with fixed dice and writes them down
+  games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          sudo mkdir -p /home/user; sudo ln -sfn "$PWD/neon-bites" /home/user/neon-bites; cd neon-bites-kotlin; mkdir -p tests/twin
+          npm install --no-save --no-package-lock playwright@$PLAYWRIGHT; npx playwright install --with-deps chromium
+          for i in 0 1 2 3; do node tests/twin.js $i 4 & done; wait; ls tests/twin | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: games, path: neon-bites-kotlin/tests/twin, retention-days: 3 }
+  # all tests of the Android app, played on a simulated iPhone: every shop, saving, sound, secrets, 63 games compared, wild tapping
+  rules:
+    needs: games
+    runs-on: macos-26
+    timeout-minutes: 90
+    defaults: { run: { working-directory: neon-bites-kotlin, shell: 'bash -eo pipefail {0}' } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/cache@v4
+        with: { path: "~/.konan\n~/.gradle/caches\n~/.gradle/wrapper", key: iphone-v1, lookup-only: false }
+      - uses: actions/download-artifact@v4
+        with: { name: games, path: neon-bites-kotlin/tests/twin }
+      - name: Build the tests
+        run: |
+          python3 tools/apple_tests.py; ./gradlew -q -Papple :apple:linkFullReleaseTestIosSimulatorArm64 > build.log 2>&1 || { grep -E "^e:|error:" build.log | head -12 | sed 's/^/::error::/'; tail -30 build.log; exit 1; }
+      - name: Play on a simulated iPhone
+        run: |
+          U=$(xcrun simctl list devices available | grep -E 'iPhone .*Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $U; xcrun simctl bootstatus $U -b > /dev/null
+          T=$(find "$PWD/apple/build/bin/iosSimulatorArm64" -name "*.kexe" | grep -i full); F=$PWD/phonefiles; mkdir -p $F/snd tests/results; cp -R assets/img assets/fonts iosApp/music $F/; cp assets/snd/*.wav $F/snd/
+          play() { mkdir -p "$PWD/tests/results/$1" "$PWD/tests/folder/$1"; SIMCTL_CHILD_NB_SHOTS="$PWD/tests/results" SIMCTL_CHILD_NB_FILES=$F SIMCTL_CHILD_NB_FOLDER="$PWD/tests/folder/$1" xcrun simctl spawn $U "$T" --ktest_filter="$2" > tests/results/$1.log 2>&1; echo "$1 ended with $?" >> tests/results/$1.log; }
+          play play 'com.neonbites.app.PlayTest.*' & play monkey 'com.neonbites.app.MonkeyTest.*' & play twins 'com.neonbites.app.TwinTest.*' & wait
+          for t in play monkey twins; do grep -hE "checks,|FAIL |Exception|Error|ended with|FAILED" tests/results/$t.log | cut -c1-300 | tail -24 | sed "s/^/$t: /"; done | tee all.txt
+          grep -E "ended with [^0]|FAIL|[1-9][0-9]* failed" all.txt | head -9 | sed 's/^/::error::/' || true
+          [ $(grep -c "ended with 0" all.txt) = 3 ] && ! grep -qE "FAIL |, [1-9][0-9]* failed" all.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: rules, path: "neon-bites-kotlin/tests/results\nneon-bites-kotlin/build.log", retention-days: 14 }

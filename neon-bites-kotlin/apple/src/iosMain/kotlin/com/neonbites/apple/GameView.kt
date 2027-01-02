@@ -16,6 +16,7 @@ import platform.UIKit.*
 internal object Clock {
     private val on = NSProcessInfo.processInfo.environment["NB_TIME"] != null; private val zero = CACurrentMediaTime(); private var n = 0; private var sum = 0.0; private var worst = 0.0
     fun mark(what: String) { if (on) NSLog("NBTIME $what ${((CACurrentMediaTime() - zero) * 1000).toInt()} ms") }
+    fun first(what: String) { if (on && n == 0) mark(what) }
     fun frame(seconds: Double) { if (!on) return; n++; sum += seconds; worst = maxOf(worst, seconds); if (n == 1) mark("first picture"); if (n % 120 == 0) { mark("frames $n: average ${(sum / 1.2 * 1000).toInt() / 100.0} ms, worst ${(worst * 1000).toInt()} ms, at"); sum = 0.0; worst = 0.0 } }
 }
 
@@ -54,10 +55,10 @@ class GameView : UIView(CGRectMake(0.0, 0.0, 960.0, 540.0)) {
         val t = CACurrentMediaTime(); game.update(dt); if (wide > 0) autoreleasepool { paint() }; Clock.frame(CACurrentMediaTime() - t)
     }
     private fun paint() {
-        val page = metal.nextDrawable() ?: return
+        Clock.first("updated"); val page = metal.nextDrawable() ?: return; Clock.first("page")
         val target = BackendRenderTarget.makeMetal(wide, high, page.texture.objcPtr())
         val surface = Surface.makeFromBackendRenderTarget(skia, target, SurfaceOrigin.TOP_LEFT, SurfaceColorFormat.BGRA_8888, ColorSpace.sRGB)
-        if (surface != null) { surface.canvas.clear(-0x1000000); ctx.canvas = surface.canvas; game.draw(ctx); surface.flushAndSubmit(); surface.close() }
+        if (surface != null) { surface.canvas.clear(-0x1000000); ctx.canvas = surface.canvas; game.draw(ctx); Clock.first("drawn"); surface.flushAndSubmit(); Clock.first("sent"); surface.close() }
         target.close()
         queue.commandBuffer()?.let { it.presentDrawable(page); it.commit() }
     }

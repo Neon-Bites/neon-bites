@@ -12,7 +12,7 @@ import platform.darwin.dispatch_get_main_queue
 import platform.posix.memcpy
 
 /** Where the game's files are inside the app. */
-internal val files: String get() = NSBundle.mainBundle.resourcePath!!
+internal var files: String = NSBundle.mainBundle.resourcePath!!          // the tests keep them somewhere else
 internal fun bytes(path: String): ByteArray? { val d = NSData.dataWithContentsOfFile(path) ?: return null; val n = d.length.toInt(); val b = ByteArray(n); if (n > 0) b.usePinned { memcpy(it.addressOf(0), d.bytes, d.length) }; return b }
 
 /** Pictures, sounds, the save file and the clock of an iPhone or iPad. */
@@ -33,7 +33,7 @@ class ApplePlatform : Platform {
     override fun tint(p: Pic, x: Double, y: Double, w: Double, h: Double, color: String): Pic = pics.tint(p, x, y, w, h, colorOf(color))
     override fun grey(p: Pic): Pic = pics.grey(p)
 
-    private val folder = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).first() as String
+    internal var folder = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).first() as String
     init { NSFileManager.defaultManager.createDirectoryAtPath(folder, true, null, null) }
     override fun readSave(): String? = NSString.stringWithContentsOfFile("$folder/save.json", NSUTF8StringEncoding, null)
     override fun writeSave(text: String) { if (!NSString.create(string = text).writeToFile("$folder/save.json", true, NSUTF8StringEncoding, null)) NSLog("Neon Bites: could not save") }

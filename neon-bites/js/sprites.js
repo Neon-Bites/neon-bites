@@ -91,7 +91,7 @@
   const keeperName = () => boxName(Styles.worn('box')),
     floorName = () => 'floor_' + styled('counter', CONFIG.THEME),
     trashName = open => `trash_${styled('bin', CONFIG.THEME)}_${open}`;
-  /* every picture the kitchen of this shop needs right now, and the people who come here (48 and 49 are the rude ones) */
+  /* every picture the kitchen of this shop needs right now, and the people who come here (90 and 91 are the rude ones, 92 the food critic, 93 the boss) */
   Art.kitchen = () =>
     [
       'food_' + Save.data.shop,
@@ -107,7 +107,7 @@
       .filter(n => !!n)
       .concat(
         Regulars.here()
-          .concat([48, 49])
+          .concat([90, 91, 92, 93])
           .flatMap(i => ['person' + i, 'acts' + i]),
       );
   const useShop = CONFIG.useShop;
@@ -577,7 +577,7 @@
     if (!img(floorName())) oldFloor.call(this, ctx, y);
   };
 
-  /* ---------- customers: 48 different people, 4 moods each ---------- */
+  /* ---------- customers: 64 different people, 4 moods each ---------- */
   const oldPerson = Art.person;
   const ACTS = ['hold', 'cheer', 'wave', 'shrug', 'fist', 'cross'];
   Art.person = function (ctx, x, y, look, mood, t, act = '') {

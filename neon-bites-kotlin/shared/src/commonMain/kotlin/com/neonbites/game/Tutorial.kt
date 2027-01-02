@@ -9,7 +9,7 @@ import kotlin.math.*
 object Tutorial {
     var GIFT: Double = 0.0
     lateinit var TRIAL: Obj
-    lateinit var POSES: Arr
+    lateinit var MOVES: Arr
     var real: Obj? = null
     lateinit var phase: String
     var i: Double = 0.0
@@ -30,7 +30,7 @@ object Tutorial {
     fun setup() {
         GIFT = 80.0
         TRIAL = obj("time" to 90.0, "target" to 30.0, "patience" to 45.0, "together" to 2.0, "orders" to arr(arr(1.0, arr(obj("id" to "hotdog", "tops" to arr("mustard")))), arr(2.0, arr(obj("id" to "soda", "flavor" to "orange"), obj("id" to "hotdog", "tops" to arr("ketchup")))), arr(5.0, arr(obj("id" to "hotdog", "tops" to arr("ketchup", "mustard")))), arr(10.0, arr(obj("id" to "hotdog", "tops" to arr("ketchup")), obj("id" to "soda", "flavor" to "cola")))))
-        POSES = arr("talk", "wave", "point", "cheer", "worry")
+        MOVES = arr(arr("talk", 2.2), arr("wave", 7.0), arr("point", 3.2), arr("tap", 6.5), arr("drag", 3.4), arr("wait", 3.0), arr("cheer", 8.0), arr("worry", 5.0))
         real = (null as Obj?)
         phase = "lesson"
         i = 0.0
@@ -68,7 +68,7 @@ object Tutorial {
     fun customer(g: Game?, who: Double, slot: Double, order: Arr, patience: Double): Customer {
         val c: Customer = Customer(slot, ((g!!.slotX)!![slot] as Double?), order, patience)
         c.look["who"] = who
-        c.who = (c.look["who"] as Double?)
+        c.who = c.look["who"]
         c.reg = (Regulars.LIST[who] as Obj?)
         c.hearts = 0.0
         c.patience = patience
@@ -139,7 +139,7 @@ Tutorial.g = App.game
         val cup: Any? = ((P["pour"] as Arr?)!!.find { _s, _ ->
             val s = _s
             (!(truthy((prop(s, "flavor") as String?))) || ((prop(s, "flavor") as String?)!! == "cola"))
-        }).let { _t295 -> if (truthy(_t295)) _t295 else (P["pour"] as Arr?)!![0] }
+        }).let { _t311 -> if (truthy(_t311)) _t311 else (P["pour"] as Arr?)!![0] }
         val rack: Rack? = (P["rack"] as Rack?)
         val plate: Plate? = (g!!.plates[0] as Plate?)
         val w: Any? = P["w"]
@@ -149,7 +149,7 @@ Tutorial.g = App.game
         } as Obj?)
         val grill: () -> Arr = { Tutorial.onSlot(slot) }
         val pour: () -> Arr = { Tutorial.onSlot(cup) }
-        return arr(obj("pose" to "wave", "text" to "Hi, I'm Chef Pip! I'll help you cook your first order. Then you can try it by yourself!"), obj("text" to "Here is Rosie. The bubble shows the order: a hot dog with ketchup, and a cola.", "at" to { arr((num(c!!.x) - 62.0), 62.0, 124.0, 68.0) }), obj("pose" to "worry", "text" to "This bar is Rosie's patience. If it runs out, Rosie leaves without paying!", "at" to { arr((num(c!!.x) - 48.0), 128.0, 96.0, 26.0) }), obj("text" to "Tap the grill to start cooking a hot dog.", "at" to grill, "tap" to true, "until" to { ((prop(slot, "state") as String?) != "empty") }), obj("pose" to "talk", "text" to "Sizzling! Wait for it...", "at" to grill, "run" to true, "until" to { ((prop(slot, "state") as String?) == "flip") }), obj("text" to "Now tap ROLL! If you wait too long, the food burns.", "at" to { Tutorial.onRoll(slot) }, "tap" to true, "until" to { ((prop(slot, "state") as String?) != "flip") }), obj("pose" to "talk", "text" to "Nearly done...", "at" to grill, "run" to true, "until" to { ((prop(slot, "state") as String?) == "done") }), obj("text" to "It is ready! Drag it onto a plate.", "at" to grill, "to" to { Tutorial.onPlate(plate) }, "until" to { !(!(plate!!.dish != null)) }), obj("text" to "Rosie wants ketchup. Drag the ketchup onto the hot dog.", "at" to { Tutorial.onBin(bin) }, "to" to { Tutorial.onPlate(plate) }, "until" to { (if ((plate!!.dish != null)) ((plate!!.dish)!!["tops"] as Arr?)!!.has("ketchup") else null) }), obj("text" to "Perfect! Now drag the hot dog to Rosie.", "at" to { Tutorial.onPlate(plate) }, "to" to { Tutorial.onWho(c) }, "until" to { !(plate!!.dish != null) }), obj("text" to "Now the cola. Tap the machine to pour one.", "at" to pour, "tap" to true, "until" to { ((prop(cup, "state") as String?) != "empty") }), obj("pose" to "talk", "text" to "Pouring...", "at" to pour, "run" to true, "until" to { ((prop(cup, "state") as String?) == "done") }), obj("text" to "Drag the full cup onto the drinks rack. Drinks can wait there.", "at" to pour, "to" to { arr(rack!!.x, rack!!.y, rack!!.w, rack!!.h) }, "until" to { (rack!!.cups as Arr).some { _x, _ -> truthy(_x) } }), obj("text" to "Now drag the cup to Rosie.", "at" to { Tutorial.onCup(rack, 0.0) }, "to" to { Tutorial.onWho(c) }, "until" to { !((rack!!.cups as Arr).some { _x, _ -> truthy(_x) }) }), obj("pose" to "cheer", "text" to "Rosie paid! Fill the shell bar before the clock runs out. More shells means more stars.", "at" to { arr(58.0, 6.0, 386.0, 44.0) }), obj("pose" to "talk", "text" to "Customers tell you what they think. Fast, hot food gets good reviews. A good name brings more customers and bigger tips!"), obj("text" to "Serve fast to fill the HEAT bar. When it is full, all tips are doubled for a while!", "at" to { arr(446.0, 6.0, 440.0, 44.0) }), obj("text" to "Plates full? Drag food into the warmer. If it goes cold, tap REHEAT. That only works once!", "at" to { arr(prop(w, "x"), (num((prop(w, "y") as Double?)) - 22.0), prop(w, "w"), (num((prop(w, "h") as Double?)) + 24.0)) }), obj("text" to "Made a mistake? Drag the food into the trash.", "at" to { arr((P["trash"] as Obj?)!!["x"], ((P["trash"] as Obj?)!!["y"] as Double?), (P["trash"] as Obj?)!!["w"], ((P["trash"] as Obj?)!!["h"] as Double?)) }))
+        return arr(obj("pose" to "wave", "text" to "Hi, I'm Chef Pip! I'll help you cook your first order. Then you can try it by yourself!"), obj("text" to "Here is Rosie. The bubble shows the order: a hot dog with ketchup, and a cola.", "at" to { arr((num(c!!.x) - 62.0), 62.0, 124.0, 68.0) }), obj("pose" to "worry", "text" to "This bar is Rosie's patience. If it runs out, Rosie leaves without paying!", "at" to { arr((num(c!!.x) - 48.0), 128.0, 96.0, 26.0) }), obj("text" to "Tap the grill to start cooking a hot dog.", "at" to grill, "tap" to true, "until" to { ((prop(slot, "state") as String?) != "empty") }), obj("pose" to "wait", "text" to "Sizzling! Wait for it...", "at" to grill, "run" to true, "until" to { ((prop(slot, "state") as String?) == "flip") }), obj("text" to "Now tap ROLL! If you wait too long, the food burns.", "at" to { Tutorial.onRoll(slot) }, "tap" to true, "until" to { ((prop(slot, "state") as String?) != "flip") }), obj("pose" to "wait", "text" to "Nearly done...", "at" to grill, "run" to true, "until" to { ((prop(slot, "state") as String?) == "done") }), obj("text" to "It is ready! Drag it onto a plate.", "at" to grill, "to" to { Tutorial.onPlate(plate) }, "until" to { !(!(plate!!.dish != null)) }), obj("text" to "Rosie wants ketchup. Drag the ketchup onto the hot dog.", "at" to { Tutorial.onBin(bin) }, "to" to { Tutorial.onPlate(plate) }, "until" to { (if ((plate!!.dish != null)) ((plate!!.dish)!!["tops"] as Arr?)!!.has("ketchup") else null) }), obj("text" to "Perfect! Now drag the hot dog to Rosie.", "at" to { Tutorial.onPlate(plate) }, "to" to { Tutorial.onWho(c) }, "until" to { !(plate!!.dish != null) }), obj("text" to "Now the cola. Tap the machine to pour one.", "at" to pour, "tap" to true, "until" to { ((prop(cup, "state") as String?) != "empty") }), obj("pose" to "wait", "text" to "Pouring...", "at" to pour, "run" to true, "until" to { ((prop(cup, "state") as String?) == "done") }), obj("text" to "Drag the full cup onto the drinks rack. Drinks can wait there.", "at" to pour, "to" to { arr(rack!!.x, rack!!.y, rack!!.w, rack!!.h) }, "until" to { (rack!!.cups as Arr).some { _x, _ -> truthy(_x) } }), obj("text" to "Now drag the cup to Rosie.", "at" to { Tutorial.onCup(rack, 0.0) }, "to" to { Tutorial.onWho(c) }, "until" to { !((rack!!.cups as Arr).some { _x, _ -> truthy(_x) }) }), obj("pose" to "cheer", "text" to "Rosie paid! Fill the shell bar before the clock runs out. More shells means more stars.", "at" to { arr(58.0, 6.0, 386.0, 44.0) }), obj("pose" to "talk", "text" to "Customers tell you what they think. Fast, hot food gets good reviews. A good name brings more customers and bigger tips!"), obj("text" to "Serve fast to fill the HEAT bar. When it is full, all tips are doubled for a while!", "at" to { arr(446.0, 6.0, 440.0, 44.0) }), obj("pose" to "drag", "text" to "Plates full? Drag food into the warmer. If it goes cold, tap REHEAT. That only works once!", "at" to { arr(prop(w, "x"), (num((prop(w, "y") as Double?)) - 22.0), prop(w, "w"), (num((prop(w, "h") as Double?)) + 24.0)) }), obj("pose" to "drag", "text" to "Made a mistake? Drag the food into the trash.", "at" to { arr((P["trash"] as Obj?)!!["x"], ((P["trash"] as Obj?)!!["y"] as Double?), (P["trash"] as Obj?)!!["w"], ((P["trash"] as Obj?)!!["h"] as Double?)) }))
     }
 
     fun step(): Obj? {
@@ -236,9 +236,9 @@ Tutorial.g = App.game
                 })
             } as Double?)
             if ((slot != null)) {
-                val _t296 = (Tutorial.queue!!.shift() as Arr?)!!
-                val who: Double = _t296.d(0)
-                val order: Arr = _t296.a(1)
+                val _t312 = (Tutorial.queue!!.shift() as Arr?)!!
+                val who: Double = _t312.d(0)
+                val order: Arr = _t312.a(1)
                 Tutorial.customer(g, who, num(slot), order, R.d("patience"))
                 Tutorial.next_ = 1.4
             }
@@ -265,16 +265,16 @@ Tutorial.g = App.game
             val c = (_c as Customer)
             c.order!!.filter { _o, _ ->
                 val o = (_o as Obj)
-                !o.b("done")
+                !((o["done"] as Boolean?) == true)
             }
         }
         val dogs: Arr = all.filter { _o, _ ->
             val o = (_o as Obj)
-            ((o["id"] as String?) == "hotdog")
+            same(o["id"], "hotdog")
         }
         val sodas: Arr = all.filter { _o, _ ->
             val o = (_o as Obj)
-            ((o["id"] as String?) == "soda")
+            same(o["id"], "soda")
         }
         val fits: (Plate) -> Boolean = { q_: Plate ->
             var q: Plate = q_
@@ -488,12 +488,12 @@ Tutorial.g = App.game
             }
             return
         }
-        val _t297 = ((s!!["at"] as (() -> Arr)?)!!())!!
-        val bx: Any? = _t297[0]
-        val by: Double? = (_t297[1] as Double?)
-        val w: Any? = _t297[2]
-        val h: Double? = (_t297[3] as Double?)
-        if (((((x >= num(bx)) && (x <= (num(bx) + num(w)))) && (y >= num(by))) && (y <= (num(by) + num(h))))) {
+        val _t313 = ((s!!["at"] as (() -> Arr)?)!!())!!
+        val bx: Any? = _t313[0]
+        val by: Double? = (_t313[1] as Double?)
+        val w: Any? = _t313[2]
+        val h: Double? = (_t313[3] as Double?)
+        if (((((x >= num(bx)) && (x <= num(plus(bx, w)))) && (y >= num(by))) && (y <= (num(by) + num(h))))) {
             Tutorial.g!!.tap((num(bx) + (num(w) / 2.0)), (num(by) + (num(h) / 2.0)), id)
             if (((s!!["until"] as (() -> Boolean?)?)!!() == true)) {
                 Tutorial.next()
@@ -517,12 +517,12 @@ Tutorial.g = App.game
         }))) {
             return
         }
-        val _t298 = ((prop(s, "to") as (() -> Arr)?)!!)()
-        val bx: Any? = _t298[0]
-        val by: Double? = (_t298[1] as Double?)
-        val w: Any? = _t298[2]
-        val h: Double? = (_t298[3] as Double?)
-        val on: Boolean = (((((x != null) && (num(x) >= (num(bx) - 20.0))) && (num(x) <= ((num(bx) + num(w)) + 20.0))) && (num(y) >= (num(by) - 20.0))) && (num(y) <= ((num(by) + num(h)) + 20.0)))
+        val _t314 = ((prop(s, "to") as (() -> Arr)?)!!)()
+        val bx: Any? = _t314[0]
+        val by: Double? = (_t314[1] as Double?)
+        val w: Any? = _t314[2]
+        val h: Double? = (_t314[3] as Double?)
+        val on: Boolean = (((((x != null) && (num(x) >= (num(bx) - 20.0))) && (num(x) <= num(plus(plus(bx, w), 20.0)))) && (num(y) >= (num(by) - 20.0))) && (num(y) <= ((num(by) + num(h)) + 20.0)))
         if (on) {
             Tutorial.g!!.letGo((num(bx) + (num(w) / 2.0)), (num(by) + (num(h) / 2.0)), id)
         } else {
@@ -571,17 +571,21 @@ Tutorial.g = App.game
         if (!(im != null)) {
             return
         }
-        val hop: Double = (if ((pose == "cheer")) (abs(sin((t * 7.0))) * 9.0) else 0.0)
+        val col: Double = maxOf(0.0, Tutorial.MOVES.findIndex { _m, _ ->
+            val m = (_m as Arr)
+            (m.s(0) == pose)
+        })
+        val swing: Double = (0.5 - (0.5 * cos((t * (Tutorial.MOVES[col] as Arr?)!!.d(1)))))
+        val row: Double = minOf(4.0, floor((swing * 5.0)))
+        val hop: Double = (if ((pose == "cheer")) (swing * 9.0) else 0.0)
         val breathe: Double = (1.0 + (0.012 * sin((t * 2.6))))
-        val tilt: Double = (if ((pose == "wave")) (sin((t * 5.0)) * 0.025) else 0.0)
         ctx.save()
         ctx.beginPath()
-        ctx.rect((x - 160.0), (y - 300.0), 320.0, 300.0)
+        ctx.rect((x - 260.0), (y - 400.0), 520.0, 400.0)
         ctx.clip()
-        ctx.translate(x, ((y + 9.0) - hop))
-        ctx.rotate(tilt)
+        ctx.translate(x, ((y + 12.0) - hop))
         ctx.scale((if ((flip == true)) (-s) else s), (s * breathe))
-        ctx.drawImage(im!!, (Tutorial.POSES.indexOf(pose) * 420.0), 0.0, 420.0, 424.0, -105.0, -212.0, 210.0, 212.0)
+        ctx.drawImage(im!!, (col * 480.0), (row * 378.0), 480.0, 378.0, -150.0, -236.0, 300.0, 236.0)
         ctx.restore()
     }
 
@@ -621,7 +625,7 @@ Tutorial.g = App.game
         if (truthy((o["count"] as String?))) {
             Sprites.Art_text(ctx, (o["count"] as String?)!!, ((x + w) - 16.0), (y + 17.0), 13.0, "#b08a5a", "right", 0.0, 900.0)
         }
-        GUI.wrap(ctx, text, (x + 20.0), ((y + (h / 2.0)) + (if (truthy(o["more"])) -4.0 else 3.0)), (o["size"] as Double?).let { _t300 -> if (truthy(_t300)) num(_t300) else 20.0 }, (w - 40.0), 24.0, "#5a2e12")
+        GUI.wrap(ctx, text, (x + 20.0), ((y + (h / 2.0)) + (if (truthy(o["more"])) -4.0 else 3.0)), (o["size"] as Double?).let { _t316 -> if (truthy(_t316)) num(_t316) else 20.0 }, (w - 40.0), 24.0, "#5a2e12")
         if (truthy(o["more"])) {
             Sprites.Art_text(ctx, o["more"], ((x + w) - 16.0), (((y + h) - 15.0) + (sin((Tutorial.t * 5.0)) * 1.5)), 14.0, "#2a8ad8", "right", 0.0, 900.0)
         }
@@ -641,13 +645,13 @@ Tutorial.g = App.game
         ctx.strokeStyle = GUI.INK
         for (_p in parts) {
             val p = (_p as Arr)
-            p.let { _t301 -> Art.rr(ctx, _t301[0], (_t301[1] as Double?), _t301[2], (_t301[3] as Double?), _t301.d(4)) }
+            p.let { _t317 -> Art.rr(ctx, _t317[0], (_t317[1] as Double?), _t317[2], (_t317[3] as Double?), _t317.d(4)) }
             ctx.stroke()
         }
         ctx.fillStyle = "#ffffff"
         for (_p in parts) {
             val p = (_p as Arr)
-            p.let { _t302 -> Art.rr(ctx, _t302[0], (_t302[1] as Double?), _t302[2], (_t302[3] as Double?), _t302.d(4)) }
+            p.let { _t318 -> Art.rr(ctx, _t318[0], (_t318[1] as Double?), _t318[2], (_t318[3] as Double?), _t318.d(4)) }
             ctx.fill()
         }
         ctx.lineWidth = 2.5
@@ -683,7 +687,7 @@ Tutorial.g = App.game
         val y: Double? = (r[1] as Double?)
         val w: Any? = r[2]
         val h: Double? = (r[3] as Double?)
-        Art.rr(ctx, (num(x) - p), (num(y) - p), (num(w) + (p * 2.0)), (num(h) + (p * 2.0)), 12.0)
+        Art.rr(ctx, (num(x) - p), (num(y) - p), plus(w, (p * 2.0)), (num(h) + (p * 2.0)), 12.0)
         ctx.lineWidth = 8.0
         ctx.strokeStyle = GUI.INK
         ctx.stroke()
@@ -738,7 +742,7 @@ Tutorial.g = App.game
         var to: Arr? = (if (((s!!["to"] as (() -> Arr)?) != null)) ((s!!["to"] as (() -> Arr)?)!!)() else null)
         val low: Boolean? = (if ((r != null)) ((num((r!![1] as Double?)) + (num((r!![3] as Double?)) / 2.0)) > 180.0) else null)
         val far: Boolean? = (if ((to != null)) (num((to!![1] as Double?)) > 200.0) else null)
-        val wide: Boolean? = (if ((r != null)) ((num(r!![0]) + num(r!![2])) > 760.0) else null)
+        val wide: Boolean? = (if ((r != null)) (num(plus(r!![0], r!![2])) > 760.0) else null)
         val roof: Double = (if ((r != null)) (num((r!![1] as Double?)) - 5.0) else 0.0)
         if ((r != null)) {
             r = Tutorial.seen(r!!)
@@ -758,30 +762,31 @@ Tutorial.g = App.game
         ctx.save()
         ctx.beginPath()
         ctx.rect((-(num(V["x"]))), (-(num((V["y"] as Double?)))), (W + (2.0 * num(V["x"]))), (H + (2.0 * num((V["y"] as Double?)))))
-        for (_t303 in holes) {
-            val _t304 = (_t303 as Arr?)!!
-            val x: Any? = _t304[0]
-            val y: Double? = (_t304[1] as Double?)
-            val w: Any? = _t304[2]
-            val h: Double? = (_t304[3] as Double?)
+        for (_t319 in holes) {
+            val _t320 = (_t319 as Arr?)!!
+            val x: Any? = _t320[0]
+            val y: Double? = (_t320[1] as Double?)
+            val w: Any? = _t320[2]
+            val h: Double? = (_t320[3] as Double?)
             ctx.moveTo((num(x) + 10.0), num(y))
             ctx.lineTo(num(x), num(y))
             ctx.lineTo(num(x), (num(y) + num(h)))
-            ctx.lineTo((num(x) + num(w)), (num(y) + num(h)))
-            ctx.lineTo((num(x) + num(w)), num(y))
+            ctx.lineTo(num(plus(x, w)), (num(y) + num(h)))
+            ctx.lineTo(num(plus(x, w)), num(y))
             ctx.closePath()
         }
         ctx.fillStyle = "rgba(45,18,2,.55)"
         ctx.fill("evenodd")
         ctx.restore()
         val o: Obj = obj("head" to "CHEF PIP", "count" to "${str((Tutorial.i + 1.0))} / ${str(len(Tutorial.steps))}", "more" to (if (((!((s!!["tap"] as Boolean?) == true) && !((s!!["run"] as Boolean?) == true)) && !(((s!!["to"] as (() -> Arr)?) != null)))) "Tap to continue" else false))
-        val pose: String = (s!!["pose"] as String?).let { _t306 -> if (truthy(_t306)) _t306!! else "point" }
+        val pose: String = (s!!["pose"] as String?).let { _t322 -> if (truthy(_t322)) _t322!! else (if (((s!!["to"] as (() -> Arr)?) != null)) "drag" else (if (((s!!["tap"] as Boolean?) == true)) "tap" else "point")) }
         if ((low == true)) {
             val y: Double = minOf(250.0, (if ((wide == true)) roof else 250.0))
             val k: Double = (if ((y < 250.0)) 0.84 else 0.94)
             val flip: Boolean = (num(r!![0]) < 760.0)
             CONFIG.at2(ctx, 848.0, y, { Tutorial.guide(ctx, 848.0, y, k, pose, t, flip) })
-            CONFIG.at2(ctx, 848.0, 250.0, { Tutorial.bubble(ctx, 262.0, 82.0, 466.0, 112.0, 1.0, s!!.s("text"), o) })
+            val left: Double = maxOf(262.0, (848.0 - (620.0 / z)))
+            CONFIG.at2(ctx, 848.0, 250.0, { Tutorial.bubble(ctx, left, (if ((left > 300.0)) 66.0 else 82.0), (728.0 - left), (if ((left > 300.0)) 128.0 else 112.0), 1.0, s!!.s("text"), o) })
         } else {
             Tutorial.guide(ctx, 176.0, (H + num((V["y"] as Double?))), (1.22 * z), pose, t, false)
             ctx.save()
@@ -812,7 +817,7 @@ Tutorial.g = App.game
         val H: Double = CONFIG.H
         val R: Obj = Tutorial.TRIAL
         if ((Tutorial.phase == "trial")) {
-            val say: Obj? = (if (((Tutorial.tip != null) && ((((Tutorial.tip!!["now"] as Boolean?) == true) || !(Tutorial.say_ != null)) || ((Tutorial.say_!!.s("pose") != "worry") && truthy((Tutorial.say_!!["text"] as String?)))))) obj("text" to Tutorial.tip!!.s("text"), "pose" to "point") else Tutorial.say_)
+            val say: Obj? = (if (((Tutorial.tip != null) && ((((Tutorial.tip!!["now"] as Boolean?) == true) || !(Tutorial.say_ != null)) || ((Tutorial.say_!!.s("pose") != "worry") && truthy((Tutorial.say_!!["text"] as String?)))))) obj("text" to Tutorial.tip!!.s("text"), "pose" to (if (((Tutorial.tip!!["to"] as Arr?) != null)) "drag" else "tap")) else Tutorial.say_)
             val near: Boolean? = (if ((Tutorial.tip != null)) (num(Tutorial.tip!!.a("at")[0]) > 700.0) else null)
             CONFIG.at2(ctx, 862.0, 226.0, { 
                 Tutorial.guide(ctx, 862.0, 226.0, 0.8, (if ((say != null)) say!!.s("pose") else "talk"), t, !(near == true))
@@ -850,11 +855,11 @@ Tutorial.g = App.game
         GUI.box(ctx, 316.0, 130.0, 520.0, 290.0, "TRIAL GAME", "#2a9cf0")
         Tutorial.guide(ctx, 176.0, (H + num((CONFIG.VIEW["y"] as Double?))), 1.22, "cheer", t, null)
         GUI.wrap(ctx, "Now it's your turn! I'll point if you get stuck.", 576.0, 206.0, 21.0, 440.0, 26.0, "#6a3410", "center")
-        arr(arr("happy", R.a("orders").len, "Customers"), arr("coin", R.d("target"), "Goal"), arr("clock", UI.clock(R.d("time")), "Time")).forEach { _t307, _i ->
-            val _t308 = (_t307 as Arr)
-            val ic: String = _t308.s(0)
-            val v: Any? = _t308[1]
-            val l: String = _t308.s(2)
+        arr(arr("happy", R.a("orders").len, "Customers"), arr("coin", R.d("target"), "Goal"), arr("clock", UI.clock(R.d("time")), "Time")).forEach { _t323, _i ->
+            val _t324 = (_t323 as Arr)
+            val ic: String = _t324.s(0)
+            val v: Any? = _t324[1]
+            val l: String = _t324.s(2)
             val i = num(_i)
             val x: Double = (350.0 + (i * 154.0))
             GUI.card(ctx, x, 252.0, 144.0, 84.0, null)

@@ -1,6 +1,13 @@
-"""Chef Pip, the tutorial guide: five poses side by side -> neon-bites/img/guide.webp"""
+"""Chef Pip, the tutorial guide: eight moves (columns) in five steps each (rows) -> neon-bites/img/guide.webp"""
+import os
 from PIL import Image
-S=Image.new('RGBA',(2100,424))
-for i,p in enumerate(('talk','wave','point','cheer','worry')): S.paste(Image.open(f'out/world/guide_{p}.png').convert('RGBA'),(i*420,0))
-S.save('/home/user/neon-bites/img/guide.webp',quality=88,method=4)
-B=Image.new('RGB',S.size,(120,190,230)); B.paste(S,(0,0),S); B.save('/tmp/claude-0/s/175575099048/scratchpad/guide.png')
+
+MOVES = 'talk wave point tap drag wait cheer worry'.split()
+W, H = 480, 378
+sheet = Image.new('RGBA', (W * len(MOVES), H * 5))
+for i, move in enumerate(MOVES):
+    for k in range(5):
+        sheet.paste(Image.open(f'out/world/chef_{move}_{k}.png').convert('RGBA'), (i * W, k * H))
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../neon-bites/img/guide.webp')
+sheet.save(out, quality=88, method=4)
+print(sheet.size, os.path.getsize(out) // 1024, 'KB')

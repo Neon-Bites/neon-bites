@@ -66,7 +66,7 @@ object Save {
     fun write() { if (!locked) Host.writeSave(toJson(data)) }
 
     fun upg(key: String?): Double {
-        return ((((((Save.data["shopUpg"] as Obj?) ?: obj())[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[str(key)] as Double?)).let { _t185 -> if (truthy(_t185)) num(_t185) else 0.0 }
+        return ((((((Save.data["shopUpg"] as Obj?) ?: obj())[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[str(key)] as Double?)).let { _t199 -> if (truthy(_t199)) num(_t199) else 0.0 }
     }
 
     fun setUpg(key: String?, lvl: Double) {
@@ -102,7 +102,7 @@ object Save {
     }
 
     fun reset() {
-        Save.data = obj("coins" to 0.0, "unlocked" to 1.0, "stars" to obj(), "upg" to obj(), "shopUpg" to obj(), "difficulty" to Save.data.s("difficulty").let { _t187 -> if (truthy(_t187)) _t187 else "normal" }, "muted" to Sfx.muted, "musicOff" to Sfx.musicOff, "musicVol" to Sfx.musicVol, "soundVol" to Sfx.soundVol, "giftN" to (Save.data["giftN"] as Double?).let { _t189 -> if (truthy(_t189)) num(_t189) else 0.0 }, "giftDay" to (Save.data["giftDay"] as Double?).let { _t191 -> if (truthy(_t191)) num(_t191) else 0.0 }, "specialDay" to (Save.data["specialDay"] as Double?).let { _t193 -> if (truthy(_t193)) num(_t193) else 0.0 }, "shop" to "hotdog", "owned" to arr("hotdog"), "prog" to obj())
+        Save.data = obj("coins" to 0.0, "unlocked" to 1.0, "stars" to obj(), "upg" to obj(), "shopUpg" to obj(), "difficulty" to Save.data.s("difficulty").let { _t201 -> if (truthy(_t201)) _t201 else "normal" }, "muted" to Sfx.muted, "musicOff" to Sfx.musicOff, "musicVol" to Sfx.musicVol, "soundVol" to Sfx.soundVol, "giftN" to (Save.data["giftN"] as Double?).let { _t203 -> if (truthy(_t203)) num(_t203) else 0.0 }, "giftDay" to (Save.data["giftDay"] as Double?).let { _t205 -> if (truthy(_t205)) num(_t205) else 0.0 }, "specialDay" to (Save.data["specialDay"] as Double?).let { _t207 -> if (truthy(_t207)) num(_t207) else 0.0 }, "shop" to "hotdog", "owned" to arr("hotdog"), "prog" to obj())
         Sprites.CONFIG_useShop("hotdog")
         Save.write()
     }

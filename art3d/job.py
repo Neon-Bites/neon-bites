@@ -14,7 +14,7 @@ def do(j):
         if k=='bun': F.botbun(); F.topbun(.2)
     else:
         import scenes; scenes.do(j)
-    st={'beach':dict(ids=False,line=0),'sea':dict(ids=False,line=0),'island':dict(line=0,inner=.35),'floor':dict(line=0,inner=.4),'person':dict(inner=.4),'guide':dict(inner=.4),**{q:dict(line=3,inner=.55) for q in('cook','bar','drinks','rack','warmer','trash')}}.get(k,{})
+    st={'beach':dict(ids=False,line=0),'sea':dict(ids=False,line=0),'island':dict(line=0,inner=.35),'floor':dict(line=0,inner=.4),'person':dict(inner=.4),'guide':dict(inner=.4),'chef':dict(inner=.4),**{q:dict(line=3,inner=.55) for q in('cook','bar','drinks','rack','warmer','trash')}}.get(k,{})
     render(j['out'],{**st,**j.get('style',{})})
 if __name__=='__main__':
     jobs=json.load(open(sys.argv[1])); n,i=int(sys.argv[2]),int(sys.argv[3])

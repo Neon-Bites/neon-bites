@@ -23,7 +23,8 @@ class Customer {
     this.maxPatience = this.patience = patience * (this.reg.patience || 1) * (1 + 0.08 * this.hearts); // friends wait a little longer
     this.state = 'arriving'; // arriving | waiting | refusing (rude, won't pay) | leaving
     this.food = null; // how good the worst dish was they got (Reviews.quality)
-    this.critic = false; // the secret food critic (js/shift.js)
+    this.critic = false; // the food critic or the boss (js/shift.js)
+    this.marks = null; // what they thought of it: { good, quick }
     this.says = null;
     this.stay = 0; // their comment, and how long they still stand there with it
     this.got = null; // the last thing they were given: { id, flavor, tops }
@@ -178,7 +179,7 @@ class Customer {
         this.x,
         241,
         12.5,
-        this.rude ? this.reg.color : this.hearts === 3 ? '#ffe45a' : '#ffffff',
+        this.rude ? this.reg.color : this.critic || this.hearts === 3 ? '#ffe45a' : '#ffffff',
         'center',
         3,
         900,
@@ -194,7 +195,8 @@ class Customer {
     ctx.translate(this.x, 60 - 100 * S);
     ctx.scale(S, S);
     ctx.translate(-this.x, 0);
-    Reviews.drawBubble(ctx, this);
+    if (this.marks) Shift.drawMarks(ctx, this);
+    else Reviews.drawBubble(ctx, this);
     ctx.restore();
   }
   /* Up to the mouth and down again, twice; every bite makes it smaller. */
@@ -280,8 +282,8 @@ class Customer {
     ctx.fillStyle = '#fff';
     ctx.fill();
     Art.rr(ctx, bx, top, bw, 110, 22);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#c9a070';
+    ctx.lineWidth = this.critic ? 6 : 2.5;
+    ctx.strokeStyle = this.critic ? '#ffb81e' : '#c9a070';
     ctx.stroke();
     this.order.forEach((o, i) => {
       const ix = bx + 20 + step / 2 + i * step,
@@ -301,6 +303,14 @@ class Customer {
     // patience bar
     const f = Math.max(0, this.frac);
     GUI.bar(ctx, this.x - 50, by + 112, 110, 18, f, f > 0.5 ? '#4cc832' : f > 0.2 ? '#ffb81e' : '#f0382e');
+    if (this.critic) {
+      const x = this.x - 47 + 104 * Shift.CRITIC.inTime; // be done before it gets here
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 3, by + 107, 6, 28);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = GUI.INK;
+      ctx.strokeRect(x - 3, by + 107, 6, 28);
+    }
     const beat = 1 + (f < 0.3 ? 0.16 : 0.04) * Math.sin(t * (f < 0.3 ? 14 : 5)); // the heart beats faster when they are about to leave
     GUI.icon(ctx, f > 0.2 ? 'heart' : 'sad', this.x - 52, by + 121, 17 * beat);
   }

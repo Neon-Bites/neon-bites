@@ -63,15 +63,35 @@ const Talk = {
     ['Hocus pocus!', 'The stars told me to come.'],
     ['Bow to the king!', 'My castle has a tower!'],
     ['A song for the chef!', 'Olé, my friend!'],
+    ['Special delivery: me!', 'Post for the chef!'],
+    ['My bees say hello!', 'Sweet day, chef!'],
+    ['Good food needs time!', 'That smells right!'],
+    ['I have questions!', 'Nobody leave the room!'],
+    ['My bus is waiting!', 'Next stop: lunch!'],
+    ['Clear skies today!', 'Just landed, chef!'],
+    ['Engine is still warm!', 'Zoom zoom, dear!'],
+    ['Nothing but net!', 'Pass me a plate!'],
+    ['I smell like seagull, sorry!', 'Be nice to animals!'],
+    ['Abracadabra!', 'Nothing up my sleeve!'],
+    ['What a lovely wind!', 'Look up, chef!'],
+    ['Anything dripping here?', 'Quick lunch, chef!'],
+    ['The water is lovely!', 'I saw an octopus!'],
+    ['Tick tock, chef!', 'Right on time!'],
+    ['Who needs a repair?', 'Hands are clean! Nearly.'],
+    ['Use the bin, please!', 'Spotless today!'],
   ],
   WAIT: ['Is it ready yet?', 'Almost done, chef?', 'My tummy is rumbling!', 'Still waiting here!', 'Any minute now...'],
   HURRY: ['Hurry up, please!', "I can't wait much longer!", 'Hello? My food!', "I'm about to leave!"],
   MORE: ['Yay! And the rest?', 'Great! One more thing!', 'Yum! Keep it coming!'],
   BRAVO: ['Bravo, chef!', 'Good riddance!', 'Finally some peace!', 'Well done!'],
-  CRITIC: ['Hmm. Interesting...', 'I am nobody special.'],
+  // the food critic and the boss, same order as Shift.VIPS
+  VIP: [
+    ['Impress me!', 'My pen is ready.', 'I expect the best.'],
+    ['Show me how you work!', 'I am watching you!', 'Time is money!'],
+  ],
 
   RUDE: [
-    // img/person48 and 49
+    // img/person90 and 91
     { name: 'Grumpy Gus', color: '#ff9a8a' },
     { name: 'Madam Snoot', color: '#ff9a8a' },
   ],
@@ -134,7 +154,13 @@ const Talk = {
 
   /* ---------- everybody ---------- */
   hello(c, game) {
-    const list = c.rude ? this.R_HELLO : c.critic ? this.CRITIC : Math.random() < 0.5 && this.OWN[c.who] ? this.OWN[c.who] : this.HELLO,
+    const list = c.rude
+        ? this.R_HELLO
+        : c.critic
+          ? this.VIP[c.who - Shift.FACE]
+          : Math.random() < 0.5 && this.OWN[c.who]
+            ? this.OWN[c.who]
+            : this.HELLO,
       late = game.rush || game.dusk > 0.5;
     c.speak(
       this.pick(
@@ -209,8 +235,8 @@ const Talk = {
   },
   make(c, i) {
     c.rude = true;
-    c.who = 48 + i;
-    c.look.who = 48 + i;
+    c.who = 90 + i;
+    c.look.who = 90 + i;
     c.reg = this.RUDE[i];
     c.hearts = 0;
   },

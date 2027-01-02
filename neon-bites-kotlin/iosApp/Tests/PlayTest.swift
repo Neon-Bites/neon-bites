@@ -87,12 +87,16 @@ final class PlayTest: XCTestCase {
         Double(zip(a, b).map { abs($0 - $1) }.reduce(0, +)) / Double(a.count)
     }
 
+    /// a game that was played before opens with the daily gifts; on the welcome window this tap hits nothing
+    private func closeToday() { tap(inMenu((480, 504), grows: 1.03)) }
+
     /// opens every window from the title and closes it again with its own button
     func testTour() {
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
         wait(14)
         shot("01-start")
+        closeToday()
         tap(inMenu((696, 374), grows: welcome))
         shot("02-skipped")
         let before = small()
@@ -122,6 +126,7 @@ final class PlayTest: XCTestCase {
         shot("1-loading")
         wait(12)
         shot("2-welcome")
+        closeToday()
         tap(inMenu((696, 374), grows: welcome))
         shot("3-after-skip")
 

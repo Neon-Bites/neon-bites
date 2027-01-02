@@ -24,6 +24,7 @@ var flinch
 var gone_
 var done
 var critic
+var marks
 var width
 var height
 var active
@@ -65,6 +66,7 @@ var dodged
 var hands
 var trips
 var serverT
+var chefT
 var crumbs
 var served
 var lost
@@ -118,6 +120,7 @@ func _init(level = null):
 	self.hands = []
 	self.trips = []
 	self.serverT = 0.0
+	self.chefT = 0.0
 	self.crumbs = 0.0
 	self.served = 0.0
 	self.lost = 0.0
@@ -169,6 +172,7 @@ func update(dt = null, _p1 = null, _p2 = null):
 	self.warmer.update(dt, self)
 	self.tickHands(dt)
 	self.tickServer(dt)
+	self.tickChef(dt)
 	if (self.introT > 0.0):
 		self.introT -= dt
 		return
@@ -540,6 +544,72 @@ func dropAll():
 	self.hands = []
 	self.trips = []
 
+func tickChef(dt = null):
+	var fast = Secrets.on("chef")
+	var lvl = Save.upg("chef")
+	if (((G.t(Save.locked) or G.t(self.over)) or (self.introT > 0.0)) or ((not G.t(fast)) and (not G.t(lvl)))):
+		return
+	var every = (0.1 if G.t(fast) else G.i(CONFIG.UPGRADES.get("chef").get("every"), lvl))
+	self.chefT = (min(self.chefT, every) - dt)
+	var empty = null
+	var food = false
+	for s in self.stations:
+		if ((not G.t(s.get("active"))) or (s.get("def").get("kind") != "cook")):
+			continue
+		for q in s.get("slots"):
+			if G.t(q.get("grab")):
+				continue
+			if (G.t(fast) or G.t(q.get("byChef"))):
+				if (G.t(q.get("stirShown")) or G.t(q.get("shakeShown"))):
+					q.tap(self)
+				else:
+					if ((q.get("state") == "flip") and (G.t(fast) or (q.get("flipT") < (s.get("def").get("flipWindow") - 1.0)))):
+						q.tap(self)
+					else:
+						if (G.t(fast) and (q.get("state") == "burnt")):
+							q.tap(self)
+						else:
+							if (((q.get("state") == "done") and (s.get("def").get("id") != "drinks")) and (G.t(fast) or G.t(q.get("warn")))):
+								if G.t(self.deliverToPlate(s.get("def").get("produces"), {"flavor": q.get("flavor"), "crispy": q.get("crispy")})):
+									q.empty()
+			var eats = (s.get("def").get("id") != "drinks")
+			if (((q.get("state") == "empty") and ((not G.t(empty)) or (G.t(eats) and (not G.t(food))))) and (self.wanted(s.get("def").get("produces"), q.get("flavor")) > 0.0)):
+				empty = q
+				food = eats
+	if ((self.chefT > 0.0) or (not G.t(empty))):
+		return
+	self.chefT = every
+	G.m(empty, "start", [true])
+
+func wanted(item = null, flavor = null):
+	var id = ("burger" if (item == "patty") else item)
+	var _t1 = func(o = null):
+		return ((((not G.t(flavor)) or (not G.t(o))) or (not G.t(o.get("flavor")))) or G.eq(o.get("flavor"), flavor))
+	var alike = _t1
+	var n = 0.0
+	for c in self.customers:
+		if ((c.get("state") == "waiting") or (c.get("state") == "walkin")):
+			for o_2 in c.get("order"):
+				if ((G.eq(o_2.get("id"), id) and (not G.t(o_2.get("done")))) and G.t(alike.call(o_2))):
+					n += 1.0
+	for s in self.stations:
+		if ((G.t(s.get("active")) and (s.get("def").get("kind") == "cook")) and G.eq(s.get("def").get("produces"), item)):
+			for q in s.get("slots"):
+				if (((q.get("state") != "empty") and (q.get("state") != "burnt")) and ((not G.t(flavor)) or G.eq(q.get("flavor"), flavor))):
+					n -= 1.0
+	for p in self.plates:
+		if (G.t(p.get("ready")) and G.eq(p.get("dish").get("id"), id)):
+			n -= 1.0
+	for r in self.racks:
+		if G.eq(r.get("item"), item):
+			for c_2 in r.get("cups"):
+				if (G.t(c_2) and G.t(alike.call(c_2))):
+					n -= 1.0
+	for e in self.warmer.get("items"):
+		if ((G.t(e) and G.eq(e.get("item"), item)) and (e.get("state") != "ruined")):
+			n -= 1.0
+	return n
+
 func tickServer(dt = null):
 	var fast = Secrets.on("server")
 	var lvl = Save.upg("server")
@@ -787,7 +857,8 @@ func pay_base(c = null, crispy = null):
 			var _t4 = func(k, _p3):
 				return (k.get("state") == "burnt")
 			return (G.some(s_2.get("slots"), _t4) if G.t(s_2.get("slots")) else s_2.get("slots"))
-		Reviews.add(self, c, (Reviews.judge(1.0, (null if (c.get("food") == null) else 0.5), true, false) if G.t(Secrets.on("reviews")) else Reviews.judge(c.get("frac"), c.get("food"), (self.combo > 0.0), G.some(self.stations, _t5))))
+		var said = (Reviews.judge(1.0, (null if (c.get("food") == null) else 0.5), true, false) if G.t(Secrets.on("reviews")) else Reviews.judge(c.get("frac"), c.get("food"), (self.combo > 0.0), G.some(self.stations, _t5)))
+		Reviews.add(self, c, (Shift.judge(c, said.get("kind")) if G.t(c.get("critic")) else said))
 	if (self.fever > 0.0):
 		tip *= 2.0
 	if G.t(Secrets.on("tips")):

@@ -64,7 +64,7 @@ object Sprites {
     }
 
     fun styled(piece: String, plain: Any?): Any? {
-        return Styles.worn(piece).let { _t271 -> if (truthy(_t271)) _t271 else plain }
+        return Styles.worn(piece).let { _t287 -> if (truthy(_t287)) _t287 else plain }
     }
 
     fun cookName(n: Double): String {
@@ -95,7 +95,7 @@ object Sprites {
         return arr(("food_" + str((Save.data["shop"] as String?))), Sprites.cookName(len((CONFIG.STATIONS.o(0)["slots"] as Arr?))), Sprites.barName(), Sprites.floorName(), Sprites.drinksName(), ("rack_" + str(Sprites.styled("drinks", CONFIG.THEME))), Sprites.keeperName(), Sprites.trashName(0.0), Sprites.trashName(1.0)).filter { _n, _ ->
             val n = (_n as String?)
             !(!truthy(n))
-        }.concat(Regulars.here().concat(arr(48.0, 49.0)).flatMap { _i, _ ->
+        }.concat(Regulars.here().concat(arr(90.0, 91.0, 92.0, 93.0)).flatMap { _i, _ ->
             val i = num(_i)
             arr(("person" + str(i)), ("acts" + str(i)))
         })
@@ -172,7 +172,7 @@ object Sprites {
             val k: Double = (s * 1.12)
             val f: Double = ((o["fill"] as Double?) ?: 1.0)
             val gy: Double = (num(y) + (32.0 * s))
-            val col: Double? = (obj("cola" to 1.0, "orange" to 2.0, "lemon" to 3.0)[(o["flavor"] as String?).let { _t273 -> if (truthy(_t273)) _t273!! else "cola" }] as Double?)
+            val col: Double? = (obj("cola" to 1.0, "orange" to 2.0, "lemon" to 3.0)[(o["flavor"] as String?).let { _t289 -> if (truthy(_t289)) _t289!! else "cola" }] as Double?)
             val top: Double = (gy - (92.4 * k))
             val cup: (Double?, Double) -> Unit = { c_: Double?, from_: Double ->
                 var c: Double? = c_
@@ -242,7 +242,7 @@ object Sprites {
         }
         val pt: Double = (if ((num((prop(d, "h") as Double?)) > 120.0)) 14.0 else 38.0)
         Sprites.shadow(ctx, ((num(prop(d, "x")) + dx) + (num(prop(d, "w")) / 2.0)), (num((prop(d, "y") as Double?)) + num((prop(d, "h") as Double?))), (num(prop(d, "w")) * 0.54), 11.0, 0.24)
-        ctx.drawImage(im!!, ((num(prop(d, "x")) + dx) - 14.0), (num((prop(d, "y") as Double?)) - pt), (num(prop(d, "w")) + 28.0), ((num((prop(d, "h") as Double?)) + 14.0) + pt))
+        ctx.drawImage(im!!, ((num(prop(d, "x")) + dx) - 14.0), (num((prop(d, "y") as Double?)) - pt), num(plus(prop(d, "w"), 28.0)), ((num((prop(d, "h") as Double?)) + 14.0) + pt))
         return true
     }
 
@@ -299,7 +299,7 @@ object Sprites {
             return
         }
         val k: Double = ((num(s.lid) * num(s.lid)) * (3.0 - (2.0 * num(s.lid))))
-        val q: Double = (im!!.width / (num(d!!["w"]) + 28.0))
+        val q: Double = (im!!.width / num(plus(d!!["w"], 28.0)))
         val sx: Double = ((((num(x) - 57.0) - num(d!!["x"])) + 14.0) * q)
         val low: Double = (65.0 * k)
         ctx.drawImage(im!!, sx, (6.0 * q), (114.0 * q), (24.0 * q), (num(x) - 57.0), top, 114.0, (24.0 + low))
@@ -382,10 +382,10 @@ object Sprites {
         val n: Double = ceil(num((V["y"] as Double?)))
         ctx.drawImage(im, 0.0, y, W, h)
         if (truthy(m)) {
-            for (_t274 in arr(arr(0.0, 0.0), arr((W - m), (2.0 * W)))) {
-                val _t275 = (_t274 as Arr)
-                val sx: Double = _t275.d(0)
-                val x: Double = _t275.d(1)
+            for (_t290 in arr(arr(0.0, 0.0), arr((W - m), (2.0 * W)))) {
+                val _t291 = (_t290 as Arr)
+                val sx: Double = _t291.d(0)
+                val x: Double = _t291.d(1)
                 ctx.save()
                 ctx.translate(x, 0.0)
                 ctx.scale(-1.0, 1.0)
@@ -410,13 +410,13 @@ object Sprites {
 
     fun Art_person(ctx: Ctx, x: Double, y: Double, look: Obj, mood: String, t: Double, act_: String? = null) {
         val act: String = act_ ?: ""
-        val im: Pic? = Sprites.img(("person" + str((look["who"] as Double?))))
-        val am: Pic? = (if (truthy(act)) Sprites.img(("acts" + str((look["who"] as Double?)))) else (null as Pic?))
+        val im: Pic? = Sprites.img(("person" + str(look["who"])))
+        val am: Pic? = (if (truthy(act)) Sprites.img(("acts" + str(look["who"]))) else (null as Pic?))
         if (!(im != null)) {
             SkinArt.Art_person(ctx, x, y, look, mood, t)
             return
         }
-        val k: Double = (1.0 + (sin(((t * 2.2) + num((look["who"] as Double?)))) * 0.006))
+        val k: Double = (1.0 + (sin(num(plus((t * 2.2), look["who"]))) * 0.006))
         Sprites.shadow(ctx, (x + 44.0), (y + 96.0), 74.0, 20.0, 0.34)
         ctx.save()
         ctx.translate(x, (y + 114.0))
@@ -436,14 +436,14 @@ object Sprites {
             ctx.translate((x + 50.0), (y - 62.0))
             ctx.scale(q, q)
             ctx.lineCap = "round"
-            for (_t276 in arr(arr(9.0, "#ffffff"), arr(5.0, "#f0302a"))) {
-                val _t277 = (_t276 as Arr)
-                val w: Double = _t277.d(0)
-                val c: String = _t277.s(1)
-                for (_t278 in arr(arr(1.0, 1.0), arr(-1.0, 1.0), arr(1.0, -1.0), arr(-1.0, -1.0))) {
-                    val _t279 = (_t278 as Arr)
-                    val sx: Double = _t279.d(0)
-                    val sy: Double = _t279.d(1)
+            for (_t292 in arr(arr(9.0, "#ffffff"), arr(5.0, "#f0302a"))) {
+                val _t293 = (_t292 as Arr)
+                val w: Double = _t293.d(0)
+                val c: String = _t293.s(1)
+                for (_t294 in arr(arr(1.0, 1.0), arr(-1.0, 1.0), arr(1.0, -1.0), arr(-1.0, -1.0))) {
+                    val _t295 = (_t294 as Arr)
+                    val sx: Double = _t295.d(0)
+                    val sy: Double = _t295.d(1)
                     ctx.beginPath()
                     ctx.moveTo((sx * 13.0), (sy * 4.5))
                     ctx.quadraticCurveTo((sx * 4.5), (sy * 4.5), (sx * 4.5), (sy * 13.0))

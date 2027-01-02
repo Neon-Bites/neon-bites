@@ -89,21 +89,22 @@ const Reviews = {
   },
   /* A customer speaks: show the bubble, count the stars, move the reputation. */
   add(game, c, r) {
-    const text = Talk.fit(c, this.line(r.kind)),
+    const text = r.text || Talk.fit(c, this.line(r.kind)),
       was = this.tier(),
       n = c.critic ? Shift.CRITIC.reviews : c.reg.review || 1;
     c.says = { text, stars: r.stars };
     c.stay = this.STAY;
-    game.reviews.push({ name: c.critic ? 'the critic' : c.reg.name, text, stars: r.stars, kind: r.kind });
+    game.reviews.push({ name: c.critic ? c.reg.who : c.reg.name, text, stars: r.stars, kind: r.kind });
     const rep = (Save.data.rep = Save.data.rep || {}),
       id = Save.data.shop;
     for (let i = 0; i < n; i++) {
       game.ratings.push(r.stars);
       rep[id] = this.rep(id) + (r.stars - this.rep(id)) * this.PULL;
     }
-    this.keep(id, { w: c.who, n: c.critic ? 'The food critic' : c.reg.name, t: text, s: r.stars, k: r.kind });
+    this.keep(id, { w: c.who, n: c.critic ? c.reg.who : c.reg.name, t: text, s: r.stars, k: r.kind });
     if (r.stars >= 4.5) Awards.add('five');
-    if (c.critic) Shift.verdict(game, c, r.stars);
+    if (c.critic && r.text) Shift.verdict(game, c, r);
+    else if (c.critic) Shift.left(c);
     const now = this.tier();
     if (now !== was && !game.told.includes(now.name)) {
       // say it once per shift, also when the score hovers on the edge

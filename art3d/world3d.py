@@ -59,6 +59,25 @@ PEOPLE+=[
  ('#ecd8c4','#ccb09a','#3aa86a','#1a6a3a','long','#6a2fb0',None,['witch:#4a1f86'],0),                   # Wanda
  ('#eebc94','#d6946a','#3a2012','#1c0e06','short','#e8402a',None,['kid','crown'],1),                    # Milo
  ('#c4865a','#a2643a','#1c1412','#0a0706','short','#24242c',None,['cowboy:#2a2a30','mustache'],1),      # Santiago
+ # 16 newer regulars (51-66 here, person48-63 in the game)
+ ('#f0c29c','#d89872','#b8702a','#7a4214','short','#2f7fd0',None,['cap:#ffb81e','freckles'],1),          # Sam
+ ('#b47a50','#945c36','#2a1a12','#120a07','bald','#f4f1ea','#ffb81e',['hijab:#e89a1a'],0),        # Aisha
+ ('#eeba92','#d6926a','#f0eeec','#c8c4c2','bald','#f4f1ea',None,['mustache','beard','band:#e8402a'],1),  # Bruno
+ ('#f4ccae','#dea082','#4a2412','#281208','bob','#8a5a34',None,['kid','beret:#6a4a2a','glasses'],0),    # Pia
+ ('#c98a5e','#a86a40','#241612','#0e0706','short','#1f8a8a',None,['mustache','cap:#16605f'],1),         # Tomas
+ ('#9a6440','#7a4828','#1a1210','#0a0606','bun','#24304a',None,['sun','ear'],0),                        # Noor
+ ('#f6d2ba','#e2a88e','#eceae8','#bab6b4','long','#2a2a32',None,['sun','band:#e0243a'],0),             # Greta
+ ('#5a3624','#402414','#17100e','#080505','short','#ff7a1e','#ffffff',['band:#ffffff','beard'],1),      # Jamal
+ ('#e2a880','#c4845c','#5a2410','#300f04','ponytail','#3fc08a',None,['ear','freckles'],0),              # Lucia
+ ('#f2c8aa','#dc9e7e','#2a1c18','#120a08','short','#7a2fc0',None,['tophat:#2a1a4a','mustache','bowtie:#ffd23f'],1),  # Oscar
+ ('#f4d0ac','#dca67e','#1a1416','#0a0708','long','#ff8ab0',None,['flower:#ffffff','ear'],0),             # Yuki
+ ('#eab892','#d08e68','#8a3a1a','#54200a','short','#3a6ab0','#8ab4e8',['beard','cap:#2fa84a'],1),      # Baxter
+ ('#7a4a2e','#5e341e','#241612','#0e0706','ponytail','#12b0c8',None,['sun','ear'],0),                   # Maya
+ ('#f4ccb0','#e0a286','#e6e2dc','#b0aaa4','curly','#8a6a3a',None,['glasses','bowtie:#2f8a4a','beard'],1),  # Emil
+ ('#f6d0b4','#e6a88a','#ff6a2a','#c83a0a','bob','#2f5fa0',None,['wrap:#2a8fe0','freckles'],0),         # Bonnie
+ ('#8e5a38','#6e4022','#3a2010','#1c0e06','afro','#8ad04a',None,['band:#2fa8f0'],1),                     # Arlo
+ ('#f2c8b0','#dca08a','#5a5660','#2e2a34','short','#3a1a4a',None,['tophat:#24142e','mustache','glasses','bowtie:#e0243a'],0),  # 67: Monsieur Gourmand, the food critic
+ ('#dca078','#bc7a54','#c8c4c2','#8a8684','bun','#c8283a',None,['glasses','ear','bow:#ffd23f'],0),       # 68: Mrs. Sterling, the boss
 ]
 def head_r(d,b):
     """radius of the head surface in unit direction d"""
@@ -207,7 +226,7 @@ def person(i,mood,pose=None):
     def shade(p): return p
     def torso(u,v):
         a=u*math.tau; z=-.74-1.55*v; k=min(1,v*3.6); sh=(.25+.61*bw*math.sin(k*math.pi/2)**.75) if v<.5 else .86*bw*(1-.10*(v-.5)*(1 if b else 1.4)); x=sh*math.copysign(abs(math.cos(a))**.8,math.cos(a)); y=.08+(.24+.20*min(1,v*3))*math.copysign(abs(math.sin(a))**.85,math.sin(a)); f=.02*nz((x*2,y,z*.8),2.4,i)+.018*math.sin(z*7+x*5)*min(1,v*2)*nz((x,y,z),2,3); return (x*(1+f),y*(1+f)-(.10*(1-b)*E3(-((abs(x)-.27)**2/.03+(z+1.42)**2/.04)) if y<0 else 0),z+f*.4)
-    body=grid(torso,120,70,cl,closeu=True)
+    body=grid((lambda u,v: torso(u,v*1.5)) if isinstance(pose,dict) else torso,120,70,cl,closeu=True) # Chef Pip moves: a longer jacket, so its end never shows
     if sb:
         m=mat(sa,None,.7,bump=.12,bscale=45,sheen=.31); nt=m.node_tree; N=nt.nodes; w=N.new('ShaderNodeTexWave'); w.bands_direction='Z'; w.inputs['Scale'].default_value=1.6; rp=N.new('ShaderNodeValToRGB'); rp.color_ramp.interpolation='CONSTANT'; rp.color_ramp.elements[0].color=lin(sa); rp.color_ramp.elements[1].color=lin(sb); rp.color_ramp.elements[1].position=.5; tc=N.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'],w.inputs['Vector']); nt.links.new(w.outputs[0],rp.inputs[0]); nt.links.new(rp.outputs[0],next(n for n in N if n.type=='BSDF_PRINCIPLED').inputs['Base Color']); body.data.materials[0]=m; cl2=m
     else: cl2=cl
@@ -245,6 +264,8 @@ def headgear(ex,XC,hm,hm2,surf,strands,r):
         m=M('wrap'); lathe([(.675,.0),(.682,.10),(.63,.31),(.43,.47),(0,.53)],m,seg=90,**at); [ball(.10,m,sq=(.7,.7,1.6),loc=(.62+.05*k,.25,.24-.16*k),rot=(0,-.5,0),sub=3) for k in range(2)]
         [ball(.04,mat('#ffffff',None,.5),sq=(1,.5,1),loc=tuple(surf(Vector((math.sin(a)*.75,-1,z)),.05)),sub=2) for a,z in((-.6,.78),(0,.86),(.6,.78),(-.3,1.3),(.35,1.3))]
     if 'beanie' in ex: m=M('beanie'); lathe([(.68,.0),(.70,.14),(.67,.28),(.5,.48),(0,.58)],m,seg=90,**at); w=mat('#ffffff','#e8e4dc',.8,8,.4,30); torus(.685,.075,w,loc=(0,.06,.39),rot=(-.10,0,0),nv=14); ball(.17,w,wob=.12,ws=9,loc=(0,.12,.98),sub=4)
+    if 'tophat' in ex:
+        m=M('tophat',ro=.35); o=L_([(.98,.06),(.90,.0),(.66,.0)],m); lathe([(.655,.0),(.60,.30),(.63,.74),(.60,.78),(0,.79)],m,seg=90,**at); L_([(.665,.02),(.632,.17)],mat('#e0243a' if XC['tophat']=='#24142e' else '#ffd23f',None,.4))
     if 'cowboy' in ex:
         m=M('cowboy'); o=grid(lambda u,v:((.64+.52*v)*math.cos(u*math.tau),.06+(.64+.40*v)*math.sin(u*math.tau),.37+.24*v*v*abs(math.cos(u*math.tau))**2-.07*v*abs(math.sin(u*math.tau))),90,10,m,closeu=True); o.modifiers.new('s','SOLIDIFY').thickness=.035
         lathe([(.66,.0),(.655,.2),(.60,.42),(.50,.54),(.30,.50),(0,.44)],m,seg=90,loc=(0,.06,.35)); L_([(.672,.03),(.668,.13)],mat('#e8c060',None,.4),loc=(0,.06,.35),rot=(0,0,0))
@@ -279,6 +300,7 @@ def guide_arms(pose,skin,cl):
         if kind=='open': [f(o,o*.55,l,.047) for o,l in((-.125,.22),(-.045,.28),(.04,.27),(.12,.21))]; tube([tuple(P-side*s*.08),tuple(P-side*s*.20+d*.05),tuple(P-side*s*.27+d*.20)],.068,skin,res=8)
         if kind=='point': f(.07*1,.0,.34,.056); [ball(.08,skin,loc=tuple(P+side*o+d*.17+Vector((0,-.07,0))),sub=3) for o in(-.03,-.11)]; tube([tuple(P+side*.08),tuple(P+side*.19+d*.05),tuple(P+side*.20+d*.2)],.068,skin,res=8)
         if kind=='fist': [ball(.092,skin,loc=tuple(P+side*o+d*.13+Vector((0,-.06,0))),sub=3) for o in(-.11,-.04,.04,.11)]
+    if isinstance(pose,dict): [arm(s,q[0],q[1],q[2]) for s,q in((-1,pose['L']),(1,pose['R']))]; return
     hip=lambda s:arm(s,(s*1.34,.05,-1.62),(s*.92,-.26,-2.06),'fist')
     if pose=='wave': hip(-1); arm(1,(1.34,-.1,-1.22),(1.40,-.28,-.52),'open')
     if pose=='point': hip(-1); arm(1,(1.10,-.18,-1.42),(1.27,-.46,-1.06),'point')
@@ -301,6 +323,37 @@ def cust_arms(pose,skin,cl,bw,b):
     if pose=='fist': hip(-1); arm(1,(1.32,-.2,-1.14),(1.24,-.45,-.46),'fist')
     if pose=='cross': arm(-1,(-1.10,-.16,-1.70),(.16,-.74,-1.56),'fist'); arm(1,(1.10,-.16,-1.60),(-.18,-.86,-1.34),'fist')
     if pose=='shrug': [arm(s,(s*1.10,-.1,-1.66),(s*1.40,-.42,-1.28),'open') for s in(-1,1)]
+# ---- Chef Pip acts things out, from the waist up: every move goes from pose A to pose B ----
+#  lean: to the side, bend: forward, turn: around; hip: (x, z) of the waist; head: (side, nod); L, R: (elbow, wrist, hand)
+HIP=((1.34,.05,-1.62),(.92,-.26,-2.06),'fist')
+m_=lambda q:tuple((-p[0],p[1],p[2]) if k<2 else p for k,p in enumerate(q))
+MOVES=dict(
+ talk=('happy',dict(lean=-.05,head=(-.06,0),R=((1.18,-.15,-1.62),(1.30,-.52,-1.22),'open'),L=m_(HIP)),
+               dict(lean=.06,hip=(.05,-.08),head=(.08,.04),R=((1.30,-.15,-1.45),(1.52,-.42,-.95),'open'),L=m_(((1.28,-.12,-1.55),(1.45,-.45,-1.10),'open')))),
+ wave=('happy',dict(lean=-.10,hip=(.08,0),head=(-.10,0),R=((1.32,-.1,-1.16),(1.12,-.28,-.50),'open'),L=m_(HIP)),
+               dict(lean=.10,hip=(-.08,0),head=(.10,0),R=((1.36,-.1,-1.10),(1.66,-.28,-.56),'open'),L=m_(HIP))),
+ point=('happy',dict(lean=-.06,hip=(-.06,-.04),head=(.04,0),R=((1.08,-.22,-1.50),(1.14,-.55,-1.16),'point'),L=m_(HIP)),
+               dict(lean=.20,hip=(.20,-.12),head=(-.06,.04),R=((1.30,-.20,-1.28),(1.72,-.38,-1.08),'point'),L=m_(((1.30,.15,-1.45),(1.42,.05,-.98),'open')))),
+ tap=('happy',dict(lean=-.08,hip=(0,.05),head=(.04,-.05),R=((1.28,-.2,-1.06),(1.24,-.45,-.52),'point'),L=m_(HIP)),
+              dict(lean=.08,bend=.24,hip=(.04,-.16),head=(0,.12),R=((1.30,-.35,-1.02),(1.26,-.85,-1.36),'point'),L=m_(HIP))),
+ drag=('happy',dict(lean=-.22,hip=(-.24,-.16),head=(.10,.08),turn=-.25,R=((.72,-.62,-1.50),(.02,-1.0,-1.62),'fist'),L=m_(((1.30,.1,-1.50),(1.44,.0,-1.05),'open'))),
+               dict(lean=.22,hip=(.26,-.10),head=(-.08,0),turn=.15,R=((1.32,-.28,-1.34),(1.74,-.52,-1.10),'fist'),L=m_(HIP))),
+ wait=('ok',dict(lean=-.03,head=(-.08,.02),R=((.98,-.42,-1.70),(.52,-.82,-1.16),'fist'),L=m_(((1.02,-.32,-1.68),(.34,-.80,-1.80),'fist'))),
+             dict(lean=.04,hip=(-.06,0),head=(.10,-.03),R=((.98,-.42,-1.70),(.54,-.82,-1.14),'fist'),L=m_(((1.02,-.32,-1.68),(.34,-.80,-1.80),'fist')))),
+ cheer=('happy',dict(bend=.14,hip=(0,-.34),head=(0,.06),R=((1.30,-.1,-1.58),(1.24,-.42,-1.08),'fist'),L=m_(((1.30,-.1,-1.58),(1.24,-.42,-1.08),'fist'))),
+               dict(hip=(0,.10),head=(0,-.08),R=((1.28,-.05,-1.00),(1.40,-.2,-.34),'open'),L=m_(((1.28,-.05,-1.00),(1.40,-.2,-.34),'open')))),
+ worry=('worried',dict(lean=-.08,hip=(.05,-.06),head=(-.10,.06),R=((1.12,-.2,-1.55),(.84,-.72,-1.00),'open'),L=m_(((1.12,-.2,-1.55),(.84,-.72,-1.00),'open'))),
+                  dict(lean=.08,hip=(-.05,-.14),head=(.10,.06),R=((1.14,-.2,-1.48),(.86,-.72,-.90),'open'),L=m_(((1.14,-.2,-1.48),(.86,-.72,-.90),'open')))))
+def chef(move,p):
+    mood,A,B=MOVES[move]; z2=(0,0); get=lambda k,d:(A.get(k,d),B.get(k,d)); mix=lambda a,b: a+(b-a)*p if not isinstance(a,tuple) else tuple(mix(x,y) for x,y in zip(a,b))
+    num=lambda k,d=0.: mix(*get(k,d)); side=lambda k:(mix(A[k][0],B[k][0]),mix(A[k][1],B[k][1]),(A if p<.5 else B)[k][2])
+    L,R=side('L'),side('R'); person(12,mood,dict(L=L,R=R)); hx,hz=num('hip',z2); hs,hn=num('head',z2)
+    he=bpy.data.objects['head']; he.rotation_euler=(hn,hs,0); he.location=(he.location.x+hs*.35,he.location.y-hn*.3,he.location.z)
+    top=bpy.data.objects.new('top',None); S().collection.objects.link(top); piv=Vector((0,.08,-2.2))
+    for o in list(bpy.data.objects):
+        if o.parent is None and o is not top and o.type not in('CAMERA','LIGHT'): o.parent=top; o.location-=piv
+    top.location=piv+Vector((hx,0,hz)); top.rotation_euler=(num('bend'),num('lean'),num('turn'))
+    bpy.context.view_layer.update()
 def light_person():
     ibl(.85,2.2,.3,rot=(58,0,-38)); area((2.5,4,3),1.6,260,(1,.92,.78),(0,0,0)); area((-3,4,2.4),1.4,150,(.9,.95,1),(0,0,-.2))
 # ================= beach =================
@@ -399,6 +452,7 @@ def do(j):
     if k=='person':
         o=j.get('pose'); person(j['i'],j['mood'],o); light_person(); camera(*((210,212,98/212) if o else (150,206,92/206)),j.get('res',2),math.radians(6))
     if k=='guide': person(12,j['mood'],j['pose']); light_person(); camera(210,212,98/212,j.get('res',2),math.radians(6))
+    if k=='chef': chef(j['move'],j['p']); light_person(); camera(300,236,116/236,j.get('res',1.7),math.radians(6))
     if k=='beach': beach(j)
     if k=='sea': sea(j)
     if k=='island': island(j)

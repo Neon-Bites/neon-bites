@@ -12,7 +12,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
     var tx: Double? = null
     override var y: Double? = null
     override var order: Arr? = null
-    override var who: Double? = null
+    override var who: Any? = null
     override var reg: Obj? = null
     override var hearts: Double? = null
     var patience: Double = 0.0
@@ -20,6 +20,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
     override var state: String? = null
     override var food: Any? = null
     override var critic: Boolean? = null
+    override var marks: Obj? = null
     override var says: Obj? = null
     override var stay: Double? = null
     var got: Obj? = null
@@ -54,11 +55,12 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
         this.who = Regulars.deal()
         this.reg = (Regulars.LIST[num(this.who)] as Obj?)
         this.hearts = Regulars.hearts(this.who)
-        this.patience = ((patience * (this.reg!!["patience"] as Double?).let { _t446 -> if (truthy(_t446)) num(_t446) else 1.0 }) * (1.0 + (0.08 * num(this.hearts))))
+        this.patience = ((patience * (this.reg!!["patience"] as Double?).let { _t462 -> if (truthy(_t462)) num(_t462) else 1.0 }) * (1.0 + (0.08 * num(this.hearts))))
         this.maxPatience = this.patience
         this.state = "arriving"
         this.food = null
         this.critic = false
+        this.marks = (null as Obj?)
         this.says = (null as Obj?)
         this.stay = 0.0
         this.got = (null as Obj?)
@@ -91,7 +93,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
         get() {
             return this.order!!.every { _o, _ ->
                 val o = (_o as Obj)
-                o.b("done")
+                ((o["done"] as Boolean?) == true)
             }
         }
 
@@ -263,7 +265,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
 
     fun drawName(ctx: Ctx) {
         if (((num(this.wordT) <= 0.0) && ((this.state == "waiting") || (this.state == "refusing")))) {
-            Sprites.Art_text(ctx, this.reg!!.s("name"), this.x, 241.0, 12.5, (if (truthy(this.rude)) (this.reg!!["color"] as String?) else (if ((this.hearts == 3.0)) "#ffe45a" else "#ffffff")), "center", 3.0, 900.0)
+            Sprites.Art_text(ctx, this.reg!!.s("name"), this.x, 241.0, 12.5, (if (truthy(this.rude)) (this.reg!!["color"] as String?) else (if (((this.critic == true) || (this.hearts == 3.0))) "#ffe45a" else "#ffffff")), "center", 3.0, 900.0)
         }
     }
 
@@ -278,7 +280,11 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
         ctx.translate(num(this.x), (60.0 - (100.0 * S)))
         ctx.scale(S, S)
         ctx.translate((-num(this.x)), 0.0)
-        Reviews.drawBubble(ctx, this)
+        if ((this.marks != null)) {
+            Shift.drawMarks(ctx, this)
+        } else {
+            Reviews.drawBubble(ctx, this)
+        }
         ctx.restore()
     }
 
@@ -301,7 +307,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
     fun drawBody(ctx: Ctx, t: Double) {
         val C: Obj = CONFIG.COLORS
         val act: String? = this.act
-        val hop: Double = (obj("cheer" to 13.0, "fist" to 7.0)[str(act)] as Double?).let { _t448 -> if (truthy(_t448)) num(_t448) else 0.0 }
+        val hop: Double = (obj("cheer" to 13.0, "fist" to 7.0)[str(act)] as Double?).let { _t464 -> if (truthy(_t464)) num(_t464) else 0.0 }
         val walk: Boolean = ((this.state == "leaving") && (num(this.stay) <= 0.0))
         val bob: Double = (if (truthy(hop)) (abs(sin((this.t * (if ((act == "fist")) 13.0 else 9.0)))) * (-hop)) else (if (walk) (abs(sin((this.t * 14.0))) * -8.0) else (sin((this.t * 3.0)) * 3.0)))
         val mood: String = (if (truthy(this.rude)) (if (((this.gone_ == "ran") || ((this.state == "refusing") && (act == "hold")))) "happy" else "angry") else (if ((this.state == "leaving")) (if ((this.happy && !((this.says != null) && (this.says!!.d("stars") < 2.7)))) "happy" else (if (this.happy) "worried" else "angry")) else (if ((this.frac > 0.5)) "ok" else (if ((this.frac > 0.2)) "worried" else "angry"))))
@@ -359,16 +365,16 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
         ctx.fillStyle = "#fff"
         ctx.fill()
         Art.rr(ctx, bx, top, bw, 110.0, 22.0)
-        ctx.lineWidth = 2.5
-        ctx.strokeStyle = "#c9a070"
+        ctx.lineWidth = (if ((this.critic == true)) 6.0 else 2.5)
+        ctx.strokeStyle = (if ((this.critic == true)) "#ffb81e" else "#c9a070")
         ctx.stroke()
         this.order!!.forEach { _o, _i ->
             val o = (_o as Obj)
             val i = num(_i)
             val ix: Double = (((bx + 20.0) + (step / 2.0)) + (i * step))
             val iy: Double = (by + 43.0)
-            ctx.globalAlpha = (if (o.b("done")) 0.35 else 1.0)
-            Sprites.Art_food(ctx, (o["id"] as String?), ix, (iy - (if (((o["tops"] as Arr?) != null)) 17.0 else 4.0)), (if (((o["id"] as String?) == "soda")) 0.62 else 0.6), obj("flavor" to (o["flavor"] as String?), "tops" to (o["tops"] as Arr?)))
+            ctx.globalAlpha = (if (((o["done"] as Boolean?) == true)) 0.35 else 1.0)
+            Sprites.Art_food(ctx, o["id"], ix, (iy - (if (((o["tops"] as Arr?) != null)) 17.0 else 4.0)), (if (same(o["id"], "soda")) 0.62 else 0.6), obj("flavor" to (o["flavor"] as String?), "tops" to (o["tops"] as Arr?)))
             if (((o["tops"] as Arr?) != null)) {
                 (o["tops"] as Arr?)!!.forEach { _tp, _k ->
                     val tp = _tp
@@ -379,12 +385,20 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
                 }
             }
             ctx.globalAlpha = 1.0
-            if (o.b("done")) {
+            if (((o["done"] as Boolean?) == true)) {
                 Sprites.Art_text(ctx, "✓", ix, iy, 34.0, C.s("green"), "center", 10.0)
             }
         }
         val f: Double = maxOf(0.0, this.frac)
         GUI.bar(ctx, (num(this.x) - 50.0), (by + 112.0), 110.0, 18.0, f, (if ((f > 0.5)) "#4cc832" else (if ((f > 0.2)) "#ffb81e" else "#f0382e")))
+        if ((this.critic == true)) {
+            val x: Double = ((num(this.x) - 47.0) + (104.0 * Shift.CRITIC.d("inTime")))
+            ctx.fillStyle = "#ffffff"
+            ctx.fillRect((x - 3.0), (by + 107.0), 6.0, 28.0)
+            ctx.lineWidth = 2.0
+            ctx.strokeStyle = GUI.INK
+            ctx.strokeRect((x - 3.0), (by + 107.0), 6.0, 28.0)
+        }
         val beat: Double = (1.0 + ((if ((f < 0.3)) 0.16 else 0.04) * sin((t * (if ((f < 0.3)) 14.0 else 5.0)))))
         GUI.icon(ctx, (if ((f > 0.2)) "heart" else "sad"), (num(this.x) - 52.0), (by + 121.0), (17.0 * beat), null)
     }
@@ -392,7 +406,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
     companion object {
     fun fits(o: Obj, id: Any?, spec_: Obj?): Boolean {
         val spec: Obj = spec_ ?: obj()
-        if ((o.b("done") || !same((o["id"] as String?), id))) {
+        if ((((o["done"] as Boolean?) == true) || !same(o["id"], id))) {
             return false
         }
         if ((truthy((o["flavor"] as String?)) && ((o["flavor"] as String?)!! != (spec["flavor"] as String?)))) {
@@ -411,7 +425,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
         "tx" -> tx = (v as Double?)
         "y" -> y = (v as Double?)
         "order" -> order = (v as Arr?)
-        "who" -> who = (v as Double?)
+        "who" -> who = v
         "reg" -> reg = (v as Obj?)
         "hearts" -> hearts = (v as Double?)
         "patience" -> patience = num(v)
@@ -419,6 +433,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
         "state" -> state = (v as String?)
         "food" -> food = v
         "critic" -> critic = (v as Boolean?)
+        "marks" -> marks = (v as Obj?)
         "says" -> says = (v as Obj?)
         "stay" -> stay = (v as Double?)
         "got" -> got = (v as Obj?)
@@ -456,6 +471,7 @@ class Customer(slotIndex: Double?, x: Double?, order: Arr, patience: Double) : E
         "state" -> state
         "food" -> food
         "critic" -> critic
+        "marks" -> marks
         "says" -> says
         "stay" -> stay
         "got" -> got

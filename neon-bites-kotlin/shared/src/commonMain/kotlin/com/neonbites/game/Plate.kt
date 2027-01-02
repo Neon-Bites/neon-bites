@@ -23,6 +23,7 @@ class Plate(x: Double, y: Double, halfW: Double) : Entity() {
     override var sulk: Double? = null
     override var wordT: Double? = null
     override var line: String? = null
+    override var marks: Obj? = null
 
     init {
         this.x = x
@@ -35,7 +36,7 @@ class Plate(x: Double, y: Double, halfW: Double) : Entity() {
 
     override val ready: Boolean?
         get() {
-            return (if ((this.dish != null)) (!same(this.dish!!["id"], "burger")).let { _t445 -> if (truthy(_t445)) _t445 else (this.dish!!["patty"] as Boolean?) } else null)
+            return (if ((this.dish != null)) (!same(this.dish!!["id"], "burger")).let { _t461 -> if (truthy(_t461)) _t461 else (this.dish!!["patty"] as Boolean?) } else null)
         }
 
     val old: Boolean?
@@ -156,6 +157,7 @@ class Plate(x: Double, y: Double, halfW: Double) : Entity() {
         "sulk" -> sulk = (v as Double?)
         "wordT" -> wordT = (v as Double?)
         "line" -> line = (v as String?)
+        "marks" -> marks = (v as Obj?)
         else -> super.put(name, v) } }
 
     override fun prop(name: String): Any? = when (name) {
@@ -175,6 +177,7 @@ class Plate(x: Double, y: Double, halfW: Double) : Entity() {
         "sulk" -> sulk
         "wordT" -> wordT
         "line" -> line
+        "marks" -> marks
         "ready" -> ready
         "old" -> old
         else -> none("Plate", name)

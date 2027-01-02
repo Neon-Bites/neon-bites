@@ -8,7 +8,7 @@ static var WAIT
 static var HURRY
 static var MORE
 static var BRAVO
-static var CRITIC
+static var VIP
 static var RUDE
 static var R_HELLO
 static var R_WAIT
@@ -28,12 +28,12 @@ static var last
 static func setup():
 	pass
 	HELLO = ["Hi there!", "Hello, chef!", "Something smells good!", "I'm so hungry!", "Lovely day today!", "Good to be back!"]
-	OWN = [["Hello, neighbour!", "I brought flowers!"], ["Lifeguard on a break!", "All safe out there!"], ["What a sunset today!", "No hurry at all!"], ["Dude! Surf is up!", "Quick bite, dude!"], ["Timer starts... now!", "Ready, set, cook!"], ["Ah, the good old days!", "Take your time, dear."], ["Just a normal customer!", "Smile for my blog!"], ["Is it night yet?", "Good evening!"], ["Drop the beat, chef!", "I love this rhythm!"], ["Sorry I'm late!", "What time is it?"], ["Party time!", "Let's celebrate!"], ["Ahoy, chef!", "Arr, feed this sailor!"], ["I counted my coins twice!", "Can I sit at the front?"], ["Hello, sweetheart!", "What lovely manners!"], ["I danced all the way here!", "Turn up the music!"], ["Strong people need a break!", "I carried my chair here!"], ["I have five minutes!", "Exam day today!"], ["Rock and roll, chef!", "Loud enough for you?"], ["I can count to a hundred!", "Look, I lost a tooth!"], ["Nothing to report!", "Everything in order here?"], ["Just a quick stop!", "Kilometre twenty!"], ["Bravo, bravo!", "La la laaa!"], ["My taxi is right outside!", "The meter is running!"], ["Say hi to my viewers!", "We are live, chef!"], ["Howdy, chef!", "My horse says hello!"], ["So warm here! I love it!", "Where I live it snows."], ["Boom, tap, boom!", "Feel that beat!"], ["Simply fascinating!", "Is it Tuesday?"], ["What beautiful colours!", "Please hold still!"], ["Ding ding! Round one!", "The champ is here!"], ["It is my birthday! Again!", "Did you bring balloons?"], ["That is a good first line!", "I write everything down."], ["Ahoy, landlubbers!", "Where is the treasure?"], ["On my tiptoes!", "The show starts soon!"], ["The light is perfect!", "Art takes time!"], ["You may greet me!", "A table for a queen!"], ["The fish are hiding!", "Slowly does it."], ["Three, two, one, hello!", "The moon looks good today!"], ["Did you know? Crabs dance!", "I am on page two hundred!"], ["Game, set, match!", "Quick serve, please!"], ["New high score!", "One more level!"], ["Smell this flower!", "Good morning, sunshine!"], ["Skål, my friend!", "The sea was wild today!"], ["Colours, colours, colours!", "Style is everything!"], ["Gooooal!", "What a match today!"], ["Hocus pocus!", "The stars told me to come."], ["Bow to the king!", "My castle has a tower!"], ["A song for the chef!", "Olé, my friend!"]]
+	OWN = [["Hello, neighbour!", "I brought flowers!"], ["Lifeguard on a break!", "All safe out there!"], ["What a sunset today!", "No hurry at all!"], ["Dude! Surf is up!", "Quick bite, dude!"], ["Timer starts... now!", "Ready, set, cook!"], ["Ah, the good old days!", "Take your time, dear."], ["Just a normal customer!", "Smile for my blog!"], ["Is it night yet?", "Good evening!"], ["Drop the beat, chef!", "I love this rhythm!"], ["Sorry I'm late!", "What time is it?"], ["Party time!", "Let's celebrate!"], ["Ahoy, chef!", "Arr, feed this sailor!"], ["I counted my coins twice!", "Can I sit at the front?"], ["Hello, sweetheart!", "What lovely manners!"], ["I danced all the way here!", "Turn up the music!"], ["Strong people need a break!", "I carried my chair here!"], ["I have five minutes!", "Exam day today!"], ["Rock and roll, chef!", "Loud enough for you?"], ["I can count to a hundred!", "Look, I lost a tooth!"], ["Nothing to report!", "Everything in order here?"], ["Just a quick stop!", "Kilometre twenty!"], ["Bravo, bravo!", "La la laaa!"], ["My taxi is right outside!", "The meter is running!"], ["Say hi to my viewers!", "We are live, chef!"], ["Howdy, chef!", "My horse says hello!"], ["So warm here! I love it!", "Where I live it snows."], ["Boom, tap, boom!", "Feel that beat!"], ["Simply fascinating!", "Is it Tuesday?"], ["What beautiful colours!", "Please hold still!"], ["Ding ding! Round one!", "The champ is here!"], ["It is my birthday! Again!", "Did you bring balloons?"], ["That is a good first line!", "I write everything down."], ["Ahoy, landlubbers!", "Where is the treasure?"], ["On my tiptoes!", "The show starts soon!"], ["The light is perfect!", "Art takes time!"], ["You may greet me!", "A table for a queen!"], ["The fish are hiding!", "Slowly does it."], ["Three, two, one, hello!", "The moon looks good today!"], ["Did you know? Crabs dance!", "I am on page two hundred!"], ["Game, set, match!", "Quick serve, please!"], ["New high score!", "One more level!"], ["Smell this flower!", "Good morning, sunshine!"], ["Skål, my friend!", "The sea was wild today!"], ["Colours, colours, colours!", "Style is everything!"], ["Gooooal!", "What a match today!"], ["Hocus pocus!", "The stars told me to come."], ["Bow to the king!", "My castle has a tower!"], ["A song for the chef!", "Olé, my friend!"], ["Special delivery: me!", "Post for the chef!"], ["My bees say hello!", "Sweet day, chef!"], ["Good food needs time!", "That smells right!"], ["I have questions!", "Nobody leave the room!"], ["My bus is waiting!", "Next stop: lunch!"], ["Clear skies today!", "Just landed, chef!"], ["Engine is still warm!", "Zoom zoom, dear!"], ["Nothing but net!", "Pass me a plate!"], ["I smell like seagull, sorry!", "Be nice to animals!"], ["Abracadabra!", "Nothing up my sleeve!"], ["What a lovely wind!", "Look up, chef!"], ["Anything dripping here?", "Quick lunch, chef!"], ["The water is lovely!", "I saw an octopus!"], ["Tick tock, chef!", "Right on time!"], ["Who needs a repair?", "Hands are clean! Nearly."], ["Use the bin, please!", "Spotless today!"]]
 	WAIT = ["Is it ready yet?", "Almost done, chef?", "My tummy is rumbling!", "Still waiting here!", "Any minute now..."]
 	HURRY = ["Hurry up, please!", "I can't wait much longer!", "Hello? My food!", "I'm about to leave!"]
 	MORE = ["Yay! And the rest?", "Great! One more thing!", "Yum! Keep it coming!"]
 	BRAVO = ["Bravo, chef!", "Good riddance!", "Finally some peace!", "Well done!"]
-	CRITIC = ["Hmm. Interesting...", "I am nobody special."]
+	VIP = [["Impress me!", "My pen is ready.", "I expect the best."], ["Show me how you work!", "I am watching you!", "Time is money!"]]
 	RUDE = [{"name": "Grumpy Gus", "color": "#ff9a8a"}, {"name": "Madam Snoot", "color": "#ff9a8a"}]
 	R_HELLO = ["Oi! Food! Now!", "Out of my way!", "What a dump!", "You there! Hurry!"]
 	R_WAIT = ["Are you asleep?", "My cat cooks faster!", "Useless service!"]
@@ -72,7 +72,7 @@ static func pick(list = null):
 	return last
 
 static func hello(c = null, game = null):
-	var list = (R_HELLO if G.t(c.get("rude")) else (CRITIC if G.t(c.get("critic")) else (G.i(OWN, c.get("who")) if ((randf() < 0.5) and G.t(G.i(OWN, c.get("who")))) else HELLO)))
+	var list = (R_HELLO if G.t(c.get("rude")) else (G.i(VIP, (c.get("who") - Shift.FACE)) if G.t(c.get("critic")) else (G.i(OWN, c.get("who")) if ((randf() < 0.5) and G.t(G.i(OWN, c.get("who")))) else HELLO)))
 	var late = (game.get("rush") if G.t(game.get("rush")) else (game.get("dusk") > 0.5))
 	var _t2 = func(l, _p1):
 		return ((not G.includes((DAY if G.t(late) else EVENING), l)) and ((l != "Good to be back!") or (Regulars.visits(c.get("who")) > 0.0)))
@@ -146,8 +146,8 @@ static func arrive(game = null, c = null):
 
 static func make(c = null, i = null):
 	c.rude = true
-	c.who = (48.0 + i)
-	c.get("look").who = (48.0 + i)
+	c.who = (90.0 + i)
+	c.get("look").who = (90.0 + i)
 	c.reg = G.i(RUDE, i)
 	c.hearts = 0.0
 

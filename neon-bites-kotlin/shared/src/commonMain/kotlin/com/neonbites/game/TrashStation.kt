@@ -21,6 +21,7 @@ class TrashStation(def: Obj) : Entity() {
     override var sulk: Double? = null
     override var wordT: Double? = null
     override var line: String? = null
+    override var marks: Obj? = null
 
     init {
         this.def = def
@@ -71,7 +72,7 @@ class TrashStation(def: Obj) : Entity() {
 
     override fun tap(x: Any?, y: Double?, game: Any?): Boolean? {
         val d: Obj? = this.def
-        if (((((num(x) < num(d!!["x"])) || (num(x) > (num(d!!["x"]) + num(d!!["w"])))) || (num(y) < num((d!!["y"] as Double?)))) || (num(y) > (num((d!!["y"] as Double?)) + num((d!!["h"] as Double?)))))) {
+        if (((((num(x) < num(d!!["x"])) || (num(x) > num(plus(d!!["x"], d!!["w"])))) || (num(y) < num((d!!["y"] as Double?)))) || (num(y) > (num((d!!["y"] as Double?)) + num((d!!["h"] as Double?)))))) {
             return false
         }
         this.lid = 1.0
@@ -104,6 +105,7 @@ class TrashStation(def: Obj) : Entity() {
         "sulk" -> sulk = (v as Double?)
         "wordT" -> wordT = (v as Double?)
         "line" -> line = (v as String?)
+        "marks" -> marks = (v as Obj?)
         else -> super.put(name, v) } }
 
     override fun prop(name: String): Any? = when (name) {
@@ -121,6 +123,7 @@ class TrashStation(def: Obj) : Entity() {
         "sulk" -> sulk
         "wordT" -> wordT
         "line" -> line
+        "marks" -> marks
         else -> none("TrashStation", name)
     }
 }

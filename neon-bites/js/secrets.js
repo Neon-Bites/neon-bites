@@ -562,6 +562,7 @@ const Secrets = {
     { key: 'stars', name: '5 STAR NAME', icon: 'star', desc: 'For the restaurant you are in', once: true },
     { key: 'boosts', name: 'FULL BOOSTS', icon: 'gift', desc: '9 of every boost', once: true },
     { key: 'server', name: 'AUTO SERVER', icon: 'main', desc: 'Dresses and serves, super fast', once: false },
+    { key: 'chef', name: 'AUTO COOK', icon: 'pan', desc: 'Cooks every order, super fast', once: false },
     // the second page
     { key: 'combo', name: 'ENDLESS COMBO', icon: 'bolt', desc: 'Your combo never runs out', once: false },
     { key: 'tips', name: 'TRIPLE TIPS', icon: 'coin', desc: 'Tips are three times bigger', once: false },
@@ -587,7 +588,7 @@ const Secrets = {
   /* is there anything left for this buff to do? */
   spent(key) {
     if (key === 'shops') return Object.keys(CONFIG.SHOPS).every(id => Save.owns(id));
-    if (key === 'upgrades') return CONFIG.shopUpgrades().every(([k, u]) => Save.upg(k) >= u.costs.length);
+    if (key === 'upgrades') return CONFIG.shopUpgrades().every(([k, u]) => Save.upg(k) >= u.costs.length || (u.not && !Save.upg(k)));
     if (key === 'stars') return Reviews.rep() >= 5;
     if (key === 'friends') return Regulars.here().every(i => Regulars.hearts(i) >= 3);
     if (key === 'boosts') return Boosts.ITEMS.concat(Boosts.PRIZES).every(b => Boosts.have(b.key) >= Boosts.MAX);
@@ -602,8 +603,7 @@ const Secrets = {
     } else {
       if (c.key === 'shells') d.coins += 10000;
       if (c.key === 'shops') for (const id of Object.keys(CONFIG.SHOPS)) if (!Save.owns(id)) d.owned.push(id);
-      if (c.key === 'upgrades')
-        for (const [k, u] of CONFIG.shopUpgrades()) if (Save.upg(k) < u.costs.length) Save.setUpg(k, u.costs.length);
+      if (c.key === 'upgrades') for (const [k, u] of CONFIG.shopUpgrades()) if (!u.not || Save.upg(k)) Save.setUpg(k, u.costs.length); // which helper you get stays your choice
       if (c.key === 'stars') {
         const rep = (d.rep = d.rep || {});
         rep[d.shop] = 5;
@@ -621,13 +621,15 @@ const Secrets = {
     Save.write();
     UI.build(App);
   },
-  /* page 1 has 13 cheats: five lower rows, the last one in the middle */
+  /* page 1 has 14 cheats: five lower rows, the last two in the middle */
   spotOf(i) {
-    return this.page ? [42 + (i % 3) * 296, 76 + Math.floor(i / 3) * 89] : [42 + (i === 12 ? 1 : i % 3) * 296, 73 + Math.floor(i / 3) * 71];
+    return this.page
+      ? [42 + (i % 3) * 296, 76 + Math.floor(i / 3) * 89]
+      : [i > 11 ? 190 + (i - 12) * 296 : 42 + (i % 3) * 296, 73 + Math.floor(i / 3) * 71];
   },
   page: 0,
   shown() {
-    return this.page ? this.CHEATS.slice(13) : this.CHEATS.slice(0, 13);
+    return this.page ? this.CHEATS.slice(14) : this.CHEATS.slice(0, 14);
   },
   anyOn() {
     return this.CHEATS.some(c => !c.once && this.on(c.key));

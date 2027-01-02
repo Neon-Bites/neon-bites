@@ -24,6 +24,7 @@ var flinch
 var gone_
 var done
 var critic
+var marks
 var width
 var height
 var active

@@ -34,8 +34,8 @@ jobs:
           - { api: 24, image: default, ram: 2048 }
           - { api: 26, image: default, ram: 2048 }
           - { api: 30, image: default }
-          - { api: 34, image: default }
-          - { api: 36, image: google_apis }
+          - { api: 34, image: default, more: '-feature -Vulkan' }      # with Vulkan the emulator itself stops right after starting
+          - { api: 36, image: google_apis, more: '-feature -Vulkan' }
     steps:
       - uses: actions/checkout@v5
         with: { sparse-checkout: neon-bites-kotlin/tests }
@@ -47,7 +47,7 @@ jobs:
           B=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};${{ matrix.image }};x86_64"; yes | $B/sdkmanager --install "$I" emulator platform-tools > /dev/null
           mkdir -p $ANDROID_AVD_HOME; echo no | $B/avdmanager create avd -n phone -k "$I" --force; C=$ANDROID_AVD_HOME/phone.avd/config.ini; cat "$C"; printf 'hw.lcd.width=1080\nhw.lcd.height=2340\nhw.lcd.density=420\nhw.ramSize=${{ matrix.ram || 4096 }}\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$C"
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; export PATH=$PATH:$ANDROID_HOME/platform-tools
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 > emulator.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 ${{ matrix.more }} > emulator.log 2>&1 &
           timeout 900 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'; sleep 25; adb shell getprop ro.build.version.release; adb shell input keyevent 82
           adb install -r test.apk
       - name: Play

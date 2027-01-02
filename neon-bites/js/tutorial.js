@@ -39,7 +39,17 @@ const Tutorial = {
       ],
     ],
   },
-  POSES: ['talk', 'wave', 'point', 'cheer', 'worry'],
+  /* Pip's moves: columns in the picture, and how fast Pip goes back and forth. Each has five steps. */
+  MOVES: [
+    ['talk', 2.2],
+    ['wave', 7],
+    ['point', 3.2],
+    ['tap', 6.5],
+    ['drag', 3.4],
+    ['wait', 3],
+    ['cheer', 8],
+    ['worry', 5],
+  ],
   real: null,
   phase: 'lesson',
   i: 0,
@@ -147,14 +157,14 @@ const Tutorial = {
         at: () => [c.x - 48, 128, 96, 26],
       },
       { text: 'Tap the grill to start cooking a hot dog.', at: grill, tap: true, until: () => slot.state !== 'empty' },
-      { pose: 'talk', text: 'Sizzling! Wait for it...', at: grill, run: true, until: () => slot.state === 'flip' },
+      { pose: 'wait', text: 'Sizzling! Wait for it...', at: grill, run: true, until: () => slot.state === 'flip' },
       {
         text: 'Now tap ROLL! If you wait too long, the food burns.',
         at: () => T.onRoll(slot),
         tap: true,
         until: () => slot.state !== 'flip',
       },
-      { pose: 'talk', text: 'Nearly done...', at: grill, run: true, until: () => slot.state === 'done' },
+      { pose: 'wait', text: 'Nearly done...', at: grill, run: true, until: () => slot.state === 'done' },
       { text: 'It is ready! Drag it onto a plate.', at: grill, to: () => T.onPlate(plate), until: () => !!plate.dish },
       {
         text: 'Rosie wants ketchup. Drag the ketchup onto the hot dog.',
@@ -164,7 +174,7 @@ const Tutorial = {
       },
       { text: 'Perfect! Now drag the hot dog to Rosie.', at: () => T.onPlate(plate), to: () => T.onWho(c), until: () => !plate.dish },
       { text: 'Now the cola. Tap the machine to pour one.', at: pour, tap: true, until: () => cup.state !== 'empty' },
-      { pose: 'talk', text: 'Pouring...', at: pour, run: true, until: () => cup.state === 'done' },
+      { pose: 'wait', text: 'Pouring...', at: pour, run: true, until: () => cup.state === 'done' },
       {
         text: 'Drag the full cup onto the drinks rack. Drinks can wait there.',
         at: pour,
@@ -183,10 +193,11 @@ const Tutorial = {
       },
       { text: 'Serve fast to fill the HEAT bar. When it is full, all tips are doubled for a while!', at: () => [446, 6, 440, 44] },
       {
+        pose: 'drag',
         text: 'Plates full? Drag food into the warmer. If it goes cold, tap REHEAT. That only works once!',
         at: () => [w.x, w.y - 22, w.w, w.h + 24],
       },
-      { text: 'Made a mistake? Drag the food into the trash.', at: () => [P.trash.x, P.trash.y, P.trash.w, P.trash.h] },
+      { pose: 'drag', text: 'Made a mistake? Drag the food into the trash.', at: () => [P.trash.x, P.trash.y, P.trash.w, P.trash.h] },
     ];
   },
   get step() {
@@ -418,21 +429,25 @@ const Tutorial = {
   },
 
   /* ---------- drawing ---------- */
-  /* Chef Pip with feet (well, waist) at y; flip = pointing left. */
+  /* Chef Pip with the waist at y, acting out a move with the whole upper body; flip = to the left. */
   guide(ctx, x, y, s, pose, t, flip) {
     const im = Art.img('guide');
     if (!im) return;
-    const hop = pose === 'cheer' ? Math.abs(Math.sin(t * 7)) * 9 : 0,
-      breathe = 1 + 0.012 * Math.sin(t * 2.6),
-      tilt = pose === 'wave' ? Math.sin(t * 5) * 0.025 : 0;
+    const col = Math.max(
+        0,
+        this.MOVES.findIndex(m => m[0] === pose),
+      ),
+      swing = 0.5 - 0.5 * Math.cos(t * this.MOVES[col][1]),
+      row = Math.min(4, Math.floor(swing * 5)),
+      hop = pose === 'cheer' ? swing * 9 : 0,
+      breathe = 1 + 0.012 * Math.sin(t * 2.6);
     ctx.save();
     ctx.beginPath();
-    ctx.rect(x - 160, y - 300, 320, 300);
+    ctx.rect(x - 260, y - 400, 520, 400);
     ctx.clip(); // hopping never shows the cut edge
-    ctx.translate(x, y + 9 - hop);
-    ctx.rotate(tilt);
+    ctx.translate(x, y + 12 - hop);
     ctx.scale(flip ? -s : s, s * breathe);
-    ctx.drawImage(im, this.POSES.indexOf(pose) * 420, 0, 420, 424, -105, -212, 210, 212);
+    ctx.drawImage(im, col * 480, row * 378, 480, 378, -150, -236, 300, 236);
     ctx.restore();
   },
   /* A speech bubble with its tail towards Pip. side: -1 = Pip is on the left, 1 = on the right */
@@ -595,14 +610,15 @@ const Tutorial = {
     ctx.fill('evenodd');
     ctx.restore();
     const o = { head: 'CHEF PIP', count: `${this.i + 1} / ${this.steps.length}`, more: !s.tap && !s.run && !s.to && 'Tap to continue' },
-      pose = s.pose || 'point';
+      pose = s.pose || (s.to ? 'drag' : s.tap ? 'tap' : 'point'); // Pip shows the move the player has to make
     if (low) {
       // about the kitchen: Pip stands behind the counter
       const y = Math.min(250, wide ? roof : 250),
         k = y < 250 ? 0.84 : 0.94,
         flip = r[0] < 760;
       CONFIG.at(ctx, 848, y, () => this.guide(ctx, 848, y, k, pose, t, flip));
-      CONFIG.at(ctx, 848, 250, () => this.bubble(ctx, 262, 82, 466, 112, 1, s.text, o));
+      const left = Math.max(262, 848 - 620 / z); // everything is bigger on a tablet: a narrower bubble keeps the order in view
+      CONFIG.at(ctx, 848, 250, () => this.bubble(ctx, left, left > 300 ? 66 : 82, 728 - left, left > 300 ? 128 : 112, 1, s.text, o));
     } else {
       // about the top half: Pip stands in front, below it
       this.guide(ctx, 176, H + V.y, 1.22 * z, pose, t, false);
@@ -630,7 +646,7 @@ const Tutorial = {
     if (this.phase === 'trial') {
       const say =
           this.tip && (this.tip.now || !this.say_ || (this.say_.pose !== 'worry' && this.say_.text))
-            ? { text: this.tip.text, pose: 'point' }
+            ? { text: this.tip.text, pose: this.tip.to ? 'drag' : 'tap' }
             : this.say_,
         near = this.tip && this.tip.at[0] > 700;
       CONFIG.at(ctx, 862, 226, () => {

@@ -31,7 +31,7 @@ BEAT THE NEON RUSH
 At the end of every shift the sun goes down, the beach lights up in neon, and every order pays 50% more.
 
 MEET THE REGULARS
-Get to know customers with their own habits and stories. Treat them well and they become friends. Watch out for the rude ones, the secret food critic, and a very cheeky seagull!
+Get to know customers with their own habits and stories. Treat them well and they become friends. Watch out for the rude ones, the strict food critic, the boss, and a very cheeky seagull!
 
 MAKE IT YOURS
 - Upgrades for every restaurant

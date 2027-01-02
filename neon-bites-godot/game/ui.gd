@@ -36,7 +36,7 @@ static func setup():
 	slide = ""
 	awardTab = 0.0
 	page = 0.0
-	UPG_ICONS = {"speed": "bolt", "server": "main", "plates": "plate", "value": "coin", "refill": "soda", "patience": "heart", "tips": "jar", "nonstick": "pan", "fever": "flame", "keepwarm": "clock", "autobin": "trash", "pay": "happy"}
+	UPG_ICONS = {"speed": "bolt", "server": "main", "chef": "flame", "plates": "plate", "value": "coin", "refill": "soda", "patience": "heart", "tips": "jar", "nonstick": "pan", "fever": "flame", "keepwarm": "clock", "autobin": "trash", "pay": "happy"}
 	mapX = 0.0
 	mapY = 0.0
 	mapZ = 1.0
@@ -504,7 +504,7 @@ static func build(app = null, _p1 = null):
 						friend = i_7
 						Regulars.read(i_7)
 						build(App)
-					btn((42.0 + (fmod(k_3, 3.0) * 296.0)), (88.0 + (floor((k_3 / 3.0)) * 122.0)), 286.0, 90.0, r.get("name"), _t50, "#ffffff", {"draw": drawNothing, "alert": Regulars.fresh(i_7)})
+					btn((42.0 + (fmod(k_3, 3.0) * 296.0)), (76.0 + (floor((k_3 / 3.0)) * 96.0)), 286.0, 90.0, r.get("name"), _t50, "#ffffff", {"draw": drawNothing, "alert": Regulars.fresh(i_7)})
 			G.forEach(Regulars.here(), _t51)
 			var _t52 = func():
 				return App.go("title")
@@ -621,7 +621,7 @@ static func build(app = null, _p1 = null):
 			var lvl = Save.upg(key)
 			var max_ = (lvl >= G.n(u.get("costs")))
 			var cost = G.i(u.get("costs"), lvl)
-			if G.t(max_):
+			if (G.t(max_) or G.t(CONFIG.barred(key))):
 				return
 			var _t78 = upgSpot(i_9)
 			var x_4 = G.at(_t78, 0)
@@ -699,7 +699,7 @@ static func drawSettings(ctx = null, TX = null):
 		ctx.stroke()
 
 static func upgSpot(i = null):
-	return [(42.0 + ((1.0 if (i == 12.0) else fmod(i, 3.0)) * 296.0)), (73.0 + (floor((i / 3.0)) * 77.0)), 286.0]
+	return [((164.0 + ((i - 12.0) * 346.0)) if (i > 11.0) else (42.0 + (fmod(i, 3.0) * 296.0))), (73.0 + (floor((i / 3.0)) * 77.0)), 286.0]
 
 static func drawLevel(ctx = null, b = null):
 	GUI.Art_button(ctx, b.get("x"), b.get("y"), b.get("w"), b.get("h"), "", 10.0, b.get("color"), b.get("disabled"))
@@ -901,6 +901,8 @@ static func drawScreen(ctx = null, app = null, t = null):
 			var y_2 = G.at(_t19, 1)
 			var cw = G.at(_t19, 2)
 			var sp = (not (not G.t(u.get("key"))))
+			var shut = CONFIG.barred(key)
+			ctx.globalAlpha = (0.5 if G.t(shut) else 1.0)
 			GUI.card(ctx, x_3, y_2, cw, 73.0, sp)
 			badge(ctx, (x_3 + 34.0), (y_2 + 29.0), ("star" if G.t(sp) else G.i(UPG_ICONS, key)))
 			GUI.fit(ctx, G.replace(u.get("name"), "★ ", ""), (x_3 + 72.0), (y_2 + 15.0), 17.5, (cw - 82.0), ("#a83a08" if G.t(sp) else "#d8560e"), "left")
@@ -914,6 +916,10 @@ static func drawScreen(ctx = null, app = null, t = null):
 				ctx.lineWidth = 2.0
 				ctx.strokeStyle = ("#2a7a1a" if (k < lvl) else "#c9a873")
 				ctx.stroke()
+			ctx.globalAlpha = 1.0
+			if G.t(shut):
+				GUI.icon(ctx, "lock", ((x_3 + cw) - 94.0), (y_2 + 55.0), 10.0)
+				Sprites.Art_text(ctx, "NOT PICKED", ((x_3 + cw) - 46.0), (y_2 + 56.0), 13.0, "#8a5a2a", "center", 0.0, 900.0)
 			if (lvl >= n):
 				var mx = ((x_3 + cw) - 106.0)
 				Art.rr(ctx, mx, (y_2 + 41.0), 92.0, 28.0, 14.0)
@@ -925,6 +931,20 @@ static func drawScreen(ctx = null, app = null, t = null):
 				GUI.icon(ctx, "check", (mx + 22.0), (y_2 + 55.0), 10.0)
 				Sprites.Art_text(ctx, "MAX", (mx + 58.0), (y_2 + 56.0), 18.0, "#ffffff", "center", 5.0, 900.0)
 		G.forEach(CONFIG.shopUpgrades(), _t20)
+		var _t21 = func():
+			ctx.beginPath()
+			ctx.arc(480.0, 417.0, 25.0, 0.0, 7.0)
+			ctx.fillStyle = "#ff4f86"
+			ctx.fill()
+		GUI.shade(ctx, 4.0, 2.0, _t21)
+		ctx.beginPath()
+		ctx.arc(480.0, 417.0, 25.0, 0.0, 7.0)
+		ctx.lineWidth = 3.0
+		ctx.strokeStyle = INK
+		ctx.stroke()
+		Sprites.Art_text(ctx, "OR", 480.0, 418.0, 20.0, "#ffffff", "center", 5.0, 900.0)
+		GUI.fit(ctx, "PICK ONE", 92.0, 411.0, 17.0, 116.0, "#a83a08", "center")
+		GUI.fit(ctx, "for good!", 92.0, 428.0, 13.0, 116.0, TX, "center", 0.0, 600.0)
 
 static func badge(ctx = null, x = null, y = null, name = null):
 	ctx.beginPath()
@@ -1171,12 +1191,10 @@ static func drawRegulars(ctx = null, t = null, TX = null):
 	ctx.strokeStyle = GUI.INK
 	ctx.stroke()
 	GUI.fit(ctx, ("At " + G.s(CONFIG.shop().get("name"))), 139.0, 20.5, 17.0, 208.0, "#ffffff", "center", 5.0)
-	GUI.card(ctx, 634.0, 332.0, 286.0, 90.0, false)
-	GUI.wrap_(ctx, "Every restaurant has its own regulars. Open a new one to meet new people!", 777.0, 377.0, 15.0, 256.0, 19.0, TX, "center")
 	var _t2 = func(i, at):
 		var r = G.i(Regulars.LIST, i)
 		var x = (42.0 + (fmod(at, 3.0) * 296.0))
-		var y = (88.0 + (floor((at / 3.0)) * 122.0))
+		var y = (76.0 + (floor((at / 3.0)) * 96.0))
 		var n = Regulars.visits(i)
 		var h = Regulars.hearts(i)
 		var next = G.i(Regulars.STEPS, h)
@@ -1253,7 +1271,7 @@ static func canUpgrade():
 	var _t3 = func(_t1, _p2):
 		var k = G.at(_t1, 0)
 		var u = G.at(_t1, 1)
-		return ((Save.upg(k) < G.n(u.get("costs"))) and (Save.data.get("coins") >= G.i(u.get("costs"), Save.upg(k))))
+		return (((Save.upg(k) < G.n(u.get("costs"))) and (not G.t(CONFIG.barred(k)))) and (Save.data.get("coins") >= G.i(u.get("costs"), Save.upg(k))))
 	return G.some(CONFIG.shopUpgrades(), _t3)
 
 static func drawLoading(ctx = null, t = null):

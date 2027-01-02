@@ -88,7 +88,7 @@ static func Art_kitchen():
 		return (not (not G.t(n)))
 	var _t4 = func(i, _p3):
 		return [("person" + G.s(i)), ("acts" + G.s(i))]
-	return G.concat(G.filter([("food_" + G.s(Save.data.get("shop"))), cookName(G.n(G.i(CONFIG.STATIONS, 0.0).get("slots"))), barName(), floorName(), drinksName(), ("rack_" + G.s(styled("drinks", CONFIG.THEME))), keeperName(), trashName(0.0), trashName(1.0)], _t2), G.flatMap(G.concat(Regulars.here(), [48.0, 49.0]), _t4))
+	return G.concat(G.filter([("food_" + G.s(Save.data.get("shop"))), cookName(G.n(G.i(CONFIG.STATIONS, 0.0).get("slots"))), barName(), floorName(), drinksName(), ("rack_" + G.s(styled("drinks", CONFIG.THEME))), keeperName(), trashName(0.0), trashName(1.0)], _t2), G.flatMap(G.concat(Regulars.here(), [90.0, 91.0, 92.0, 93.0]), _t4))
 
 static func CONFIG_useShop(id = null):
 	CONFIG.useShop(id)

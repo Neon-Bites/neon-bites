@@ -4,7 +4,7 @@ extends RefCounted
 
 static var GIFT
 static var TRIAL
-static var POSES
+static var MOVES
 static var real
 static var phase
 static var i
@@ -26,7 +26,7 @@ static func setup():
 	pass
 	GIFT = 80.0
 	TRIAL = {"time": 90.0, "target": 30.0, "patience": 45.0, "together": 2.0, "orders": [[1.0, [{"id": "hotdog", "tops": ["mustard"]}]], [2.0, [{"id": "soda", "flavor": "orange"}, {"id": "hotdog", "tops": ["ketchup"]}]], [5.0, [{"id": "hotdog", "tops": ["ketchup", "mustard"]}]], [10.0, [{"id": "hotdog", "tops": ["ketchup"]}, {"id": "soda", "flavor": "cola"}]]]}
-	POSES = ["talk", "wave", "point", "cheer", "worry"]
+	MOVES = [["talk", 2.2], ["wave", 7.0], ["point", 3.2], ["tap", 6.5], ["drag", 3.4], ["wait", 3.0], ["cheer", 8.0], ["worry", 5.0]]
 	real = null
 	phase = "lesson"
 	i = 0.0
@@ -182,7 +182,7 @@ static func script_(g_2 = null, c_2 = null):
 		return [w.get("x"), (w.get("y") - 22.0), w.get("w"), (w.get("h") + 24.0)]
 	var _t34 = func():
 		return [P.get("trash").get("x"), P.get("trash").get("y"), P.get("trash").get("w"), P.get("trash").get("h")]
-	return [{"pose": "wave", "text": "Hi, I'm Chef Pip! I'll help you cook your first order. Then you can try it by yourself!"}, {"text": "Here is Rosie. The bubble shows the order: a hot dog with ketchup, and a cola.", "at": _t9}, {"pose": "worry", "text": "This bar is Rosie's patience. If it runs out, Rosie leaves without paying!", "at": _t10}, {"text": "Tap the grill to start cooking a hot dog.", "at": grill, "tap": true, "until": _t11}, {"pose": "talk", "text": "Sizzling! Wait for it...", "at": grill, "run": true, "until": _t12}, {"text": "Now tap ROLL! If you wait too long, the food burns.", "at": _t13, "tap": true, "until": _t14}, {"pose": "talk", "text": "Nearly done...", "at": grill, "run": true, "until": _t15}, {"text": "It is ready! Drag it onto a plate.", "at": grill, "to": _t16, "until": _t17}, {"text": "Rosie wants ketchup. Drag the ketchup onto the hot dog.", "at": _t18, "to": _t19, "until": _t20}, {"text": "Perfect! Now drag the hot dog to Rosie.", "at": _t21, "to": _t22, "until": _t23}, {"text": "Now the cola. Tap the machine to pour one.", "at": pour, "tap": true, "until": _t24}, {"pose": "talk", "text": "Pouring...", "at": pour, "run": true, "until": _t25}, {"text": "Drag the full cup onto the drinks rack. Drinks can wait there.", "at": pour, "to": _t26, "until": _t27}, {"text": "Now drag the cup to Rosie.", "at": _t28, "to": _t29, "until": _t30}, {"pose": "cheer", "text": "Rosie paid! Fill the shell bar before the clock runs out. More shells means more stars.", "at": _t31}, {"pose": "talk", "text": "Customers tell you what they think. Fast, hot food gets good reviews. A good name brings more customers and bigger tips!"}, {"text": "Serve fast to fill the HEAT bar. When it is full, all tips are doubled for a while!", "at": _t32}, {"text": "Plates full? Drag food into the warmer. If it goes cold, tap REHEAT. That only works once!", "at": _t33}, {"text": "Made a mistake? Drag the food into the trash.", "at": _t34}]
+	return [{"pose": "wave", "text": "Hi, I'm Chef Pip! I'll help you cook your first order. Then you can try it by yourself!"}, {"text": "Here is Rosie. The bubble shows the order: a hot dog with ketchup, and a cola.", "at": _t9}, {"pose": "worry", "text": "This bar is Rosie's patience. If it runs out, Rosie leaves without paying!", "at": _t10}, {"text": "Tap the grill to start cooking a hot dog.", "at": grill, "tap": true, "until": _t11}, {"pose": "wait", "text": "Sizzling! Wait for it...", "at": grill, "run": true, "until": _t12}, {"text": "Now tap ROLL! If you wait too long, the food burns.", "at": _t13, "tap": true, "until": _t14}, {"pose": "wait", "text": "Nearly done...", "at": grill, "run": true, "until": _t15}, {"text": "It is ready! Drag it onto a plate.", "at": grill, "to": _t16, "until": _t17}, {"text": "Rosie wants ketchup. Drag the ketchup onto the hot dog.", "at": _t18, "to": _t19, "until": _t20}, {"text": "Perfect! Now drag the hot dog to Rosie.", "at": _t21, "to": _t22, "until": _t23}, {"text": "Now the cola. Tap the machine to pour one.", "at": pour, "tap": true, "until": _t24}, {"pose": "wait", "text": "Pouring...", "at": pour, "run": true, "until": _t25}, {"text": "Drag the full cup onto the drinks rack. Drinks can wait there.", "at": pour, "to": _t26, "until": _t27}, {"text": "Now drag the cup to Rosie.", "at": _t28, "to": _t29, "until": _t30}, {"pose": "cheer", "text": "Rosie paid! Fill the shell bar before the clock runs out. More shells means more stars.", "at": _t31}, {"pose": "talk", "text": "Customers tell you what they think. Fast, hot food gets good reviews. A good name brings more customers and bigger tips!"}, {"text": "Serve fast to fill the HEAT bar. When it is full, all tips are doubled for a while!", "at": _t32}, {"pose": "drag", "text": "Plates full? Drag food into the warmer. If it goes cold, tap REHEAT. That only works once!", "at": _t33}, {"pose": "drag", "text": "Made a mistake? Drag the food into the trash.", "at": _t34}]
 
 static func step():
 	return G.i(steps, i)
@@ -510,17 +510,20 @@ static func guide(ctx = null, x = null, y = null, s = null, pose = null, t_2 = n
 	var im = Sprites.img("guide")
 	if (not G.t(im)):
 		return
-	var hop = ((abs(sin((t_2 * 7.0))) * 9.0) if (pose == "cheer") else 0.0)
+	var _t2 = func(m, _p1):
+		return G.eq(G.i(m, 0.0), pose)
+	var col = max(0.0, G.findIndex(MOVES, _t2))
+	var swing = (0.5 - (0.5 * cos((t_2 * G.i(G.i(MOVES, col), 1.0)))))
+	var row = min(4.0, floor((swing * 5.0)))
+	var hop = ((swing * 9.0) if (pose == "cheer") else 0.0)
 	var breathe = (1.0 + (0.012 * sin((t_2 * 2.6))))
-	var tilt = ((sin((t_2 * 5.0)) * 0.025) if (pose == "wave") else 0.0)
 	ctx.save()
 	ctx.beginPath()
-	ctx.rect((x - 160.0), (y - 300.0), 320.0, 300.0)
+	ctx.rect((x - 260.0), (y - 400.0), 520.0, 400.0)
 	ctx.clip()
-	ctx.translate(x, ((y + 9.0) - hop))
-	ctx.rotate(tilt)
+	ctx.translate(x, ((y + 12.0) - hop))
 	ctx.scale(((-s) if G.t(flip) else s), (s * breathe))
-	ctx.drawImage(im, (G.indexOf(POSES, pose) * 420.0), 0.0, 420.0, 424.0, -105.0, -212.0, 210.0, 212.0)
+	ctx.drawImage(im, (col * 480.0), (row * 378.0), 480.0, 378.0, -150.0, -236.0, 300.0, 236.0)
 	ctx.restore()
 
 static func bubble(ctx = null, x = null, y = null, w = null, h = null, side = null, text = null, o = null):
@@ -688,7 +691,7 @@ static func draw(ctx = null, t_2 = null, _p1 = null):
 	ctx.fill("evenodd")
 	ctx.restore()
 	var o = {"head": "CHEF PIP", "count": (G.s((i + 1.0)) + " / " + G.s(G.n(steps))), "more": ("Tap to continue" if (((not G.t(s.get("tap"))) and (not G.t(s.get("run")))) and (not G.t(s.get("to")))) else (((not G.t(s.get("tap"))) and (not G.t(s.get("run")))) and (not G.t(s.get("to")))))}
-	var pose = (s.get("pose") if G.t(s.get("pose")) else "point")
+	var pose = (s.get("pose") if G.t(s.get("pose")) else ("drag" if G.t(s.get("to")) else ("tap" if G.t(s.get("tap")) else "point")))
 	if G.t(low):
 		var y_2 = min(250.0, (roof if G.t(wide) else 250.0))
 		var k = (0.84 if (y_2 < 250.0) else 0.94)
@@ -696,8 +699,9 @@ static func draw(ctx = null, t_2 = null, _p1 = null):
 		var _t3 = func():
 			return guide(ctx, 848.0, y_2, k, pose, t_2, flip)
 		CONFIG.at(ctx, 848.0, y_2, _t3)
+		var left = max(262.0, (848.0 - (620.0 / float(z))))
 		var _t4 = func():
-			return bubble(ctx, 262.0, 82.0, 466.0, 112.0, 1.0, s.get("text"), o)
+			return bubble(ctx, left, (66.0 if (left > 300.0) else 82.0), (728.0 - left), (128.0 if (left > 300.0) else 112.0), 1.0, s.get("text"), o)
 		CONFIG.at(ctx, 848.0, 250.0, _t4)
 	else:
 		guide(ctx, 176.0, (H + V.get("y")), (1.22 * z), pose, t_2, false)
@@ -723,7 +727,7 @@ static func drawTrial(ctx = null, t_2 = null):
 	var H = CONFIG.H
 	var R = TRIAL
 	if (phase == "trial"):
-		var say_2 = ({"text": tip.get("text"), "pose": "point"} if (G.t(tip) and ((G.t(tip.get("now")) or (not G.t(say_))) or ((say_.get("pose") != "worry") and G.t(say_.get("text"))))) else say_)
+		var say_2 = ({"text": tip.get("text"), "pose": ("drag" if G.t(tip.get("to")) else "tap")} if (G.t(tip) and ((G.t(tip.get("now")) or (not G.t(say_))) or ((say_.get("pose") != "worry") and G.t(say_.get("text"))))) else say_)
 		var near = ((G.i(tip.get("at"), 0.0) > 700.0) if G.t(tip) else tip)
 		var _t1 = func():
 			guide(ctx, 862.0, 226.0, 0.8, (say_2.get("pose") if G.t(say_2) else "talk"), t_2, (not G.t(near)))

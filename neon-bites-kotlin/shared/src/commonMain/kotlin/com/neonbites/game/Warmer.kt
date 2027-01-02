@@ -24,6 +24,7 @@ class Warmer(x: Double) : Entity() {
     override var sulk: Double? = null
     override var wordT: Double? = null
     override var line: String? = null
+    override var marks: Obj? = null
     override var dish: Obj? = null
 
     init {
@@ -277,6 +278,7 @@ class Warmer(x: Double) : Entity() {
         "sulk" -> sulk = (v as Double?)
         "wordT" -> wordT = (v as Double?)
         "line" -> line = (v as String?)
+        "marks" -> marks = (v as Obj?)
         "dish" -> dish = (v as Obj?)
         else -> super.put(name, v) } }
 
@@ -298,6 +300,7 @@ class Warmer(x: Double) : Entity() {
         "sulk" -> sulk
         "wordT" -> wordT
         "line" -> line
+        "marks" -> marks
         "dish" -> dish
         "keep" -> keep
         else -> none("Warmer", name)

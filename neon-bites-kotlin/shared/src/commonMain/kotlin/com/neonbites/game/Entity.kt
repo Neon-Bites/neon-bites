@@ -63,7 +63,7 @@ abstract class Entity : Thing() {
     open var critic: Boolean?
         get() = null
         set(_) {}
-    open var who: Double?
+    open var who: Any?
         get() = null
         set(_) {}
     open var x: Any?
@@ -91,6 +91,9 @@ abstract class Entity : Thing() {
         get() = null
         set(_) {}
     open var line: String?
+        get() = null
+        set(_) {}
+    open var marks: Obj?
         get() = null
         set(_) {}
     open var h: Double?

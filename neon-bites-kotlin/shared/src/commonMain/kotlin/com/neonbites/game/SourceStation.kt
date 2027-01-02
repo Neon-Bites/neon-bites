@@ -24,6 +24,7 @@ class SourceStation(def: Obj) : Entity() {
     override var sulk: Double? = null
     override var wordT: Double? = null
     override var line: String? = null
+    override var marks: Obj? = null
 
     init {
         this.def = def
@@ -32,7 +33,7 @@ class SourceStation(def: Obj) : Entity() {
         this.basketW = (if (truthy((d["gives"] as String?))) (if (this.custom) 120.0 else (num(d["w"]) - 30.0)) else 0.0)
         val x0: Double = ((num(d["x"]) + 18.0) + (if (truthy(this.basketW)) (this.basketW + 8.0) else 0.0))
         val n: Double = len(CONFIG.TOPPINGS)
-        val bw: Double = (((((num(d["x"]) + num(d["w"])) - 18.0) - x0) - ((n - 1.0) * 8.0)) / n)
+        val bw: Double = ((((num(plus(d["x"], d["w"])) - 18.0) - x0) - ((n - 1.0) * 8.0)) / n)
         this.bins = (if (this.custom) (CONFIG.TOPPINGS as Arr).map { _id, _i ->
             val id = (_id as String)
             val i = num(_i)
@@ -87,17 +88,17 @@ class SourceStation(def: Obj) : Entity() {
                 }
             } else {
                 val k: Double = minOf(1.25, (num(c["w"]) / 80.0))
-                arr(arr(-14.0, 22.0), arr(14.0, 26.0), arr(0.0, 40.0), arr(-12.0, 50.0), arr(14.0, 52.0)).forEach { _t435, _ ->
-                    val _t436 = (_t435 as Arr)
-                    val ox: Double = _t436.d(0)
-                    val oy: Double = _t436.d(1)
+                arr(arr(-14.0, 22.0), arr(14.0, 26.0), arr(0.0, 40.0), arr(-12.0, 50.0), arr(14.0, 52.0)).forEach { _t451, _ ->
+                    val _t452 = (_t451 as Arr)
+                    val ox: Double = _t452.d(0)
+                    val oy: Double = _t452.d(1)
                     Sprites.Art_topping(ctx, c.s("id"), (mx + (ox * k)), (cy + (oy * (ch / 90.0))), (k * 0.95))
                 }
             }
         }
         for (_c in comps) {
             val c = (_c as Obj)
-            Sprites.Art_text(ctx, (if ((c.s("id") == "bun")) "BUNS" else (obj("sourcream" to "SOUR CREAM", "pinkglaze" to "PINK GLAZE", "chocsauce" to "CHOC SAUCE", "chillioil" to "CHILLI OIL", "bbqsauce" to "BBQ SAUCE")[c.s("id")] as String?).let { _t440 -> if (truthy(_t440)) _t440!! else c.s("id").uppercase() }), (num(c["x"]) + (num(c["w"]) / 2.0)), ((ty + th) - 13.0), 11.0, "#ffffff", "center", 6.0)
+            Sprites.Art_text(ctx, (if ((c.s("id") == "bun")) "BUNS" else (obj("sourcream" to "SOUR CREAM", "pinkglaze" to "PINK GLAZE", "chocsauce" to "CHOC SAUCE", "chillioil" to "CHILLI OIL", "bbqsauce" to "BBQ SAUCE")[c.s("id")] as String?).let { _t456 -> if (truthy(_t456)) _t456!! else c.s("id").uppercase() }), (num(c["x"]) + (num(c["w"]) / 2.0)), ((ty + th) - 13.0), 11.0, "#ffffff", "center", 6.0)
         }
         for (_i in 1 until upTo(comps.len)) {
             val i = _i.toDouble()
@@ -112,7 +113,7 @@ class SourceStation(def: Obj) : Entity() {
         val d: Obj? = this.def
         val b: Obj? = (this.bins!!.find { _b, _ ->
             val b = (_b as Obj)
-            ((((num(x) >= num(b["x"])) && (num(x) <= (num(b["x"]) + num(b["w"])))) && (num(y) >= num((b["y"] as Double?)))) && (num(y) <= (num((b["y"] as Double?)) + num((b["h"] as Double?)))))
+            ((((num(x) >= num(b["x"])) && (num(x) <= num(plus(b["x"], b["w"])))) && (num(y) >= num((b["y"] as Double?)))) && (num(y) <= (num((b["y"] as Double?)) + num((b["h"] as Double?)))))
         } as Obj?)
         if ((b != null)) {
             return b!!
@@ -143,7 +144,7 @@ class SourceStation(def: Obj) : Entity() {
         }
         this.bins!!.forEach { _b, _ ->
             val b = (_b as Obj)
-            label((Sprites.NAMES[b.s("id")] as String?).let { _t444 -> if (truthy(_t444)) _t444!! else b.s("id").uppercase() }, (num(b["x"]) + (num(b["w"]) / 2.0)))
+            label((Sprites.NAMES[b.s("id")] as String?).let { _t460 -> if (truthy(_t460)) _t460!! else b.s("id").uppercase() }, (num(b["x"]) + (num(b["w"]) / 2.0)))
         }
         return null
     }
@@ -166,6 +167,7 @@ class SourceStation(def: Obj) : Entity() {
         "sulk" -> sulk = (v as Double?)
         "wordT" -> wordT = (v as Double?)
         "line" -> line = (v as String?)
+        "marks" -> marks = (v as Obj?)
         else -> super.put(name, v) } }
 
     override fun prop(name: String): Any? = when (name) {
@@ -186,6 +188,7 @@ class SourceStation(def: Obj) : Entity() {
         "sulk" -> sulk
         "wordT" -> wordT
         "line" -> line
+        "marks" -> marks
         else -> none("SourceStation", name)
     }
 }

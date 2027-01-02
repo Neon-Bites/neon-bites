@@ -3,11 +3,15 @@ class_name Shift
 extends RefCounted
 
 static var CRITIC
+static var FACE
+static var VIPS
 static var CHALLENGES
 
 static func setup():
 	pass
-	CRITIC = {"fromLevel": 3.0, "reviews": 5.0}
+	CRITIC = {"fromLevel": 3.0, "chance": 0.6, "reviews": 5.0, "inTime": 0.4}
+	FACE = 92.0
+	VIPS = [{"name": "FOOD CRITIC", "who": "The food critic", "here": "THE FOOD CRITIC IS HERE!"}, {"name": "THE BOSS", "who": "The boss", "here": "THE BOSS IS HERE!"}]
 	var _t1 = func(n = null):
 		return ("Get " + G.s(n) + " five-star comments")
 	var _t2 = func(lv = null):
@@ -52,7 +56,7 @@ static func begin(game = null):
 	var C = G.i(CHALLENGES, fmod(((lv - 1.0) + CONFIG.shopOrder(Save.data.get("shop"))), G.n(CHALLENGES)))
 	var n = (G.c(C.get("need"), [lv]) if G.t(C.get("need")) else 0.0)
 	game.challenge = {"key": C.get("key"), "text": G.c(C.get("text"), [n]), "n": n, "reward": reward(lv), "done": false}
-	game.criticT = ((game.get("time") * (0.35 + (randf() * 0.3))) if (lv >= CRITIC.get("fromLevel")) else 0.0)
+	game.criticT = ((game.get("time") * (0.35 + (randf() * 0.3))) if ((lv >= CRITIC.get("fromLevel")) and (randf() < CRITIC.get("chance"))) else 0.0)
 
 static func kind(game = null):
 	var _t2 = func(c, _p1):
@@ -87,23 +91,68 @@ static func finish(game = null):
 static func arrive(game = null, c = null):
 	if ((not G.t(game.get("criticT"))) or (game.get("time") > game.get("criticT"))):
 		return
+	var _t2 = func(o, _p1):
+		return (o.get("id") == "soda")
+	if G.every(c.get("order"), _t2):
+		return
 	game.criticT = 0.0
-	c.critic = true
-	c.reg = {"name": "???"}
-	c.hearts = 0.0
+	makeVip(c, floor((randf() * G.n(VIPS))))
 	Sfx.play("critic")
-	FX.float_("Someone is taking notes...", (CONFIG.W / 2.0), 330.0, "#ffffff", 25.0, 2.4)
+	FX.float_(c.get("reg").get("here"), (CONFIG.W / 2.0), 318.0, "#ffe14d", 34.0, 2.6)
+	FX.float_("Serve good food, and in time!", (CONFIG.W / 2.0), 352.0, "#ffffff", 22.0, 2.6)
 
-static func verdict(game = null, c = null, stars = null):
-	if (stars >= 4.0):
+static func makeVip(c = null, i = null):
+	c.critic = true
+	c.who = (FACE + i)
+	c.get("look").who = (FACE + i)
+	c.reg = G.i(VIPS, i)
+	c.hearts = 0.0
+
+static func judge(c = null, kind_2 = null, _p1 = null, _p2 = null):
+	var good = ((c.get("food") == null) or (c.get("food") >= 0.0))
+	var quick = (c.get("frac") >= CRITIC.get("inTime"))
+	return {"stars": (5.0 if (G.t(good) and G.t(quick)) else (3.0 if (G.t(good) or G.t(quick)) else 1.5)), "kind": kind_2, "text": ("Perfect!" if (G.t(good) and G.t(quick)) else ("Too late!" if G.t(good) else "Bad food!")), "good": good, "quick": quick}
+
+static func verdict(game = null, c = null, r = null):
+	c.marks = {"good": r.get("good"), "quick": r.get("quick")}
+	c.stay = max(c.get("stay"), 3.2)
+	var all = (r.get("quick") if G.t(r.get("good")) else r.get("good"))
+	if G.t(all):
 		Awards.add("critic")
 		Secrets.clue("FIVESTAR")
-		var gift = (2.0 * reward(game.get("level")))
+		var gift = (3.0 * reward(game.get("level")))
 		Save.data.coins += gift
 		Sfx.play("win")
-		FX.float_(("THE FOOD CRITIC LOVED IT!  +" + G.s(CONFIG.CURRENCY) + G.s(gift)), (CONFIG.W / 2.0), 330.0, "#ffe14d", 29.0, 2.8)
+		FX.float_(G.replace((G.s(c.get("reg").get("name")) + " LOVED IT!  +" + G.s(CONFIG.CURRENCY) + G.s(gift)), "THE ", ""), (CONFIG.W / 2.0), 330.0, "#ffe14d", 29.0, 2.8)
 	else:
-		FX.float_(("THE FOOD CRITIC: \"It was fine.\"" if (stars >= 2.7) else "THE FOOD CRITIC HATED IT!"), (CONFIG.W / 2.0), 330.0, ("#ffffff" if (stars >= 2.7) else "#ff8a7a"), 29.0, 2.8)
+		FX.float_(("GOOD FOOD, BUT TOO LATE!" if G.t(r.get("good")) else ("IN TIME, BUT THE FOOD WAS BAD!" if G.t(r.get("quick")) else "BAD FOOD, AND TOO LATE!")), (CONFIG.W / 2.0), 330.0, ("#ffffff" if (G.t(r.get("good")) or G.t(r.get("quick"))) else "#ff8a7a"), 29.0, 2.8)
+
+static func left(c = null):
+	FX.float_((G.s(("THE CRITIC" if G.eq(c.get("who"), FACE) else "THE BOSS")) + " LEFT WITHOUT FOOD!"), (CONFIG.W / 2.0), 330.0, "#ff8a7a", 29.0, 2.8)
+
+static func drawMarks(ctx = null, c = null, _p1 = null):
+	var x = c.get("x")
+	var M = c.get("marks")
+	var all = (M.get("quick") if G.t(M.get("good")) else M.get("good"))
+	ctx.beginPath()
+	ctx.moveTo((x - 14.0), 206.0)
+	ctx.lineTo(x, 226.0)
+	ctx.lineTo((x + 14.0), 206.0)
+	ctx.fillStyle = "#ffffff"
+	ctx.fill()
+	Art.rr(ctx, (x - 112.0), 92.0, 224.0, 116.0, 20.0)
+	ctx.fillStyle = "#ffffff"
+	ctx.fill()
+	ctx.lineWidth = 5.0
+	ctx.strokeStyle = ("#ffb81e" if G.t(all) else GUI.INK)
+	ctx.stroke()
+	var _t2 = func(y = null, ok = null, text = null):
+		Art.circle(ctx, (x - 86.0), y, 18.0, ("#4cc832" if G.t(ok) else "#f0382e"), GUI.INK, 3.0)
+		GUI.icon(ctx, ("check" if G.t(ok) else "close"), (x - 86.0), y, 11.0)
+		GUI.fit(ctx, text, (x - 62.0), (y + 1.0), 25.0, 164.0, ("#2a8a1a" if G.t(ok) else "#d8281e"), "left")
+	var row = _t2
+	row.call(125.0, M.get("good"), ("GOOD FOOD" if G.t(M.get("good")) else "BAD FOOD"))
+	row.call(175.0, M.get("quick"), ("IN TIME" if G.t(M.get("quick")) else "TOO LATE"))
 
 static func drawNotes(ctx = null, x = null, y = null, t = null):
 	ctx.save()

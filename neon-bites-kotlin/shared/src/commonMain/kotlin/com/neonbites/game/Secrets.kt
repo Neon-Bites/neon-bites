@@ -55,7 +55,7 @@ object Secrets {
         GULLS = 3.0
         DIG = 5.0
         bookPage = 0.0
-        CHEATS = arr(obj("key" to "burn", "name" to "NEVER BURN", "icon" to "pan", "desc" to "Food never gets ruined", "once" to false), obj("key" to "cook", "name" to "INSTANT COOK", "icon" to "bolt", "desc" to "Everything is ready in a blink", "once" to false), obj("key" to "calm", "name" to "ENDLESS PATIENCE", "icon" to "heart", "desc" to "Customers wait forever", "once" to false), obj("key" to "money", "name" to "10x MONEY", "icon" to "trophy", "desc" to "Every order pays ten times as much", "once" to false), obj("key" to "fever", "name" to "ALWAYS FEVER", "icon" to "flame", "desc" to "Double tips all shift long", "once" to false), obj("key" to "time", "name" to "+60 SECONDS", "icon" to "clock", "desc" to "Every shift lasts a minute longer", "once" to false), obj("key" to "polite", "name" to "NO RUDE GUESTS", "icon" to "happy", "desc" to "Everybody pays", "once" to false), obj("key" to "shells", "name" to "+10,000 SHELLS", "icon" to "coin", "desc" to "As often as you like", "once" to true), obj("key" to "shops", "name" to "ALL RESTAURANTS", "icon" to "map", "desc" to "The whole town is yours", "once" to true), obj("key" to "upgrades", "name" to "MAX UPGRADES", "icon" to "upgrade", "desc" to "For the restaurant you are in", "once" to true), obj("key" to "stars", "name" to "5 STAR NAME", "icon" to "star", "desc" to "For the restaurant you are in", "once" to true), obj("key" to "boosts", "name" to "FULL BOOSTS", "icon" to "gift", "desc" to "9 of every boost", "once" to true), obj("key" to "server", "name" to "AUTO SERVER", "icon" to "main", "desc" to "Dresses and serves, super fast", "once" to false), obj("key" to "combo", "name" to "ENDLESS COMBO", "icon" to "bolt", "desc" to "Your combo never runs out", "once" to false), obj("key" to "tips", "name" to "TRIPLE TIPS", "icon" to "coin", "desc" to "Tips are three times bigger", "once" to false), obj("key" to "self", "name" to "SELF COOKING", "icon" to "pan", "desc" to "Food flips and stirs itself", "once" to false), obj("key" to "warm", "name" to "MAGIC WARMER", "icon" to "flame", "desc" to "Food in it never goes off", "once" to false), obj("key" to "nogull", "name" to "NO SEAGULLS", "icon" to "trash", "desc" to "Your food is safe from birds", "once" to false), obj("key" to "crowd", "name" to "BUSY BEACH", "icon" to "happy", "desc" to "The queue is always full", "once" to false), obj("key" to "small", "name" to "SMALL ORDERS", "icon" to "plate", "desc" to "Everyone wants just one thing", "once" to false), obj("key" to "night", "name" to "NEON ALL DAY", "icon" to "star", "desc" to "Neon Rush lasts the whole shift", "once" to false), obj("key" to "reviews", "name" to "HAPPY REVIEWS", "icon" to "heart", "desc" to "Served customers give 5 stars", "once" to false), obj("key" to "dance", "name" to "DANCE PARTY", "icon" to "music", "desc" to "Customers cannot stand still", "once" to false), obj("key" to "friends", "name" to "BEST FRIENDS", "icon" to "gift", "desc" to "With all regulars of this place", "once" to true), obj("key" to "levels", "name" to "+5 LEVELS", "icon" to "levels", "desc" to "For the restaurant you are in", "once" to true))
+        CHEATS = arr(obj("key" to "burn", "name" to "NEVER BURN", "icon" to "pan", "desc" to "Food never gets ruined", "once" to false), obj("key" to "cook", "name" to "INSTANT COOK", "icon" to "bolt", "desc" to "Everything is ready in a blink", "once" to false), obj("key" to "calm", "name" to "ENDLESS PATIENCE", "icon" to "heart", "desc" to "Customers wait forever", "once" to false), obj("key" to "money", "name" to "10x MONEY", "icon" to "trophy", "desc" to "Every order pays ten times as much", "once" to false), obj("key" to "fever", "name" to "ALWAYS FEVER", "icon" to "flame", "desc" to "Double tips all shift long", "once" to false), obj("key" to "time", "name" to "+60 SECONDS", "icon" to "clock", "desc" to "Every shift lasts a minute longer", "once" to false), obj("key" to "polite", "name" to "NO RUDE GUESTS", "icon" to "happy", "desc" to "Everybody pays", "once" to false), obj("key" to "shells", "name" to "+10,000 SHELLS", "icon" to "coin", "desc" to "As often as you like", "once" to true), obj("key" to "shops", "name" to "ALL RESTAURANTS", "icon" to "map", "desc" to "The whole town is yours", "once" to true), obj("key" to "upgrades", "name" to "MAX UPGRADES", "icon" to "upgrade", "desc" to "For the restaurant you are in", "once" to true), obj("key" to "stars", "name" to "5 STAR NAME", "icon" to "star", "desc" to "For the restaurant you are in", "once" to true), obj("key" to "boosts", "name" to "FULL BOOSTS", "icon" to "gift", "desc" to "9 of every boost", "once" to true), obj("key" to "server", "name" to "AUTO SERVER", "icon" to "main", "desc" to "Dresses and serves, super fast", "once" to false), obj("key" to "chef", "name" to "AUTO COOK", "icon" to "pan", "desc" to "Cooks every order, super fast", "once" to false), obj("key" to "combo", "name" to "ENDLESS COMBO", "icon" to "bolt", "desc" to "Your combo never runs out", "once" to false), obj("key" to "tips", "name" to "TRIPLE TIPS", "icon" to "coin", "desc" to "Tips are three times bigger", "once" to false), obj("key" to "self", "name" to "SELF COOKING", "icon" to "pan", "desc" to "Food flips and stirs itself", "once" to false), obj("key" to "warm", "name" to "MAGIC WARMER", "icon" to "flame", "desc" to "Food in it never goes off", "once" to false), obj("key" to "nogull", "name" to "NO SEAGULLS", "icon" to "trash", "desc" to "Your food is safe from birds", "once" to false), obj("key" to "crowd", "name" to "BUSY BEACH", "icon" to "happy", "desc" to "The queue is always full", "once" to false), obj("key" to "small", "name" to "SMALL ORDERS", "icon" to "plate", "desc" to "Everyone wants just one thing", "once" to false), obj("key" to "night", "name" to "NEON ALL DAY", "icon" to "star", "desc" to "Neon Rush lasts the whole shift", "once" to false), obj("key" to "reviews", "name" to "HAPPY REVIEWS", "icon" to "heart", "desc" to "Served customers give 5 stars", "once" to false), obj("key" to "dance", "name" to "DANCE PARTY", "icon" to "music", "desc" to "Customers cannot stand still", "once" to false), obj("key" to "friends", "name" to "BEST FRIENDS", "icon" to "gift", "desc" to "With all regulars of this place", "once" to true), obj("key" to "levels", "name" to "+5 LEVELS", "icon" to "levels", "desc" to "For the restaurant you are in", "once" to true))
         said = ""
         page = 0.0
         KEYS = arr("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
@@ -275,7 +275,7 @@ object Secrets {
             val s = (_s as Entity)
             (s.def!!.s("kind") == "trash")
         } as Entity?)!!.def
-        if ((((((num(x) > num(T!!["x"])) && (num(x) < (num(T!!["x"]) + num(T!!["w"])))) && (num(y) > num((T!!["y"] as Double?)))) && (num(y) < (num((T!!["y"] as Double?)) + num((T!!["h"] as Double?))))) && Secrets.hidden("RECYCLE"))) {
+        if ((((((num(x) > num(T!!["x"])) && (num(x) < num(plus(T!!["x"], T!!["w"])))) && (num(y) > num((T!!["y"] as Double?)))) && (num(y) < (num((T!!["y"] as Double?)) + num((T!!["h"] as Double?))))) && Secrets.hidden("RECYCLE"))) {
             game.trashFly((num(T!!["x"]) + (num(T!!["w"]) / 2.0)), (num((T!!["y"] as Double?)) + 40.0))
             Secrets.dig("RECYCLE")
             return true
@@ -349,10 +349,10 @@ object Secrets {
             ctx.strokeStyle = "rgba(255,255,255,.8)"
             ctx.stroke()
             ctx.restore()
-            for (_t237 in arr(arr(25.0, 0.9), arr(36.0, 0.5))) {
-                val _t238 = (_t237 as Arr)
-                val r: Double = _t238.d(0)
-                val a: Double = _t238.d(1)
+            for (_t253 in arr(arr(25.0, 0.9), arr(36.0, 0.5))) {
+                val _t254 = (_t253 as Arr)
+                val r: Double = _t254.d(0)
+                val a: Double = _t254.d(1)
                 ctx.beginPath()
                 ctx.ellipse(0.0, 14.0, r, 5.0, 0.0, 0.1, (PI - 0.1))
                 ctx.lineWidth = 3.0
@@ -434,9 +434,9 @@ object Secrets {
             Secrets.codes().forEach { _s, _i ->
                 val s = (_s as Obj)
                 val i = num(_i)
-                val _t239 = Secrets.bookSpot(i)
-                val x: Double = _t239.d(0)
-                val y: Double = _t239.d(1)
+                val _t255 = Secrets.bookSpot(i)
+                val x: Double = _t255.d(0)
+                val y: Double = _t255.d(1)
                 if ((Secrets.noted(s.s("id")) && !(Secrets.has(s.s("id"))))) {
                     UI.btn((x + 344.0), (y + 15.0), 80.0, 38.0, "USE", { Secrets.use(s.s("id")) }, "#39ff88", obj("size" to 20.0, "pulse" to true))
                 }
@@ -458,9 +458,9 @@ object Secrets {
         Secrets.codes().forEach { _s, _i ->
             val s = (_s as Obj)
             val i = num(_i)
-            val _t240 = Secrets.bookSpot(i)
-            val x: Double = _t240.d(0)
-            val y: Double = _t240.d(1)
+            val _t256 = Secrets.bookSpot(i)
+            val x: Double = _t256.d(0)
+            val y: Double = _t256.d(1)
             val used: Boolean = Secrets.has(s.s("id"))
             val got: Boolean = (used || Secrets.noted(s.s("id")))
             val ready: Boolean = (got && !used)
@@ -496,11 +496,11 @@ object Secrets {
             }
         }
         if ((key == "upgrades")) {
-            return CONFIG.shopUpgrades().every { _t241, _ ->
-                val _t242 = (_t241 as Arr)
-                val k: String? = (_t242[0] as String?)
-                val u: Obj = _t242.o(1)
-                (Save.upg(k) >= u.a("costs").len)
+            return CONFIG.shopUpgrades().every { _t257, _ ->
+                val _t258 = (_t257 as Arr)
+                val k: String? = (_t258[0] as String?)
+                val u: Obj = _t258.o(1)
+                ((Save.upg(k) >= u.a("costs").len) || (truthy((u["not"] as String?)) && !(truthy(Save.upg(k)))))
             }
         }
         if ((key == "stars")) {
@@ -540,11 +540,11 @@ object Secrets {
                 }
             }
             if ((c.s("key") == "upgrades")) {
-                for (_t243 in CONFIG.shopUpgrades()) {
-                    val _t244 = (_t243 as Arr)
-                    val k: String? = (_t244[0] as String?)
-                    val u: Obj = _t244.o(1)
-                    if ((Save.upg(k) < u.a("costs").len)) {
+                for (_t259 in CONFIG.shopUpgrades()) {
+                    val _t260 = (_t259 as Arr)
+                    val k: String? = (_t260[0] as String?)
+                    val u: Obj = _t260.o(1)
+                    if ((!(truthy((u["not"] as String?))) || truthy(Save.upg(k)))) {
                         Save.setUpg(k, u.a("costs").len)
                     }
                 }
@@ -577,11 +577,11 @@ object Secrets {
     }
 
     fun spotOf(i: Double): Arr {
-        return (if (truthy(Secrets.page)) arr((42.0 + ((i % 3.0) * 296.0)), (76.0 + (floor((i / 3.0)) * 89.0))) else arr((42.0 + ((if ((i == 12.0)) 1.0 else (i % 3.0)) * 296.0)), (73.0 + (floor((i / 3.0)) * 71.0))))
+        return (if (truthy(Secrets.page)) arr((42.0 + ((i % 3.0) * 296.0)), (76.0 + (floor((i / 3.0)) * 89.0))) else arr((if ((i > 11.0)) (190.0 + ((i - 12.0) * 296.0)) else (42.0 + ((i % 3.0) * 296.0))), (73.0 + (floor((i / 3.0)) * 71.0))))
     }
 
     fun shown(): Arr {
-        return (if (truthy(Secrets.page)) Secrets.CHEATS.slice(13.0) else Secrets.CHEATS.slice(0.0, 13.0))
+        return (if (truthy(Secrets.page)) Secrets.CHEATS.slice(14.0) else Secrets.CHEATS.slice(0.0, 14.0))
     }
 
     fun anyOn(): Boolean {
@@ -602,9 +602,9 @@ object Secrets {
         Secrets.shown().forEach { _c, _i ->
             val c = (_c as Obj)
             val i = num(_i)
-            val _t245 = Secrets.spotOf(i)
-            val x: Double = _t245.d(0)
-            val y: Double = _t245.d(1)
+            val _t261 = Secrets.spotOf(i)
+            val x: Double = _t261.d(0)
+            val y: Double = _t261.d(1)
             val on: Boolean = (!c.b("once") && Secrets.on(c.s("key")))
             val spent: Boolean = (c.b("once") && Secrets.spent(c.s("key")))
             UI.btn((x + 194.0), (y + (if (truthy(Secrets.page)) 38.0 else 28.0)), 82.0, (if (truthy(Secrets.page)) 36.0 else 33.0), (if (c.b("once")) (if (spent) "DONE" else "GET") else (if (on) "ON" else "OFF")), { Secrets.cheat(c) }, (if (c.b("once")) "#ffe14d" else (if (on) "#39ff88" else "#ffffff")), obj("size" to 19.0, "disabled" to spent))
@@ -626,9 +626,9 @@ object Secrets {
         Secrets.shown().forEach { _c, _i ->
             val c = (_c as Obj)
             val i = num(_i)
-            val _t246 = Secrets.spotOf(i)
-            val x: Double = _t246.d(0)
-            val y: Double = _t246.d(1)
+            val _t262 = Secrets.spotOf(i)
+            val x: Double = _t262.d(0)
+            val y: Double = _t262.d(1)
             GUI.card(ctx, x, y, 286.0, (if (truthy(Secrets.page)) 82.0 else 66.0), (!c.b("once") && Secrets.on(c.s("key"))))
             UI.badge(ctx, (x + 36.0), (y + (if (truthy(Secrets.page)) 41.0 else 33.0)), c.s("icon"))
             GUI.fit(ctx, Secrets.cheatName(c), (x + 72.0), (y + (if (truthy(Secrets.page)) 20.0 else 15.0)), 18.0, 204.0, "#8a2ac8", "left")

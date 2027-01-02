@@ -94,20 +94,20 @@ object App {
     fun loadStep(dt: Double) {
         val L: Obj? = App.loading
         L!!["t"] = L!!.d("t") + dt
-        val i: Double = L!!.a("steps").findIndex { _t394, _ ->
-            val _t395 = (_t394 as Arr)
-            val t: Double = _t395.d(0)
+        val i: Double = L!!.a("steps").findIndex { _t410, _ ->
+            val _t411 = (_t410 as Arr)
+            val t: Double = _t411.d(0)
             (t > L!!.d("t"))
         }
         val ready: Boolean = ((Sprites.Art_loaded(null) >= 1.0) || (L!!.d("t") > 12.0))
         var k: Double = (if ((i < 0.0)) 1.0 else 0.0)
         if ((i > 0.0)) {
-            val _t396 = (L!!.a("steps")[(i - 1.0)] as Arr?)!!
-            val t0: Double = _t396.d(0)
-            val v0: Double? = (_t396[1] as Double?)
-            val _t397 = (L!!.a("steps")[i] as Arr?)!!
-            val t1: Double = _t397.d(0)
-            val v1: Double? = (_t397[1] as Double?)
+            val _t412 = (L!!.a("steps")[(i - 1.0)] as Arr?)!!
+            val t0: Double = _t412.d(0)
+            val v0: Double? = (_t412[1] as Double?)
+            val _t413 = (L!!.a("steps")[i] as Arr?)!!
+            val t1: Double = _t413.d(0)
+            val v1: Double? = (_t413[1] as Double?)
             k = (num(v0) + (((num(v1) - num(v0)) * (L!!.d("t") - t0)) / maxOf(0.001, (t1 - t0))))
         }
         L!!["shown"] = maxOf(L!!.d("shown"), (if (ready) k else minOf(k, 0.97)))
@@ -191,7 +191,7 @@ object App {
         val g: Game? = App.game
         val stars: Double = CONFIG.starsFor(g!!.earned, g!!.target)
         if ((stars > 0.0)) {
-            Save.data.o("stars")[str(g!!.level)] = maxOf((Save.data.o("stars")[str(g!!.level)] as Double?).let { _t398 -> if (truthy(_t398)) num(_t398) else 0.0 }, stars)
+            Save.data.o("stars")[str(g!!.level)] = maxOf((Save.data.o("stars")[str(g!!.level)] as Double?).let { _t414 -> if (truthy(_t414)) num(_t414) else 0.0 }, stars)
             Save.data["unlocked"] = maxOf(Save.data.d("unlocked"), (g!!.level + 1.0))
             Sfx.play("win", null)
         } else {
@@ -202,7 +202,7 @@ object App {
         Awards.finish(g)
         Missions.finish(g)
         if (truthy(g!!.ratings.len)) {
-            Save.data["bestRating"] = maxOf((Save.data["bestRating"] as Double?).let { _t399 -> if (truthy(_t399)) num(_t399) else 0.0 }, g!!.rating)
+            Save.data["bestRating"] = maxOf((Save.data["bestRating"] as Double?).let { _t415 -> if (truthy(_t415)) num(_t415) else 0.0 }, g!!.rating)
         }
         Save.write()
         App.go("results")
@@ -302,14 +302,14 @@ object App {
             val b: Obj? = UI.hit(x, y)
             if (((b != null) && ((b!!["arrow"] as Arr?) != null))) {
                 if (!((b!!["disabled"] as Boolean?) == true)) {
-                    (b!!["arrow"] as Arr?)!!.let { _t400 -> App.arrow(_t400.d(0), _t400.d(1)) }
+                    (b!!["arrow"] as Arr?)!!.let { _t416 -> App.arrow(_t416.d(0), _t416.d(1)) }
                 }
-                (b!!["arrow"] as Arr?)!!.let { _t401 -> Secrets.move(_t401.d(0), _t401.d(1)) }
+                (b!!["arrow"] as Arr?)!!.let { _t417 -> Secrets.move(_t417.d(0), _t417.d(1)) }
                 return
             }
             if (UI.buttons.some { _q, _ ->
                 val q = (_q as Obj)
-                (((((((q["disabled"] as Boolean?) == true) && truthy((q["icon"] as String?))) && (x >= num(q["x"]))) && (x <= (num(q["x"]) + num(q["w"])))) && (y >= num((q["y"] as Double?)))) && (y <= (num((q["y"] as Double?)) + num((q["h"] as Double?)))))
+                (((((((q["disabled"] as Boolean?) == true) && truthy((q["icon"] as String?))) && (x >= num(q["x"]))) && (x <= num(plus(q["x"], q["w"])))) && (y >= num((q["y"] as Double?)))) && (y <= (num((q["y"] as Double?)) + num((q["h"] as Double?)))))
             }) {
                 return
             }

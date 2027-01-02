@@ -22,14 +22,15 @@ class CookStation(def: Obj) : Entity() {
     override var sulk: Double? = null
     override var wordT: Double? = null
     override var line: String? = null
+    override var marks: Obj? = null
 
     init {
         this.def = def
-        this.slots = (def["slots"] as Arr?)!!.map { _t433, _ ->
-            val _t434 = (_t433 as Arr)
-            val x: Double = _t434.d(0)
-            val y: Double = _t434.d(1)
-            val flavor: String? = (_t434[2] as String?)
+        this.slots = (def["slots"] as Arr?)!!.map { _t449, _ ->
+            val _t450 = (_t449 as Arr)
+            val x: Double = _t450.d(0)
+            val y: Double = _t450.d(1)
+            val flavor: String? = (_t450[2] as String?)
             CookSlot(this, x, y, flavor)
         }
     }
@@ -106,6 +107,7 @@ class CookStation(def: Obj) : Entity() {
         "sulk" -> sulk = (v as Double?)
         "wordT" -> wordT = (v as Double?)
         "line" -> line = (v as String?)
+        "marks" -> marks = (v as Obj?)
         else -> super.put(name, v) } }
 
     override fun prop(name: String): Any? = when (name) {
@@ -124,6 +126,7 @@ class CookStation(def: Obj) : Entity() {
         "sulk" -> sulk
         "wordT" -> wordT
         "line" -> line
+        "marks" -> marks
         else -> none("CookStation", name)
     }
 }

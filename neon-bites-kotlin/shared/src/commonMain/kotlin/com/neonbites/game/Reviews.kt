@@ -38,7 +38,7 @@ object Reviews {
     }
 
     fun rep(id: String?): Double {
-        return ((((Save.data["rep"] as Obj?) ?: obj())[str((if (truthy(id)) id else (Save.data["shop"] as String?)))] as Double?)).let { _t216 -> if (truthy(_t216)) num(_t216) else Reviews.START }
+        return ((((Save.data["rep"] as Obj?) ?: obj())[str((if (truthy(id)) id else (Save.data["shop"] as String?)))] as Double?)).let { _t230 -> if (truthy(_t230)) num(_t230) else Reviews.START }
     }
 
     fun tier(id: String?): Obj? {
@@ -53,7 +53,7 @@ object Reviews {
         if (same(id, "soda")) {
             return (null as Double?)
         }
-        val age: Double = (spec!!["age"] as Double?).let { _t218 -> if (truthy(_t218)) num(_t218) else 0.0 }
+        val age: Double = (spec!!["age"] as Double?).let { _t232 -> if (truthy(_t232)) num(_t232) else 0.0 }
         return (if ((age >= Reviews.COLD)) -1.5 else (if (((spec!!["again"] as Boolean?) == true)) -0.8 else (if ((((spec!!["kept"] as Boolean?) == true) || (age > Reviews.FRESH))) 0.0 else 0.5)))
     }
 
@@ -80,12 +80,12 @@ object Reviews {
     }
 
     fun add(game: Game, c: Entity?, r: Obj) {
-        val text: String? = Talk.fit(c, Reviews.line(r.s("kind")))
+        val text: String? = (r["text"] as String?).let { _t234 -> if (truthy(_t234)) _t234 else Talk.fit(c, Reviews.line(r.s("kind"))) }
         val was: Obj? = Reviews.tier(null)
-        val n: Double = (if ((c!!.critic == true)) Shift.CRITIC.d("reviews") else ((c!!.reg)!!["review"] as Double?).let { _t222 -> if (truthy(_t222)) num(_t222) else 1.0 })
+        val n: Double = (if ((c!!.critic == true)) Shift.CRITIC.d("reviews") else ((c!!.reg)!!["review"] as Double?).let { _t238 -> if (truthy(_t238)) num(_t238) else 1.0 })
         c!!.says = obj("text" to text, "stars" to r.d("stars"))
         c!!.stay = Reviews.STAY
-        game.reviews.push(obj("name" to (if ((c!!.critic == true)) "the critic" else (c!!.reg)!!.s("name")), "text" to text, "stars" to r.d("stars"), "kind" to r.s("kind")))
+        game.reviews.push(obj("name" to (if ((c!!.critic == true)) (c!!.reg)!!["who"] else (c!!.reg)!!.s("name")), "text" to text, "stars" to r.d("stars"), "kind" to r.s("kind")))
         val rep: Obj? = run { Save.data["rep"] = ((Save.data["rep"] as Obj?) ?: obj()); (Save.data["rep"] as Obj?) }
         val id: String? = (Save.data["shop"] as String?)
         for (_i in 0 until upTo(n)) {
@@ -93,12 +93,14 @@ object Reviews {
             game.ratings.push(r.d("stars"))
             rep!![str(id)] = (Reviews.rep(id) + ((r.d("stars") - Reviews.rep(id)) * Reviews.PULL))
         }
-        Reviews.keep(id, obj("w" to c!!.who, "n" to (if ((c!!.critic == true)) "The food critic" else (c!!.reg)!!.s("name")), "t" to text, "s" to r.d("stars"), "k" to r.s("kind")))
+        Reviews.keep(id, obj("w" to c!!.who, "n" to (if ((c!!.critic == true)) (c!!.reg)!!["who"] else (c!!.reg)!!.s("name")), "t" to text, "s" to r.d("stars"), "k" to r.s("kind")))
         if ((r.d("stars") >= 4.5)) {
             Awards.add("five")
         }
-        if ((c!!.critic == true)) {
-            Shift.verdict(game, c, r.d("stars"))
+        if (((c!!.critic == true) && truthy((r["text"] as String?)))) {
+            Shift.verdict(game, c, r)
+        } else if ((c!!.critic == true)) {
+            Shift.left(c)
         }
         val now: Obj? = Reviews.tier(null)
         if (((now != was) && !(game.told.has(now!!.s("name"))))) {
@@ -207,9 +209,9 @@ object Reviews {
     }
 
     fun helps(a: Obj): String? {
-        val u: Arr? = (CONFIG.shopUpgrades().find { _t225, _ ->
-            val _t226 = (_t225 as Arr)
-            val k: String? = (_t226[0] as String?)
+        val u: Arr? = (CONFIG.shopUpgrades().find { _t241, _ ->
+            val _t242 = (_t241 as Arr)
+            val k: String? = (_t242[0] as String?)
             (k == a.s("upg"))
         } as Arr?)
         return (if (((u != null) && (Save.upg(a.s("upg")) < u!!.o(1).a("costs").len))) (u!!.o(1)["name"] as String?) else "")
@@ -272,10 +274,10 @@ object Reviews {
                 val q = (_q as Obj)
                 (q.d("s") < 2.7)
             }.len
-            arr(arr("happy", good), arr("", ((list.len - good) - bad)), arr("sad", bad)).forEach { _t227, _k ->
-                val _t228 = (_t227 as Arr)
-                val icon: String = _t228.s(0)
-                val n: Double = _t228.d(1)
+            arr(arr("happy", good), arr("", ((list.len - good) - bad)), arr("sad", bad)).forEach { _t243, _k ->
+                val _t244 = (_t243 as Arr)
+                val icon: String = _t244.s(0)
+                val n: Double = _t244.d(1)
                 val k = num(_k)
                 if (truthy(icon)) {
                     GUI.icon(ctx, icon, (162.0 + (k * 56.0)), 167.0, 10.0, null)
@@ -365,7 +367,7 @@ object Reviews {
         ctx.lineWidth = 2.5
         ctx.strokeStyle = Reviews.color(q.d("s"))
         ctx.stroke()
-        GUI.fit(ctx, q.s("n"), (x + 70.0), (y + 19.0), 17.0, 210.0, "#d8560e", "left")
+        GUI.fit(ctx, q["n"], (x + 70.0), (y + 19.0), 17.0, 210.0, "#d8560e", "left")
         Reviews.stars(ctx, (x + 372.0), (y + 18.0), floor(q.d("s") + 0.5), 9.0, 22.0)
         GUI.fit(ctx, "\"${str((q["t"] as String?))}\"", (x + 70.0), (y + 43.0), 16.0, 352.0, TX, "left", 0.0, 600.0)
     }

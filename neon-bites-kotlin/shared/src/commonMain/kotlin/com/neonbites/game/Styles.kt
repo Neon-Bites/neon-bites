@@ -22,7 +22,7 @@ object Styles {
     }
 
     fun worn(piece: String): String {
-        return ((((((Save.data["worn"] as Obj?) ?: obj())[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[piece] as String?)).let { _t236 -> if (truthy(_t236)) _t236!! else "" }
+        return ((((((Save.data["worn"] as Obj?) ?: obj())[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[piece] as String?)).let { _t252 -> if (truthy(_t252)) _t252!! else "" }
     }
 
     fun has(piece: String, look: String): Boolean {

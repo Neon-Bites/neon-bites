@@ -24,6 +24,7 @@ var flinch
 var gone_
 var done
 var critic
+var marks
 var width
 var height
 var active
@@ -39,6 +40,7 @@ var def
 var flavor
 var r
 var lid
+var byChef
 var grab
 var held
 var flipped
@@ -64,6 +66,7 @@ func _init(station = null, x = null, y = null, flavor = null):
 func clear():
 	self.state = "empty"
 	self.t = 0.0
+	self.byChef = false
 	self.grab = false
 	self.held = 0.0
 	self.flipped = false
@@ -77,7 +80,7 @@ func clear():
 
 var cookTime:
 	get:
-		return (0.25 if G.t(Secrets.on("cook")) else (self.def.get("cookTime") * G.i(CONFIG.UPGRADES.get("speed").get("mult"), Save.upg("speed"))))
+		return (0.25 if G.t(Secrets.on("cook")) else (((0.3 if G.t(Secrets.on("chef")) else 1.0) * self.def.get("cookTime")) * G.i(CONFIG.UPGRADES.get("speed").get("mult"), Save.upg("speed"))))
 
 var progress:
 	get:
@@ -91,8 +94,10 @@ var warn:
 	get:
 		return (((self.state == "done") and (not G.eq(self.def.get("burnTime"), INF))) and (self.held > (self.burnTime * 0.55)))
 
-func start(_p1 = null):
+func start(chef = null):
+	if chef == null: chef = false
 	self.clear()
+	self.byChef = chef
 	self.state = "cooking"
 	Sfx.play(("pour" if ((self.def.get("id") == "drinks") or G.t(self.def.get("wet"))) else ("place" if G.t(self.def.get("smoke")) else ("squish" if (self.def.get("produces") == "icecream") else "sizzle"))))
 

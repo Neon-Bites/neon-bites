@@ -41,6 +41,7 @@ class Game(level: Double) : Entity() {
     lateinit var hands: Arr
     lateinit var trips: Arr
     var serverT: Double? = null
+    var chefT: Double? = null
     var crumbs: Double = 0.0
     var served: Double = 0.0
     var lost: Double = 0.0
@@ -95,6 +96,7 @@ class Game(level: Double) : Entity() {
         this.hands = arr()
         this.trips = arr()
         this.serverT = 0.0
+        this.chefT = 0.0
         this.crumbs = 0.0
         this.served = 0.0
         this.lost = 0.0
@@ -126,9 +128,9 @@ class Game(level: Double) : Entity() {
         this.night = 0.0
         this.gull = (null as Gull?)
         this.stolen = 0.0
-        val _t449 = CONFIG.GULL.a("first")
-        val ga: Double = _t449.d(0)
-        val gb: Double = _t449.d(1)
+        val _t465 = CONFIG.GULL.a("first")
+        val ga: Double = _t465.d(0)
+        val gb: Double = _t465.d(1)
         this.gullT = (ga + (random() * (gb - ga)))
         this.slotX = (CONFIG.CUSTOMER_X[str(this.diff.d("customers"))] as Arr?)
         FX.reset()
@@ -184,6 +186,7 @@ class Game(level: Double) : Entity() {
         this.warmer.update(dt, this)
         this.tickHands(dt)
         this.tickServer(dt)
+        this.tickChef(dt)
         if ((this.introT > 0.0)) {
             this.introT -= dt
             return
@@ -239,9 +242,9 @@ class Game(level: Double) : Entity() {
             } else {
                 this.gull = Gull(p!!)
                 Sfx.play("gull", null)
-                val _t450 = CONFIG.GULL.a("every")
-                val a: Double = _t450.d(0)
-                val b: Double = _t450.d(1)
+                val _t466 = CONFIG.GULL.a("every")
+                val a: Double = _t466.d(0)
+                val b: Double = _t466.d(1)
                 this.gullT = ((a + (random() * (b - a))) * (if (party) 0.15 else 1.0))
             }
         }
@@ -270,9 +273,9 @@ class Game(level: Double) : Entity() {
                 Sfx.play("door", (0.94 + (random() * 0.12)))
                 Shift.arrive(this, (this.customers[(this.customers.len - 1.0)] as Customer?))
                 Talk.arrive(this, (this.customers[(this.customers.len - 1.0)] as Customer?))
-                val _t451 = CONFIG.SPAWN_DELAY
-                val a: Double = _t451.d(0)
-                val b: Double = _t451.d(1)
+                val _t467 = CONFIG.SPAWN_DELAY
+                val a: Double = _t467.d(0)
+                val b: Double = _t467.d(1)
                 this.spawnT = (((a + (random() * (b - a))) * Reviews.tier(null)!!.d("spawn")) * (if (Secrets.on("crowd")) 0.2 else 1.0))
             }
         }
@@ -331,7 +334,7 @@ class Game(level: Double) : Entity() {
         for (_o in this.hands) {
             val o = (_o as Obj?)
             if (same(o!!["id"], id)) {
-                o!!["back"] = (o!!.d("back")).let { _t452 -> if (truthy(_t452)) _t452 else 0.01 }
+                o!!["back"] = (o!!.d("back")).let { _t468 -> if (truthy(_t468)) _t468 else 0.01 }
             }
         }
         for (_o in this.hands) {
@@ -361,7 +364,7 @@ class Game(level: Double) : Entity() {
         for (_s in this.stations) {
             val s = (_s as Entity)
             val d: Obj? = s.def
-            if (((((!(s.active == true) && (num(x) > num(d!!["x"]))) && (num(x) < (num(d!!["x"]) + num(d!!["w"])))) && (num(y) > num((d!!["y"] as Double?)))) && (num(y) < (num((d!!["y"] as Double?)) + num((d!!["h"] as Double?)))))) {
+            if (((((!(s.active == true) && (num(x) > num(d!!["x"]))) && (num(x) < num(plus(d!!["x"], d!!["w"])))) && (num(y) > num((d!!["y"] as Double?)))) && (num(y) < (num((d!!["y"] as Double?)) + num((d!!["h"] as Double?)))))) {
                 this.nope(s)
                 return null
             }
@@ -511,16 +514,16 @@ class Game(level: Double) : Entity() {
         var near: Double = 1000000000.0
         for (_q in this.targets(h)) {
             val q = (_q as Obj)
-            val _t453 = q.a("r")
-            val a: Any? = _t453[0]
-            val b: Double? = (_t453[1] as Double?)
-            val w: Any? = _t453[2]
-            val k: Double? = (_t453[3] as Double?)
+            val _t469 = q.a("r")
+            val a: Any? = _t469[0]
+            val b: Double? = (_t469[1] as Double?)
+            val w: Any? = _t469[2]
+            val k: Double? = (_t469[3] as Double?)
             val m: Double = 16.0
-            if (((((num(x) < (num(a) - m)) || (num(x) > ((num(a) + num(w)) + m))) || (num(y) < (num(b) - m))) || (num(y) > ((num(b) + num(k)) + m)))) {
+            if (((((num(x) < (num(a) - m)) || (num(x) > num(plus(plus(a, w), m)))) || (num(y) < (num(b) - m))) || (num(y) > ((num(b) + num(k)) + m)))) {
                 continue
             }
-            val d: Double = (hypot(((num(x) - num(a)) - (num(w) / 2.0)), ((num(y) - num(b)) - (num(k) / 2.0))) / (num(w) + num(k)))
+            val d: Double = (hypot(((num(x) - num(a)) - (num(w) / 2.0)), ((num(y) - num(b)) - (num(k) / 2.0))) / num(plus(w, k)))
             if ((d < near)) {
                 near = d
                 best = q
@@ -606,13 +609,13 @@ class Game(level: Double) : Entity() {
         }
         if ((same(h["item"], "soda") && (c!!.order)!!.some { _o, _ ->
             val o = (_o as Obj)
-            (!o.b("done") && ((o["id"] as String?) == "soda"))
+            (!((o["done"] as Boolean?) == true) && same(o["id"], "soda"))
         })) {
             return "WRONG DRINK!"
         }
         return (if ((c!!.order)!!.some { _o, _ ->
             val o = (_o as Obj)
-            ((!o.b("done") && same((o["id"] as String?), h["item"])) && ((o["tops"] as Arr?) != null))
+            ((!((o["done"] as Boolean?) == true) && same(o["id"], h["item"])) && ((o["tops"] as Arr?) != null))
         }) "CHECK THE TOPPINGS!" else "NOT MY ORDER!")
     }
 
@@ -663,7 +666,7 @@ class Game(level: Double) : Entity() {
             val h = (_h as Obj?)
             if (truthy(h!!.d("back"))) {
                 h!!["back"] = h!!.d("back") + (dt * 6.0)
-            } else if ((((((h!!.s("from") != "bin") && (num(h!!["x"]) > num((T!!.def)!!["x"]))) && (num(h!!["x"]) < (num((T!!.def)!!["x"]) + num((T!!.def)!!["w"])))) && (num((h!!["y"] as Double?)) > num(((T!!.def)!!["y"] as Double?)))) && (num((h!!["y"] as Double?)) < (num(((T!!.def)!!["y"] as Double?)) + num(((T!!.def)!!["h"] as Double?)))))) {
+            } else if ((((((h!!.s("from") != "bin") && (num(h!!["x"]) > num((T!!.def)!!["x"]))) && (num(h!!["x"]) < num(plus((T!!.def)!!["x"], (T!!.def)!!["w"])))) && (num((h!!["y"] as Double?)) > num(((T!!.def)!!["y"] as Double?)))) && (num((h!!["y"] as Double?)) < (num(((T!!.def)!!["y"] as Double?)) + num(((T!!.def)!!["h"] as Double?)))))) {
                 T!!.lid = 1.0
             }
             if ((((h!!.d("back") >= 1.0) && !this.gone(h)) && (h!!.s("from") != "bin"))) {
@@ -687,6 +690,108 @@ class Game(level: Double) : Entity() {
         this.trips = arr()
     }
 
+    fun tickChef(dt: Double) {
+        val fast: Boolean = Secrets.on("chef")
+        val lvl: Double = Save.upg("chef")
+        if ((((Save.locked || this.over) || (this.introT > 0.0)) || (!fast && !truthy(lvl)))) {
+            return
+        }
+        val every: Double? = (if (fast) 0.1 else ((CONFIG.UPGRADES.o("chef")["every"] as Arr?)!![lvl] as Double?))
+        this.chefT = (minOf(num(this.chefT), num(every)) - dt)
+        var empty: Any? = null
+        var food: Boolean = false
+        for (_s in this.stations) {
+            val s = (_s as Entity)
+            if ((!(s.active == true) || (s.def!!.s("kind") != "cook"))) {
+                continue
+            }
+            for (_q in s.slots!!) {
+                val q = _q
+                if (((prop(q, "grab") as Boolean?) == true)) {
+                    continue
+                }
+                if ((fast || (prop(q, "byChef") == true))) {
+                    if (((prop(q, "stirShown") == true) || (prop(q, "shakeShown") == true))) {
+                        (q as CookSlot).tap(this, null, null)
+                    } else if ((((prop(q, "state") as String?) == "flip") && (fast || (num(prop(q, "flipT")) < (num(s.def!!["flipWindow"]) - 1.0))))) {
+                        (q as CookSlot).tap(this, null, null)
+                    } else if ((fast && ((prop(q, "state") as String?) == "burnt"))) {
+                        (q as CookSlot).tap(this, null, null)
+                    } else if (((((prop(q, "state") as String?) == "done") && (s.def!!.s("id") != "drinks")) && (fast || (prop(q, "warn") == true)))) {
+                        if (this.deliverToPlate(s.def!!["produces"], obj("flavor" to (prop(q, "flavor") as String?), "crispy" to (prop(q, "crispy") == true)))) {
+                            (q as CookSlot).empty()
+                        }
+                    }
+                }
+                val eats: Boolean = (s.def!!.s("id") != "drinks")
+                if (((((prop(q, "state") as String?) == "empty") && (!truthy(empty) || (eats && !food))) && (this.wanted(s.def!!["produces"], (prop(q, "flavor") as String?)) > 0.0))) {
+                    empty = q
+                    food = eats
+                }
+            }
+        }
+        if (((num(this.chefT) > 0.0) || !truthy(empty))) {
+            return
+        }
+        this.chefT = every
+        (empty as CookSlot).start(true)
+    }
+
+    fun wanted(item: Any?, flavor: String?): Double {
+        val id: Any? = (if (same(item, "patty")) "burger" else item)
+        val alike: (Obj) -> Boolean = { o_: Obj ->
+            var o: Obj = o_
+            (((!truthy(flavor) || !(o != null)) || !(truthy((o["flavor"] as String?)))) || ((o["flavor"] as String?)!! == flavor!!))
+        }
+        var n: Double = 0.0
+        for (_c in this.customers) {
+            val c = (_c as Customer)
+            if (((c.state == "waiting") || (c.state == "walkin"))) {
+                for (_o in c.order!!) {
+                    val o = (_o as Obj)
+                    if (((same(o["id"], id) && !((o["done"] as Boolean?) == true)) && alike(o))) {
+                        n += 1.0
+                    }
+                }
+            }
+        }
+        for (_s in this.stations) {
+            val s = (_s as Entity)
+            if ((((s.active == true) && (s.def!!.s("kind") == "cook")) && same(s.def!!["produces"], item))) {
+                for (_q in s.slots!!) {
+                    val q = _q
+                    if (((((prop(q, "state") as String?) != "empty") && ((prop(q, "state") as String?) != "burnt")) && (!truthy(flavor) || ((prop(q, "flavor") as String?) == flavor!!)))) {
+                        n -= 1.0
+                    }
+                }
+            }
+        }
+        for (_p in this.plates) {
+            val p = (_p as Plate)
+            if (((p.ready == true) && same(p.dish!!["id"], id))) {
+                n -= 1.0
+            }
+        }
+        for (_r in this.racks) {
+            val r = (_r as Rack)
+            if (same(r.item, item)) {
+                for (_c in (r.cups as Arr)) {
+                    val c = (_c as Obj?)
+                    if (((c != null) && alike(c!!))) {
+                        n -= 1.0
+                    }
+                }
+            }
+        }
+        for (_e in this.warmer.items!!) {
+            val e = (_e as Obj?)
+            if ((((e != null) && same(e!!["item"], item)) && ((e!!["state"] as String?) != "ruined"))) {
+                n -= 1.0
+            }
+        }
+        return n
+    }
+
     fun tickServer(dt: Double) {
         val fast: Boolean = Secrets.on("server")
         val lvl: Double = Save.upg("server")
@@ -697,11 +802,11 @@ class Game(level: Double) : Entity() {
                 continue
             }
             s["t"] = s.d("t") + (dt / (if (fast) 0.16 else 1.1))
-            val _t454 = s.o("aim").a("r")
-            val x: Any? = _t454[0]
-            val y: Double? = (_t454[1] as Double?)
-            val w: Any? = _t454[2]
-            val k: Double? = (_t454[3] as Double?)
+            val _t470 = s.o("aim").a("r")
+            val x: Any? = _t470[0]
+            val y: Double? = (_t470[1] as Double?)
+            val w: Any? = _t470[2]
+            val k: Double? = (_t470[3] as Double?)
             val e: Double = minOf(1.0, s.d("t"))
             val p: Double = ((e * e) * (3.0 - (2.0 * e)))
             (s["load"] as Obj?)!!["x"] = (num((s["load"] as Obj?)!!["hx"]) + (((num(x) + (num(w) / 2.0)) - num((s["load"] as Obj?)!!["hx"])) * p))
@@ -839,7 +944,7 @@ class Game(level: Double) : Entity() {
             val c = (_c as Customer)
             for (_o in c.order!!) {
                 val o = (_o as Obj)
-                if ((!o.b("done") && same((o["id"] as String?), main))) {
+                if ((!((o["done"] as Boolean?) == true) && same(o["id"], main))) {
                     orders.push(o)
                 }
             }
@@ -938,14 +1043,14 @@ class Game(level: Double) : Entity() {
                     val q = (_q as Obj)
                     val hit: Boolean? = (if ((on != null)) ((on!!["at"] as Entity?) == (q["at"] as Entity?)) else null)
                     val p: Double = (if ((hit == true)) 4.0 else (1.5 * sin((t * 7.0))))
-                    val _t455 = CONFIG.liftRect(q.a("r"))
-                    val x: Any? = _t455[0]
-                    val y: Double = _t455.d(1)
-                    val w: Any? = _t455[2]
-                    val k: Double = _t455.d(3)
+                    val _t471 = CONFIG.liftRect(q.a("r"))
+                    val x: Any? = _t471[0]
+                    val y: Double = _t471.d(1)
+                    val w: Any? = _t471[2]
+                    val k: Double = _t471.d(3)
                     val col: String = (if ((q.s("kind") == "trash")) "#ff6a5a" else "#5dff6a")
                     ctx.save()
-                    Art.rr(ctx, (num(x) - p), (y - p), (num(w) + (p * 2.0)), (k + (p * 2.0)), 16.0)
+                    Art.rr(ctx, (num(x) - p), (y - p), plus(w, (p * 2.0)), (k + (p * 2.0)), 16.0)
                     ctx.globalAlpha = (if ((hit == true)) 0.24 else 0.12)
                     ctx.fillStyle = col
                     ctx.fill()
@@ -1016,7 +1121,7 @@ class Game(level: Double) : Entity() {
         var base: Any? = (c!!.order)!!.reduce(0.0) { _s, _o ->
             val s = _s
             val o = (_o as Obj)
-            plus(plus(plus(s, prop(CONFIG.FOODS[str((o["id"] as String?))], "value")), valueUp), (if (((o["tops"] as Arr?) != null)) (o["tops"] as Arr?)!!.len else 0.0))
+            plus(plus(plus(s, prop(CONFIG.FOODS[str(o["id"])], "value")), valueUp), (if (((o["tops"] as Arr?) != null)) (o["tops"] as Arr?)!!.len else 0.0))
         }
         if (crispy) {
             base = plus(base, 1.0)
@@ -1024,19 +1129,20 @@ class Game(level: Double) : Entity() {
         val r: Obj? = c!!.reg
         val quick: Boolean = (num(c!!.frac) > 0.6)
         var tip: Double = ((floor((num(c!!.frac) * 4.0) + 0.5) + (if ((num(c!!.frac) > 0.3)) Save.upg("tips") else 0.0)) + num(c!!.hearts))
-        tip *= ((r!!["tip"] as Double?).let { _t456 -> if (truthy(_t456)) num(_t456) else 1.0 } * num((if (quick) (r!!["fast"] as Double?) else false).let { _t457 -> if (truthy(_t457)) _t457 else 1.0 }))
+        tip *= ((r!!["tip"] as Double?).let { _t472 -> if (truthy(_t472)) num(_t472) else 1.0 } * num((if (quick) (r!!["fast"] as Double?) else false).let { _t473 -> if (truthy(_t473)) _t473 else 1.0 }))
         if ((this.twist == "rich")) {
             tip *= 4.0
         }
         tip = (if (truthy(c!!.rude)) Talk.FEE else floor((tip * Reviews.tier(null)!!.d("tips")) + 0.5))
         if (!(truthy(c!!.rude))) {
-            Reviews.add(this, c, (if (Secrets.on("reviews")) Reviews.judge(1.0, (if ((c!!.food == null)) (null as Double?) else 0.5), true, false) else Reviews.judge(c!!.frac, c!!.food, (this.combo > 0.0), this.stations.some { _s, _ ->
+            val said: Obj = (if (Secrets.on("reviews")) Reviews.judge(1.0, (if ((c!!.food == null)) (null as Double?) else 0.5), true, false) else Reviews.judge(c!!.frac, c!!.food, (this.combo > 0.0), this.stations.some { _s, _ ->
                 val s = (_s as Entity)
                 ((s.slots != null) && s.slots!!.some { _k, _ ->
                     val k = _k
                     ((prop(k, "state") as String?) == "burnt")
                 })
-            })))
+            }))
+            Reviews.add(this, c, (if ((c!!.critic == true)) Shift.judge(c, said.s("kind")) else said))
         }
         if ((this.fever > 0.0)) {
             tip *= 2.0
@@ -1059,7 +1165,7 @@ class Game(level: Double) : Entity() {
         Boosts.use(this)
         val mult: Double = minOf(this.comboMax, (1.0 + (this.combo * this.comboStep)))
         this.bestMult = maxOf(this.bestMult, mult)
-        val plain: Double = ((((((((num(plus(base, tip)) * mult) * (r!!["pay"] as Double?).let { _t461 -> if (truthy(_t461)) num(_t461) else 1.0 }) * (if (this.rush) (CONFIG.RUSH.d("pay") * (r!!["night"] as Double?).let { _t463 -> if (truthy(_t463)) num(_t463) else 1.0 }) else 1.0)) * num(Boosts.pay(this))) * Missions.pay()) * CONFIG.EARN) * num(((CONFIG.UPGRADES.o("pay")["mult"] as Arr?)!![Save.upg("pay")] as Double?))) * Styles.pay())
+        val plain: Double = ((((((((num(plus(base, tip)) * mult) * (r!!["pay"] as Double?).let { _t477 -> if (truthy(_t477)) num(_t477) else 1.0 }) * (if (this.rush) (CONFIG.RUSH.d("pay") * (r!!["night"] as Double?).let { _t479 -> if (truthy(_t479)) num(_t479) else 1.0 }) else 1.0)) * num(Boosts.pay(this))) * Missions.pay()) * CONFIG.EARN) * num(((CONFIG.UPGRADES.o("pay")["mult"] as Arr?)!![Save.upg("pay")] as Double?))) * Styles.pay())
         val exact: Double = ((plain * CONFIG.diff().d("pay")) + this.crumbs)
         val total: Double = floor(exact + 0.5)
         this.crumbs = (exact - total)
@@ -1094,7 +1200,7 @@ class Game(level: Double) : Entity() {
             FX.float((if ((Regulars.hearts(c!!.who) == 3.0)) "Best friends with ${r!!.s("name")}!" else (if ((c!!.food == null)) "${r!!.s("name")} likes it here!" else "${r!!.s("name")} likes your food!")), (CONFIG.W / 2.0), 334.0, "#ff8ac0", 24.0, 2.2)
         }
         if ((this.fever <= 0.0)) {
-            this.heat += ((CONFIG.HEAT_PER_SERVE + (if ((num(c!!.frac) > 0.5)) CONFIG.HEAT_FAST_BONUS else 0.0)) * (r!!["heat"] as Double?).let { _t464 -> if (truthy(_t464)) num(_t464) else 1.0 })
+            this.heat += ((CONFIG.HEAT_PER_SERVE + (if ((num(c!!.frac) > 0.5)) CONFIG.HEAT_FAST_BONUS else 0.0)) * (r!!["heat"] as Double?).let { _t480 -> if (truthy(_t480)) num(_t480) else 1.0 })
             if ((this.heat >= 100.0)) {
                 this.heat = 100.0
                 this.fever = this.feverTime
@@ -1294,6 +1400,7 @@ class Game(level: Double) : Entity() {
         "hands" -> hands = (v as Arr)
         "trips" -> trips = (v as Arr)
         "serverT" -> serverT = (v as Double?)
+        "chefT" -> chefT = (v as Double?)
         "crumbs" -> crumbs = num(v)
         "served" -> served = num(v)
         "lost" -> lost = num(v)
@@ -1350,6 +1457,7 @@ class Game(level: Double) : Entity() {
         "hands" -> hands
         "trips" -> trips
         "serverT" -> serverT
+        "chefT" -> chefT
         "crumbs" -> crumbs
         "served" -> served
         "lost" -> lost

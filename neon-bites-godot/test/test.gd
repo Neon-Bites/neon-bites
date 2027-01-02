@@ -575,4 +575,16 @@ func server():
 	Save.data.difficulty = "easy"; var none = shift.call("hotdog", false, 0.0)[0]; var slow = shift.call("hotdog", false, 1.0)[0]; ok("none without", none == 0, none); ok("slow", slow >= 1 and slow <= 8, slow); print("served in a minute: ", slow)
 	for y in range(-60, 620, 17): ok("there and back", absf(CONFIG.unlift(CONFIG.lift(float(y))) - y) < 0.01, y)
 	print("server tested, room above ", CONFIG.VIEW.y)
-
+## both helpers together run the place; server or cook, never both; the food critic and the boss
+func chef():
+	await booted(); fresh(); Save.locked = false
+	for id in CONFIG.SHOPS.keys():
+		Save.data.owned = CONFIG.SHOPS.keys(); Save.switchShop(id); Save.data.cheats = {"server": true, "chef": true}; App.startLevel(5.0); var g = App.game; g.introT = 0.0; g.gullT = 99.0
+		for i in 60 * 60: g.update(1 / 60.0)
+		ok("runs itself " + id, g.served >= 15 and g.lost == 0 and g.burnt == 0, [g.served, g.lost, g.burnt])
+	fresh(); Save.data.cheats = {}; Save.setUpg("chef", 1.0); ok("barred", CONFIG.barred("server") and not CONFIG.barred("chef")); Save.data.coins = 9000.0; App.go("upgrades"); await wait(0.4); await shot("chef_upgrades")
+	for i in 2:
+		App.startLevel(5.0); var g = App.game; g.introT = 0.0; g.spawnT = 99.0; g.gullT = 99.0; var c = Customer.new(1, g.slotX[1], ["hotdog"], 30.0); c.x = c.tx; c.state = "waiting"; g.customers.append(c); Shift.makeVip(c, i); await wait(0.5); await shot("vip%d" % i)
+		c.give("hotdog", {"age": 99.0 * i}); g.pay(c, false); ok("stars", g.reviews[-1].stars == (3.0 if i else 5.0), g.reviews[-1]); await wait(0.9); await shot("vip%d_marks" % i)
+	for i in Regulars.here(): Regulars.book()[i] = 15.0
+	App.go("regulars"); await wait(0.5); await shot("regulars12"); print(n, " checks, ", bad, " failed")

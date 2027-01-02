@@ -34,7 +34,7 @@ object Missions {
             "Serve ${str((m["n"] as Double?))} customers super fast"
         }), obj("k" to "friend", "icon" to "heart", "n" to arr(1.0, 3.0, 5.0), "text" to { m_: Obj ->
             var m: Obj = m_
-            "${str((CONFIG.SHOPS[str((m["shop"] as String?))] as Obj?)!!["name"])}: serve ${(Regulars.LIST[num((m["who"] as Double?))] as Obj?)!!.s("name")}${(if (((m["n"] as Double?) == 1.0)) "" else " ${str((m["n"] as Double?))} times")}"
+            "${str((CONFIG.SHOPS[str((m["shop"] as String?))] as Obj?)!!["name"])}: serve ${(Regulars.LIST[num(m["who"])] as Obj?)!!.s("name")}${(if (((m["n"] as Double?) == 1.0)) "" else " ${str((m["n"] as Double?))} times")}"
         }), obj("k" to "earned", "icon" to "coin", "n" to arr(2.0, 5.0, 12.0), "text" to { m_: Obj ->
             var m: Obj = m_
             "Earn ${GUI.num2((m["n"] as Double?))} shells from orders"
@@ -85,7 +85,7 @@ object Missions {
     }
 
     fun count(m: Obj?): Double {
-        return Awards.stat("${(if ((m!!.s("k") == "friend")) "friend_${str((m!!["who"] as Double?))}" else (if ((m!!.s("k") == "food")) "food_${str((m!!["shop"] as String?))}" else m!!.s("k")))}@${m!!.s("d")}")
+        return Awards.stat("${(if ((m!!.s("k") == "friend")) "friend_${str(m!!["who"])}" else (if ((m!!.s("k") == "food")) "food_${str((m!!["shop"] as String?))}" else m!!.s("k")))}@${m!!.s("d")}")
     }
 
     fun have(m: Obj?): Double {
@@ -130,11 +130,11 @@ object Missions {
                 (old as Arr).forEach { _m, _i ->
                     val m = _m
                     val i = num(_i)
-                    val had: Double = (if (same(prop(m, "k"), "friend")) Regulars.visits((prop(m, "who") as Double?)) else Awards.stat((if (same(prop(m, "k"), "food")) "food_${str(prop(m, "shop"))}" else (prop(m, "k") as String))))
+                    val had: Double = (if (same(prop(m, "k"), "friend")) Regulars.visits(prop(m, "who")) else Awards.stat((if (same(prop(m, "k"), "food")) "food_${str(prop(m, "shop"))}" else (prop(m, "k") as String))))
                     val f: Obj = Missions.fresh(d, (prop(m, "k") as String), num(prop(m, "size")))
                     f["n"] = (prop(m, "n") as Double?)
                     f["shop"] = (prop(m, "shop") as String?)
-                    f["who"] = (prop(m, "who") as Double?)
+                    f["who"] = prop(m, "who")
                     f["pay"] = maxOf(f.d("pay"), num(prop(m, "pay")))
                     f["told"] = (prop(m, "told") == true)
                     f["from"] = 0.0
@@ -147,12 +147,12 @@ object Missions {
         (J!![d] as Arr?)!!.forEach f@{ _m, _i ->
             val m = (_m as Obj)
             val i = num(_i)
-            if (((m.s("k") != "friend") || Regulars.here((m["shop"] as String?)).has((m["who"] as Double?)))) {
+            if (((m.s("k") != "friend") || Regulars.here((m["shop"] as String?)).has(m["who"]))) {
                 return@f
             }
             val home: String? = (Save.data.a("owned").find { _s, _ ->
                 val s = (_s as String?)
-                Regulars.here(s).has((m["who"] as Double?))
+                Regulars.here(s).has(m["who"])
             } as String?)
             if (truthy(home)) {
                 m["shop"] = home!!
@@ -234,7 +234,7 @@ object Missions {
     }
 
     fun total(): Double {
-        return (Save.data["misN"] as Double?).let { _t267 -> if (truthy(_t267)) num(_t267) else 0.0 }
+        return (Save.data["misN"] as Double?).let { _t283 -> if (truthy(_t283)) num(_t283) else 0.0 }
     }
 
     fun rank(): Double {
@@ -256,7 +256,7 @@ object Missions {
     fun served(c: Entity?) {
         for (_o in (c!!.order)!!) {
             val o = (_o as Obj)
-            if (((o["id"] as String?) == "soda")) {
+            if (same(o["id"], "soda")) {
                 Awards.add("drinks")
             } else {
                 Awards.add(("food_" + str((Save.data["shop"] as String?))))

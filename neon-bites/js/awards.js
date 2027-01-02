@@ -79,8 +79,8 @@ const Awards = {
     {
       id: 'critic2',
       tier: 1,
-      name: 'Under cover',
-      text: 'Impress the food critic 3 times',
+      name: 'Top marks',
+      text: 'Impress the critic or the boss 3 times',
       icon: 'help',
       n: 3,
       now: () => Awards.stat('critic'),

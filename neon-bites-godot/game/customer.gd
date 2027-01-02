@@ -24,6 +24,7 @@ var flinch
 var gone_
 var done
 var critic
+var marks
 var width
 var height
 var active
@@ -63,6 +64,7 @@ func _init(slotIndex = null, x = null, order = null, patience = null):
 	self.state = "arriving"
 	self.food = null
 	self.critic = false
+	self.marks = null
 	self.says = null
 	self.stay = 0.0
 	self.got = null
@@ -236,7 +238,7 @@ func draw(ctx = null, t = null, _p1 = null):
 
 func drawName(ctx = null):
 	if ((self.wordT <= 0.0) and ((self.state == "waiting") or (self.state == "refusing"))):
-		Sprites.Art_text(ctx, self.reg.get("name"), self.x, 241.0, 12.5, (self.reg.get("color") if G.t(self.rude) else ("#ffe45a" if (self.hearts == 3.0) else "#ffffff")), "center", 3.0, 900.0)
+		Sprites.Art_text(ctx, self.reg.get("name"), self.x, 241.0, 12.5, (self.reg.get("color") if G.t(self.rude) else ("#ffe45a" if (G.t(self.critic) or (self.hearts == 3.0)) else "#ffffff")), "center", 3.0, 900.0)
 
 func drawSays(ctx = null):
 	Talk.drawWord(ctx, self)
@@ -248,7 +250,10 @@ func drawSays(ctx = null):
 	ctx.translate(self.x, (60.0 - (100.0 * S)))
 	ctx.scale(S, S)
 	ctx.translate((-self.x), 0.0)
-	Reviews.drawBubble(ctx, self)
+	if G.t(self.marks):
+		Shift.drawMarks(ctx, self)
+	else:
+		Reviews.drawBubble(ctx, self)
 	ctx.restore()
 
 func drawEating(ctx = null, bob = null):
@@ -319,8 +324,8 @@ func drawBody(ctx = null, t = null):
 	ctx.fillStyle = "#fff"
 	ctx.fill()
 	Art.rr(ctx, bx, top, bw, 110.0, 22.0)
-	ctx.lineWidth = 2.5
-	ctx.strokeStyle = "#c9a070"
+	ctx.lineWidth = (6.0 if G.t(self.critic) else 2.5)
+	ctx.strokeStyle = ("#ffb81e" if G.t(self.critic) else "#c9a070")
 	ctx.stroke()
 	var _t4 = func(o_2, i):
 		var ix = (((bx + 20.0) + (step / 2.0)) + (i * step))
@@ -339,6 +344,13 @@ func drawBody(ctx = null, t = null):
 	G.forEach(self.order, _t4)
 	var f = max(0.0, self.frac)
 	GUI.bar(ctx, (self.x - 50.0), (by + 112.0), 110.0, 18.0, f, ("#4cc832" if (f > 0.5) else ("#ffb81e" if (f > 0.2) else "#f0382e")))
+	if G.t(self.critic):
+		var x = ((self.x - 47.0) + (104.0 * Shift.CRITIC.get("inTime")))
+		ctx.fillStyle = "#ffffff"
+		ctx.fillRect((x - 3.0), (by + 107.0), 6.0, 28.0)
+		ctx.lineWidth = 2.0
+		ctx.strokeStyle = GUI.INK
+		ctx.strokeRect((x - 3.0), (by + 107.0), 6.0, 28.0)
 	var beat = (1.0 + ((0.16 if (f < 0.3) else 0.04) * sin((t * (14.0 if (f < 0.3) else 5.0)))))
 	GUI.icon(ctx, ("heart" if (f > 0.2) else "sad"), (self.x - 52.0), (by + 121.0), (17.0 * beat))
 

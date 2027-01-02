@@ -1,12 +1,17 @@
 /* =====================================================================
    SHIFT EXTRAS – what makes every shift a bit different:
    - a CHALLENGE with a reward,
-   - the secret FOOD CRITIC, whose review counts five times,
+   - sometimes the FOOD CRITIC or the BOSS, who judge the food and the time, and whose review counts five times,
    - decorations that show what people think of your restaurant.
    Only switched on by App.startLevel, so the tutorial stays simple.
    ===================================================================== */
 const Shift = {
-  CRITIC: { fromLevel: 3, reviews: 5 },
+  CRITIC: { fromLevel: 3, chance: 0.6, reviews: 5, inTime: 0.4 }, // inTime: this much of their patience must be left
+  FACE: 92, // img/person92 and 93
+  VIPS: [
+    { name: 'FOOD CRITIC', who: 'The food critic', here: 'THE FOOD CRITIC IS HERE!' },
+    { name: 'THE BOSS', who: 'The boss', here: 'THE BOSS IS HERE!' },
+  ],
   CHALLENGES: [
     {
       key: 'happy',
@@ -28,7 +33,7 @@ const Shift = {
       C = this.CHALLENGES[(lv - 1 + CONFIG.shopOrder(Save.data.shop)) % this.CHALLENGES.length],
       n = C.need ? C.need(lv) : 0;
     game.challenge = { key: C.key, text: C.text(n), n, reward: this.reward(lv), done: false };
-    game.criticT = lv >= this.CRITIC.fromLevel ? game.time * (0.35 + Math.random() * 0.3) : 0; // comes when this much time is left
+    game.criticT = lv >= this.CRITIC.fromLevel && Math.random() < this.CRITIC.chance ? game.time * (0.35 + Math.random() * 0.3) : 0; // comes when this much time is left
   },
   kind(game) {
     return this.CHALLENGES.find(c => c.key === game.challenge.key);
@@ -54,35 +59,88 @@ const Shift = {
     if (k.last && k.last(game)) this.win(game);
   },
 
-  /* ---------- the critic ---------- */
+  /* ---------- the food critic and the boss ----------
+     They want two things: good food (not reheated, not cold) and to be served in time. The line on their patience bar
+     shows until when that is. */
   arrive(game, c) {
     if (!game.criticT || game.time > game.criticT) return;
+    if (c.order.every(o => o.id === 'soda')) return; // the next one: a drink says nothing about your cooking
     game.criticT = 0;
-    c.critic = true;
-    c.reg = { name: '???' };
-    c.hearts = 0;
+    this.makeVip(c, Math.floor(Math.random() * this.VIPS.length));
     Sfx.play('critic');
-    FX.float('Someone is taking notes...', CONFIG.W / 2, 330, '#ffffff', 25, 2.4);
+    FX.float(c.reg.here, CONFIG.W / 2, 318, '#ffe14d', 34, 2.6);
+    FX.float('Serve good food, and in time!', CONFIG.W / 2, 352, '#ffffff', 22, 2.6);
   },
-  verdict(game, c, stars) {
-    if (stars >= 4) {
+  makeVip(c, i) {
+    c.critic = true;
+    c.who = this.FACE + i;
+    c.look.who = this.FACE + i;
+    c.reg = this.VIPS[i];
+    c.hearts = 0;
+  },
+  /* What they think when they have everything: { stars, kind, text, good, quick } */
+  judge(c, kind) {
+    const good = c.food === null || c.food >= 0,
+      quick = c.frac >= this.CRITIC.inTime;
+    return {
+      stars: good && quick ? 5 : good || quick ? 3 : 1.5,
+      kind: kind,
+      text: good && quick ? 'Perfect!' : good ? 'Too late!' : 'Bad food!',
+      good: good,
+      quick: quick,
+    };
+  },
+  verdict(game, c, r) {
+    c.marks = { good: r.good, quick: r.quick };
+    c.stay = Math.max(c.stay, 3.2); // time to read it
+    const all = r.good && r.quick;
+    if (all) {
       Awards.add('critic');
       Secrets.clue('FIVESTAR');
-      const gift = 2 * this.reward(game.level);
+      const gift = 3 * this.reward(game.level);
       Save.data.coins += gift;
       Sfx.play('win');
-      FX.float(`THE FOOD CRITIC LOVED IT!  +${CONFIG.CURRENCY}${gift}`, CONFIG.W / 2, 330, '#ffe14d', 29, 2.8);
+      FX.float(`${c.reg.name} LOVED IT!  +${CONFIG.CURRENCY}${gift}`.replace('THE ', ''), CONFIG.W / 2, 330, '#ffe14d', 29, 2.8);
     } else
       FX.float(
-        stars >= 2.7 ? 'THE FOOD CRITIC: "It was fine."' : 'THE FOOD CRITIC HATED IT!',
+        r.good ? 'GOOD FOOD, BUT TOO LATE!' : r.quick ? 'IN TIME, BUT THE FOOD WAS BAD!' : 'BAD FOOD, AND TOO LATE!',
         CONFIG.W / 2,
         330,
-        stars >= 2.7 ? '#ffffff' : '#ff8a7a',
+        r.good || r.quick ? '#ffffff' : '#ff8a7a',
         29,
         2.8,
       );
   },
-  /* notebook and pencil: the only clue (in the customer's own units) */
+  /* They gave up waiting. */
+  left(c) {
+    FX.float(`${c.who === this.FACE ? 'THE CRITIC' : 'THE BOSS'} LEFT WITHOUT FOOD!`, CONFIG.W / 2, 330, '#ff8a7a', 29, 2.8);
+  },
+  /* their two marks, where the order was (in the customer's own units) */
+  drawMarks(ctx, c) {
+    const x = c.x,
+      M = c.marks,
+      all = M.good && M.quick;
+    ctx.beginPath();
+    ctx.moveTo(x - 14, 206);
+    ctx.lineTo(x, 226);
+    ctx.lineTo(x + 14, 206);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    Art.rr(ctx, x - 112, 92, 224, 116, 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = all ? '#ffb81e' : GUI.INK;
+    ctx.stroke();
+    const row = (y, ok, text) => {
+      Art.circle(ctx, x - 86, y, 18, ok ? '#4cc832' : '#f0382e', GUI.INK, 3);
+      GUI.icon(ctx, ok ? 'check' : 'close', x - 86, y, 11);
+      GUI.fit(ctx, text, x - 62, y + 1, 25, 164, ok ? '#2a8a1a' : '#d8281e', 'left');
+    };
+    row(125, M.good, M.good ? 'GOOD FOOD' : 'BAD FOOD');
+    row(175, M.quick, M.quick ? 'IN TIME' : 'TOO LATE');
+  },
+  /* notebook and pencil (in the customer's own units) */
   drawNotes(ctx, x, y, t) {
     ctx.save();
     ctx.translate(x + 62, y + 34);

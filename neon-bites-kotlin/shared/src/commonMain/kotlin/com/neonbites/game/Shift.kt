@@ -8,10 +8,14 @@ import kotlin.math.*
 
 object Shift {
     lateinit var CRITIC: Obj
+    var FACE: Double = 0.0
+    lateinit var VIPS: Arr
     lateinit var CHALLENGES: Arr
 
     fun setup() {
-        CRITIC = obj("fromLevel" to 3.0, "reviews" to 5.0)
+        CRITIC = obj("fromLevel" to 3.0, "chance" to 0.6, "reviews" to 5.0, "inTime" to 0.4)
+        FACE = 92.0
+        VIPS = arr(obj("name" to "FOOD CRITIC", "who" to "The food critic", "here" to "THE FOOD CRITIC IS HERE!"), obj("name" to "THE BOSS", "who" to "The boss", "here" to "THE BOSS IS HERE!"))
         CHALLENGES = arr(obj("key" to "happy", "text" to { n_: Double ->
             var n: Double = n_
             "Get ${str(n)} five-star comments"
@@ -69,7 +73,7 @@ object Shift {
         val C: Obj? = (Shift.CHALLENGES[(((lv - 1.0) + CONFIG.shopOrder((Save.data["shop"] as String?))) % Shift.CHALLENGES.len)] as Obj?)
         val n: Double = (if (((C!!["need"] as ((Double) -> Double)?) != null)) ((C!!["need"] as ((Double) -> Double)?)!!)(lv) else 0.0)
         game!!.challenge = obj("key" to C!!.s("key"), "text" to (C!!["text"] as (Double) -> String)(n), "n" to n, "reward" to Shift.reward(lv), "done" to false)
-        game!!.criticT = (if ((lv >= Shift.CRITIC.d("fromLevel"))) (game!!.time * (0.35 + (random() * 0.3))) else 0.0)
+        game!!.criticT = (if (((lv >= Shift.CRITIC.d("fromLevel")) && (random() < Shift.CRITIC.d("chance")))) (game!!.time * (0.35 + (random() * 0.3))) else 0.0)
     }
 
     fun kind(game: Game?): Obj? {
@@ -116,25 +120,79 @@ object Shift {
         if ((!truthy(game.criticT) || (game.time > game.criticT))) {
             return
         }
+        if ((c!!.order)!!.every { _o, _ ->
+            val o = (_o as Obj)
+            same(o["id"], "soda")
+        }) {
+            return
+        }
         game.criticT = 0.0
-        c!!.critic = true
-        c!!.reg = obj("name" to "???")
-        c!!.hearts = 0.0
+        Shift.makeVip(c, floor((random() * Shift.VIPS.len)))
         Sfx.play("critic", null)
-        FX.float("Someone is taking notes...", (CONFIG.W / 2.0), 330.0, "#ffffff", 25.0, 2.4)
+        FX.float(((c!!.reg)!!["here"] as String?), (CONFIG.W / 2.0), 318.0, "#ffe14d", 34.0, 2.6)
+        FX.float("Serve good food, and in time!", (CONFIG.W / 2.0), 352.0, "#ffffff", 22.0, 2.6)
     }
 
-    fun verdict(game: Game, c: Entity?, stars: Double) {
-        if ((stars >= 4.0)) {
+    fun makeVip(c: Customer?, i: Double) {
+        c!!.critic = true
+        c!!.who = (Shift.FACE + i)
+        c!!.look["who"] = (Shift.FACE + i)
+        c!!.reg = (Shift.VIPS[i] as Obj?)
+        c!!.hearts = 0.0
+    }
+
+    fun judge(c: Entity?, kind: String): Obj {
+        val good: Boolean = ((c!!.food == null) || (num(c!!.food) >= 0.0))
+        val quick: Boolean = (num(c!!.frac) >= Shift.CRITIC.d("inTime"))
+        return obj("stars" to (if ((good && quick)) 5.0 else (if ((good || quick)) 3.0 else 1.5)), "kind" to kind, "text" to (if ((good && quick)) "Perfect!" else (if (good) "Too late!" else "Bad food!")), "good" to good, "quick" to quick)
+    }
+
+    fun verdict(game: Game, c: Entity?, r: Obj) {
+        c!!.marks = obj("good" to (r["good"] as Boolean?), "quick" to (r["quick"] as Boolean?))
+        c!!.stay = maxOf(num(c!!.stay), 3.2)
+        val all: Boolean? = (if (((r["good"] as Boolean?) == true)) (r["quick"] as Boolean?) else (r["good"] as Boolean?))
+        if ((all == true)) {
             Awards.add("critic")
             Secrets.clue("FIVESTAR")
-            val gift: Double = (2.0 * Shift.reward(game.level))
+            val gift: Double = (3.0 * Shift.reward(game.level))
             Save.data["coins"] = plus(Save.data["coins"], gift)
             Sfx.play("win", null)
-            FX.float("THE FOOD CRITIC LOVED IT!  +${CONFIG.CURRENCY}${str(gift)}", (CONFIG.W / 2.0), 330.0, "#ffe14d", 29.0, 2.8)
+            FX.float("${(c!!.reg)!!.s("name")} LOVED IT!  +${CONFIG.CURRENCY}${str(gift)}".replaceFirst("THE ", ""), (CONFIG.W / 2.0), 330.0, "#ffe14d", 29.0, 2.8)
         } else {
-            FX.float((if ((stars >= 2.7)) "THE FOOD CRITIC: \"It was fine.\"" else "THE FOOD CRITIC HATED IT!"), (CONFIG.W / 2.0), 330.0, (if ((stars >= 2.7)) "#ffffff" else "#ff8a7a"), 29.0, 2.8)
+            FX.float((if (((r["good"] as Boolean?) == true)) "GOOD FOOD, BUT TOO LATE!" else (if (((r["quick"] as Boolean?) == true)) "IN TIME, BUT THE FOOD WAS BAD!" else "BAD FOOD, AND TOO LATE!")), (CONFIG.W / 2.0), 330.0, (if ((((r["good"] as Boolean?) == true) || ((r["quick"] as Boolean?) == true))) "#ffffff" else "#ff8a7a"), 29.0, 2.8)
         }
+    }
+
+    fun left(c: Entity?) {
+        FX.float("${(if (same(c!!.who, Shift.FACE)) "THE CRITIC" else "THE BOSS")} LEFT WITHOUT FOOD!", (CONFIG.W / 2.0), 330.0, "#ff8a7a", 29.0, 2.8)
+    }
+
+    fun drawMarks(ctx: Ctx, c: Customer) {
+        val x: Any? = c.x
+        val M: Obj? = c.marks
+        val all: Boolean? = (if (((M!!["good"] as Boolean?) == true)) (M!!["quick"] as Boolean?) else (M!!["good"] as Boolean?))
+        ctx.beginPath()
+        ctx.moveTo((num(x) - 14.0), 206.0)
+        ctx.lineTo(num(x), 226.0)
+        ctx.lineTo((num(x) + 14.0), 206.0)
+        ctx.fillStyle = "#ffffff"
+        ctx.fill()
+        Art.rr(ctx, (num(x) - 112.0), 92.0, 224.0, 116.0, 20.0)
+        ctx.fillStyle = "#ffffff"
+        ctx.fill()
+        ctx.lineWidth = 5.0
+        ctx.strokeStyle = (if ((all == true)) "#ffb81e" else GUI.INK)
+        ctx.stroke()
+        val row: (Double, Boolean?, String) -> Unit = { y_: Double, ok_: Boolean?, text_: String ->
+            var y: Double = y_
+            var ok: Boolean? = ok_
+            var text: String = text_
+            Art.circle(ctx, (num(x) - 86.0), y, 18.0, (if ((ok == true)) "#4cc832" else "#f0382e"), GUI.INK, 3.0)
+            GUI.icon(ctx, (if ((ok == true)) "check" else "close"), (num(x) - 86.0), y, 11.0, null)
+            GUI.fit(ctx, text, (num(x) - 62.0), (y + 1.0), 25.0, 164.0, (if ((ok == true)) "#2a8a1a" else "#d8281e"), "left")
+        }
+        row(125.0, (M!!["good"] as Boolean?), (if (((M!!["good"] as Boolean?) == true)) "GOOD FOOD" else "BAD FOOD"))
+        row(175.0, (M!!["quick"] as Boolean?), (if (((M!!["quick"] as Boolean?) == true)) "IN TIME" else "TOO LATE"))
     }
 
     fun drawNotes(ctx: Ctx, x: Any?, y: Double, t: Double) {
@@ -238,10 +296,10 @@ object Shift {
                     ctx.moveTo((x - (s * r)), 50.0)
                     ctx.quadraticCurveTo((x - ((s * r) * 0.45)), (50.0 + (r * 0.45)), x, (50.0 + r))
                 }
-                for (_t254 in arr(arr(72.0, 12.0), arr(50.0, 50.0), arr(12.0, 72.0))) {
-                    val _t255 = (_t254 as Arr)
-                    val a: Double = _t255.d(0)
-                    val b: Double = _t255.d(1)
+                for (_t270 in arr(arr(72.0, 12.0), arr(50.0, 50.0), arr(12.0, 72.0))) {
+                    val _t271 = (_t270 as Arr)
+                    val a: Double = _t271.d(0)
+                    val b: Double = _t271.d(1)
                     ctx.moveTo(x, 50.0)
                     ctx.lineTo((x - (s * a)), (50.0 + b))
                 }

@@ -51,7 +51,7 @@ static func setup():
 	GULLS = 3.0
 	DIG = 5.0
 	bookPage = 0.0
-	CHEATS = [{"key": "burn", "name": "NEVER BURN", "icon": "pan", "desc": "Food never gets ruined", "once": false}, {"key": "cook", "name": "INSTANT COOK", "icon": "bolt", "desc": "Everything is ready in a blink", "once": false}, {"key": "calm", "name": "ENDLESS PATIENCE", "icon": "heart", "desc": "Customers wait forever", "once": false}, {"key": "money", "name": "10x MONEY", "icon": "trophy", "desc": "Every order pays ten times as much", "once": false}, {"key": "fever", "name": "ALWAYS FEVER", "icon": "flame", "desc": "Double tips all shift long", "once": false}, {"key": "time", "name": "+60 SECONDS", "icon": "clock", "desc": "Every shift lasts a minute longer", "once": false}, {"key": "polite", "name": "NO RUDE GUESTS", "icon": "happy", "desc": "Everybody pays", "once": false}, {"key": "shells", "name": "+10,000 SHELLS", "icon": "coin", "desc": "As often as you like", "once": true}, {"key": "shops", "name": "ALL RESTAURANTS", "icon": "map", "desc": "The whole town is yours", "once": true}, {"key": "upgrades", "name": "MAX UPGRADES", "icon": "upgrade", "desc": "For the restaurant you are in", "once": true}, {"key": "stars", "name": "5 STAR NAME", "icon": "star", "desc": "For the restaurant you are in", "once": true}, {"key": "boosts", "name": "FULL BOOSTS", "icon": "gift", "desc": "9 of every boost", "once": true}, {"key": "server", "name": "AUTO SERVER", "icon": "main", "desc": "Dresses and serves, super fast", "once": false}, {"key": "combo", "name": "ENDLESS COMBO", "icon": "bolt", "desc": "Your combo never runs out", "once": false}, {"key": "tips", "name": "TRIPLE TIPS", "icon": "coin", "desc": "Tips are three times bigger", "once": false}, {"key": "self", "name": "SELF COOKING", "icon": "pan", "desc": "Food flips and stirs itself", "once": false}, {"key": "warm", "name": "MAGIC WARMER", "icon": "flame", "desc": "Food in it never goes off", "once": false}, {"key": "nogull", "name": "NO SEAGULLS", "icon": "trash", "desc": "Your food is safe from birds", "once": false}, {"key": "crowd", "name": "BUSY BEACH", "icon": "happy", "desc": "The queue is always full", "once": false}, {"key": "small", "name": "SMALL ORDERS", "icon": "plate", "desc": "Everyone wants just one thing", "once": false}, {"key": "night", "name": "NEON ALL DAY", "icon": "star", "desc": "Neon Rush lasts the whole shift", "once": false}, {"key": "reviews", "name": "HAPPY REVIEWS", "icon": "heart", "desc": "Served customers give 5 stars", "once": false}, {"key": "dance", "name": "DANCE PARTY", "icon": "music", "desc": "Customers cannot stand still", "once": false}, {"key": "friends", "name": "BEST FRIENDS", "icon": "gift", "desc": "With all regulars of this place", "once": true}, {"key": "levels", "name": "+5 LEVELS", "icon": "levels", "desc": "For the restaurant you are in", "once": true}]
+	CHEATS = [{"key": "burn", "name": "NEVER BURN", "icon": "pan", "desc": "Food never gets ruined", "once": false}, {"key": "cook", "name": "INSTANT COOK", "icon": "bolt", "desc": "Everything is ready in a blink", "once": false}, {"key": "calm", "name": "ENDLESS PATIENCE", "icon": "heart", "desc": "Customers wait forever", "once": false}, {"key": "money", "name": "10x MONEY", "icon": "trophy", "desc": "Every order pays ten times as much", "once": false}, {"key": "fever", "name": "ALWAYS FEVER", "icon": "flame", "desc": "Double tips all shift long", "once": false}, {"key": "time", "name": "+60 SECONDS", "icon": "clock", "desc": "Every shift lasts a minute longer", "once": false}, {"key": "polite", "name": "NO RUDE GUESTS", "icon": "happy", "desc": "Everybody pays", "once": false}, {"key": "shells", "name": "+10,000 SHELLS", "icon": "coin", "desc": "As often as you like", "once": true}, {"key": "shops", "name": "ALL RESTAURANTS", "icon": "map", "desc": "The whole town is yours", "once": true}, {"key": "upgrades", "name": "MAX UPGRADES", "icon": "upgrade", "desc": "For the restaurant you are in", "once": true}, {"key": "stars", "name": "5 STAR NAME", "icon": "star", "desc": "For the restaurant you are in", "once": true}, {"key": "boosts", "name": "FULL BOOSTS", "icon": "gift", "desc": "9 of every boost", "once": true}, {"key": "server", "name": "AUTO SERVER", "icon": "main", "desc": "Dresses and serves, super fast", "once": false}, {"key": "chef", "name": "AUTO COOK", "icon": "pan", "desc": "Cooks every order, super fast", "once": false}, {"key": "combo", "name": "ENDLESS COMBO", "icon": "bolt", "desc": "Your combo never runs out", "once": false}, {"key": "tips", "name": "TRIPLE TIPS", "icon": "coin", "desc": "Tips are three times bigger", "once": false}, {"key": "self", "name": "SELF COOKING", "icon": "pan", "desc": "Food flips and stirs itself", "once": false}, {"key": "warm", "name": "MAGIC WARMER", "icon": "flame", "desc": "Food in it never goes off", "once": false}, {"key": "nogull", "name": "NO SEAGULLS", "icon": "trash", "desc": "Your food is safe from birds", "once": false}, {"key": "crowd", "name": "BUSY BEACH", "icon": "happy", "desc": "The queue is always full", "once": false}, {"key": "small", "name": "SMALL ORDERS", "icon": "plate", "desc": "Everyone wants just one thing", "once": false}, {"key": "night", "name": "NEON ALL DAY", "icon": "star", "desc": "Neon Rush lasts the whole shift", "once": false}, {"key": "reviews", "name": "HAPPY REVIEWS", "icon": "heart", "desc": "Served customers give 5 stars", "once": false}, {"key": "dance", "name": "DANCE PARTY", "icon": "music", "desc": "Customers cannot stand still", "once": false}, {"key": "friends", "name": "BEST FRIENDS", "icon": "gift", "desc": "With all regulars of this place", "once": true}, {"key": "levels", "name": "+5 LEVELS", "icon": "levels", "desc": "For the restaurant you are in", "once": true}]
 	said = ""
 	page = 0.0
 	KEYS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
@@ -429,7 +429,7 @@ static func spent(key_2 = null):
 		var _t5 = func(_t3, _p4):
 			var k = G.at(_t3, 0)
 			var u = G.at(_t3, 1)
-			return (Save.upg(k) >= G.n(u.get("costs")))
+			return ((Save.upg(k) >= G.n(u.get("costs"))) if (Save.upg(k) >= G.n(u.get("costs"))) else ((not G.t(Save.upg(k))) if G.t(u.get("not")) else u.get("not")))
 		return G.every(CONFIG.shopUpgrades(), _t5)
 	if (key_2 == "stars"):
 		return (Reviews.rep() >= 5.0)
@@ -461,7 +461,7 @@ static func cheat(c = null):
 			for _t1 in CONFIG.shopUpgrades():
 				var k = G.at(_t1, 0)
 				var u = G.at(_t1, 1)
-				if (Save.upg(k) < G.n(u.get("costs"))):
+				if ((not G.t(u.get("not"))) or G.t(Save.upg(k))):
 					Save.setUpg(k, G.n(u.get("costs")))
 		if (c.get("key") == "stars"):
 			d.rep = (d.get("rep") if G.t(d.get("rep")) else {})
@@ -482,10 +482,10 @@ static func cheat(c = null):
 	UI.build(App)
 
 static func spotOf(i = null):
-	return ([(42.0 + (fmod(i, 3.0) * 296.0)), (76.0 + (floor((i / 3.0)) * 89.0))] if G.t(page) else [(42.0 + ((1.0 if (i == 12.0) else fmod(i, 3.0)) * 296.0)), (73.0 + (floor((i / 3.0)) * 71.0))])
+	return ([(42.0 + (fmod(i, 3.0) * 296.0)), (76.0 + (floor((i / 3.0)) * 89.0))] if G.t(page) else [((190.0 + ((i - 12.0) * 296.0)) if (i > 11.0) else (42.0 + (fmod(i, 3.0) * 296.0))), (73.0 + (floor((i / 3.0)) * 71.0))])
 
 static func shown():
-	return (G.slice(CHEATS, 13.0) if G.t(page) else G.slice(CHEATS, 0.0, 13.0))
+	return (G.slice(CHEATS, 14.0) if G.t(page) else G.slice(CHEATS, 0.0, 14.0))
 
 static func anyOn():
 	var _t2 = func(c, _p1):

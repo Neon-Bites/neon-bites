@@ -51,7 +51,7 @@ object FX {
         }
     }
 
-    fun float(str: String, x: Any?, y: Double, color: String = CONFIG.COLORS.s("yellow"), size: Double = 34.0, max: Double = 1.2) {
+    fun float(str: String?, x: Any?, y: Double, color: String = CONFIG.COLORS.s("yellow"), size: Double = 34.0, max: Double = 1.2) {
         FX.texts.push(obj("str" to str, "x" to x, "y" to y, "color" to color, "size" to size, "life" to 0.0, "max" to max))
     }
 
@@ -121,7 +121,7 @@ object FX {
         for (_t in FX.texts) {
             val t = (_t as Obj)
             ctx.globalAlpha = (1.0 - maxOf(0.0, (((t.d("life") - t.d("max")) + 0.6) / 0.6)))
-            Sprites.Art_text(ctx, t.s("str"), t["x"], CONFIG.lift((t["y"] as Double?)), (t.d("size") * CONFIG.barZoom()), t.s("color"), "center", 14.0)
+            Sprites.Art_text(ctx, (t["str"] as String?), t["x"], CONFIG.lift((t["y"] as Double?)), (t.d("size") * CONFIG.barZoom()), t.s("color"), "center", 14.0)
         }
         ctx.globalAlpha = 1.0
     }

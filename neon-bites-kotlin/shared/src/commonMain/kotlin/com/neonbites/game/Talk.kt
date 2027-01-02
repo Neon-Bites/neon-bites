@@ -13,7 +13,7 @@ object Talk {
     lateinit var HURRY: Arr
     lateinit var MORE: Arr
     lateinit var BRAVO: Arr
-    lateinit var CRITIC: Arr
+    lateinit var VIP: Arr
     lateinit var RUDE: Arr
     lateinit var R_HELLO: Arr
     lateinit var R_WAIT: Arr
@@ -32,12 +32,12 @@ object Talk {
 
     fun setup() {
         HELLO = arr("Hi there!", "Hello, chef!", "Something smells good!", "I'm so hungry!", "Lovely day today!", "Good to be back!")
-        OWN = arr(arr("Hello, neighbour!", "I brought flowers!"), arr("Lifeguard on a break!", "All safe out there!"), arr("What a sunset today!", "No hurry at all!"), arr("Dude! Surf is up!", "Quick bite, dude!"), arr("Timer starts... now!", "Ready, set, cook!"), arr("Ah, the good old days!", "Take your time, dear."), arr("Just a normal customer!", "Smile for my blog!"), arr("Is it night yet?", "Good evening!"), arr("Drop the beat, chef!", "I love this rhythm!"), arr("Sorry I'm late!", "What time is it?"), arr("Party time!", "Let's celebrate!"), arr("Ahoy, chef!", "Arr, feed this sailor!"), arr("I counted my coins twice!", "Can I sit at the front?"), arr("Hello, sweetheart!", "What lovely manners!"), arr("I danced all the way here!", "Turn up the music!"), arr("Strong people need a break!", "I carried my chair here!"), arr("I have five minutes!", "Exam day today!"), arr("Rock and roll, chef!", "Loud enough for you?"), arr("I can count to a hundred!", "Look, I lost a tooth!"), arr("Nothing to report!", "Everything in order here?"), arr("Just a quick stop!", "Kilometre twenty!"), arr("Bravo, bravo!", "La la laaa!"), arr("My taxi is right outside!", "The meter is running!"), arr("Say hi to my viewers!", "We are live, chef!"), arr("Howdy, chef!", "My horse says hello!"), arr("So warm here! I love it!", "Where I live it snows."), arr("Boom, tap, boom!", "Feel that beat!"), arr("Simply fascinating!", "Is it Tuesday?"), arr("What beautiful colours!", "Please hold still!"), arr("Ding ding! Round one!", "The champ is here!"), arr("It is my birthday! Again!", "Did you bring balloons?"), arr("That is a good first line!", "I write everything down."), arr("Ahoy, landlubbers!", "Where is the treasure?"), arr("On my tiptoes!", "The show starts soon!"), arr("The light is perfect!", "Art takes time!"), arr("You may greet me!", "A table for a queen!"), arr("The fish are hiding!", "Slowly does it."), arr("Three, two, one, hello!", "The moon looks good today!"), arr("Did you know? Crabs dance!", "I am on page two hundred!"), arr("Game, set, match!", "Quick serve, please!"), arr("New high score!", "One more level!"), arr("Smell this flower!", "Good morning, sunshine!"), arr("Skål, my friend!", "The sea was wild today!"), arr("Colours, colours, colours!", "Style is everything!"), arr("Gooooal!", "What a match today!"), arr("Hocus pocus!", "The stars told me to come."), arr("Bow to the king!", "My castle has a tower!"), arr("A song for the chef!", "Olé, my friend!"))
+        OWN = arr(arr("Hello, neighbour!", "I brought flowers!"), arr("Lifeguard on a break!", "All safe out there!"), arr("What a sunset today!", "No hurry at all!"), arr("Dude! Surf is up!", "Quick bite, dude!"), arr("Timer starts... now!", "Ready, set, cook!"), arr("Ah, the good old days!", "Take your time, dear."), arr("Just a normal customer!", "Smile for my blog!"), arr("Is it night yet?", "Good evening!"), arr("Drop the beat, chef!", "I love this rhythm!"), arr("Sorry I'm late!", "What time is it?"), arr("Party time!", "Let's celebrate!"), arr("Ahoy, chef!", "Arr, feed this sailor!"), arr("I counted my coins twice!", "Can I sit at the front?"), arr("Hello, sweetheart!", "What lovely manners!"), arr("I danced all the way here!", "Turn up the music!"), arr("Strong people need a break!", "I carried my chair here!"), arr("I have five minutes!", "Exam day today!"), arr("Rock and roll, chef!", "Loud enough for you?"), arr("I can count to a hundred!", "Look, I lost a tooth!"), arr("Nothing to report!", "Everything in order here?"), arr("Just a quick stop!", "Kilometre twenty!"), arr("Bravo, bravo!", "La la laaa!"), arr("My taxi is right outside!", "The meter is running!"), arr("Say hi to my viewers!", "We are live, chef!"), arr("Howdy, chef!", "My horse says hello!"), arr("So warm here! I love it!", "Where I live it snows."), arr("Boom, tap, boom!", "Feel that beat!"), arr("Simply fascinating!", "Is it Tuesday?"), arr("What beautiful colours!", "Please hold still!"), arr("Ding ding! Round one!", "The champ is here!"), arr("It is my birthday! Again!", "Did you bring balloons?"), arr("That is a good first line!", "I write everything down."), arr("Ahoy, landlubbers!", "Where is the treasure?"), arr("On my tiptoes!", "The show starts soon!"), arr("The light is perfect!", "Art takes time!"), arr("You may greet me!", "A table for a queen!"), arr("The fish are hiding!", "Slowly does it."), arr("Three, two, one, hello!", "The moon looks good today!"), arr("Did you know? Crabs dance!", "I am on page two hundred!"), arr("Game, set, match!", "Quick serve, please!"), arr("New high score!", "One more level!"), arr("Smell this flower!", "Good morning, sunshine!"), arr("Skål, my friend!", "The sea was wild today!"), arr("Colours, colours, colours!", "Style is everything!"), arr("Gooooal!", "What a match today!"), arr("Hocus pocus!", "The stars told me to come."), arr("Bow to the king!", "My castle has a tower!"), arr("A song for the chef!", "Olé, my friend!"), arr("Special delivery: me!", "Post for the chef!"), arr("My bees say hello!", "Sweet day, chef!"), arr("Good food needs time!", "That smells right!"), arr("I have questions!", "Nobody leave the room!"), arr("My bus is waiting!", "Next stop: lunch!"), arr("Clear skies today!", "Just landed, chef!"), arr("Engine is still warm!", "Zoom zoom, dear!"), arr("Nothing but net!", "Pass me a plate!"), arr("I smell like seagull, sorry!", "Be nice to animals!"), arr("Abracadabra!", "Nothing up my sleeve!"), arr("What a lovely wind!", "Look up, chef!"), arr("Anything dripping here?", "Quick lunch, chef!"), arr("The water is lovely!", "I saw an octopus!"), arr("Tick tock, chef!", "Right on time!"), arr("Who needs a repair?", "Hands are clean! Nearly."), arr("Use the bin, please!", "Spotless today!"))
         WAIT = arr("Is it ready yet?", "Almost done, chef?", "My tummy is rumbling!", "Still waiting here!", "Any minute now...")
         HURRY = arr("Hurry up, please!", "I can't wait much longer!", "Hello? My food!", "I'm about to leave!")
         MORE = arr("Yay! And the rest?", "Great! One more thing!", "Yum! Keep it coming!")
         BRAVO = arr("Bravo, chef!", "Good riddance!", "Finally some peace!", "Well done!")
-        CRITIC = arr("Hmm. Interesting...", "I am nobody special.")
+        VIP = arr(arr("Impress me!", "My pen is ready.", "I expect the best."), arr("Show me how you work!", "I am watching you!", "Time is money!"))
         RUDE = arr(obj("name" to "Grumpy Gus", "color" to "#ff9a8a"), obj("name" to "Madam Snoot", "color" to "#ff9a8a"))
         R_HELLO = arr("Oi! Food! Now!", "Out of my way!", "What a dump!", "You there! Hurry!")
         R_WAIT = arr("Are you asleep?", "My cat cooks faster!", "Useless service!")
@@ -56,22 +56,22 @@ object Talk {
     }
 
     fun need(): Double {
-        return (obj("easy" to 3.0, "normal" to 4.0, "hard" to 5.0)[Save.data.s("difficulty")] as Double?).let { _t230 -> if (truthy(_t230)) num(_t230) else 4.0 }
+        return (obj("easy" to 3.0, "normal" to 4.0, "hard" to 5.0)[Save.data.s("difficulty")] as Double?).let { _t246 -> if (truthy(_t246)) num(_t246) else 4.0 }
     }
 
     fun fit(c: Entity?, line: String?): String? {
         val left: Arr = (c!!.order)!!.filter { _o, _ ->
             val o = (_o as Obj)
-            !o.b("done")
+            !((o["done"] as Boolean?) == true)
         }
         val all: Arr? = (if (truthy(left.len)) left else c!!.order)
         if (all!!.every { _o, _ ->
             val o = (_o as Obj)
-            ((o["id"] as String?) == "soda")
+            same(o["id"], "soda")
         }) {
-            return (Talk.THIRSTY[str(line)] as String?).let { _t231 -> if (truthy(_t231)) _t231 else line }
+            return (Talk.THIRSTY[str(line)] as String?).let { _t247 -> if (truthy(_t247)) _t247 else line }
         }
-        return ((((Talk.COOL[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[str(line)] as String?)).let { _t232 -> if (truthy(_t232)) _t232 else line }
+        return ((((Talk.COOL[str((Save.data["shop"] as String?))] as Obj?) ?: obj())[str(line)] as String?)).let { _t248 -> if (truthy(_t248)) _t248 else line }
     }
 
     fun pick(list: Arr): String? {
@@ -83,7 +83,7 @@ object Talk {
     }
 
     fun hello(c: Customer, game: Game?) {
-        val list: Arr? = (if (truthy(c.rude)) Talk.R_HELLO else (if ((c.critic == true)) Talk.CRITIC else (if (((random() < 0.5) && ((Talk.OWN[num(c.who)] as Arr?) != null))) (Talk.OWN[num(c.who)] as Arr?) else Talk.HELLO)))
+        val list: Arr? = (if (truthy(c.rude)) Talk.R_HELLO else (if ((c.critic == true)) (Talk.VIP[(num(c.who) - Shift.FACE)] as Arr?) else (if (((random() < 0.5) && ((Talk.OWN[num(c.who)] as Arr?) != null))) (Talk.OWN[num(c.who)] as Arr?) else Talk.HELLO)))
         val late: Boolean = (game!!.rush || (game!!.dusk > 0.5))
         c.speak(Talk.pick(list!!.filter { _l, _ ->
             val l = (_l as String)
@@ -95,7 +95,7 @@ object Talk {
     fun more(c: Customer) {
         val one: Boolean = (c.order!!.filter { _o, _ ->
             val o = (_o as Obj)
-            !o.b("done")
+            !((o["done"] as Boolean?) == true)
         }.len == 1.0)
         c.speak(Talk.pick(Talk.MORE.filter { _l, _ ->
             val l = (_l as String)
@@ -172,8 +172,8 @@ object Talk {
 
     fun make(c: Customer?, i: Double) {
         c!!.rude = true
-        c!!.who = (48.0 + i)
-        c!!.look["who"] = (48.0 + i)
+        c!!.who = (90.0 + i)
+        c!!.look["who"] = (90.0 + i)
         c!!.reg = (Talk.RUDE[i] as Obj?)
         c!!.hearts = 0.0
     }

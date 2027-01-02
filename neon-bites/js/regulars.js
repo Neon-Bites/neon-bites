@@ -1,5 +1,5 @@
 /* =====================================================================
-   REGULARS – 48 characters. Each restaurant has 8 of them, so a new
+   REGULARS – 64 characters. Each restaurant has 12 of them, so a new
    restaurant means new faces: nobody comes along from the one before.
    Each has a quirk that changes how they behave, and becomes a better
    friend the more often you serve them. Hearts are kept per restaurant.
@@ -7,7 +7,7 @@
    ===================================================================== */
 const Regulars = {
   LIST: [
-    // same order as img/person0..11
+    // same order as img/person0..63
     {
       name: 'Rosie',
       quirk: 'Big tipper: leaves double tips',
@@ -501,9 +501,174 @@ const Regulars = {
         'I wrote a song about this beach. The chorus is just your name. Very catchy.',
       ],
     },
+    {
+      name: 'Sam',
+      quirk: 'Postman: always in a rush, pays extra',
+      patience: 0.85,
+      pay: 1.3,
+      story: [
+        'I deliver every letter on this beach. Most of them are for the seagulls. Long story.',
+        'Aisha gave me a jar of honey for every street I cycle. My bag is very sticky now.',
+        'I brought you a letter today. It is from me. It says: best food in town!',
+      ],
+    },
+    {
+      name: 'Aisha',
+      quirk: 'Beekeeper: sweet and patient, tips well',
+      patience: 1.2,
+      tip: 1.5,
+      story: [
+        'My bees say hello. Well, they say bzzz. It is mostly the same thing.',
+        'Bruno bakes with my honey now. The bees are very proud. They told me so.',
+        'I named a queen bee after your restaurant. She is the best one I have ever had.',
+      ],
+    },
+    {
+      name: 'Bruno',
+      quirk: 'Retired baker: happy to wait for ages',
+      patience: 1.4,
+      story: [
+        'Forty years I got up at four. Now I sleep until five. What a life!',
+        'Pia follows me everywhere with her notebook. She thinks I am hiding a secret recipe.',
+        'Pia was right. I was hiding one. Here, take it. You have earned it.',
+      ],
+    },
+    {
+      name: 'Pia',
+      quirk: 'Little detective: adds 2 to your combo',
+      combo: 2,
+      story: [
+        'Somebody ate the last cookie. I have three suspects. You are one of them.',
+        'I followed Bruno for a week. He walks, he naps, he hums. Very suspicious.',
+        'Case closed! Sam ate the cookie. Bruno gave me his hat for solving it.',
+      ],
+    },
+    {
+      name: 'Tomas',
+      quirk: 'Bus driver: triple tip if you are fast',
+      fast: 3,
+      story: [
+        'My bus leaves in six minutes. It always leaves in six minutes.',
+        'Noor says flying is quicker. I said: can your plane stop at the bakery?',
+        'I won driver of the year! The prize was a bus ticket. I laughed all day.',
+      ],
+    },
+    {
+      name: 'Noor',
+      quirk: 'Pilot: pays double in Neon Rush',
+      night: 2,
+      story: [
+        'From up there your sign is the first thing I see. Then I know I am home.',
+        'I took Greta flying for her birthday. She asked me to go upside down. Twice.',
+        'I have seen forty countries. Nobody anywhere makes it the way you do.',
+      ],
+    },
+    {
+      name: 'Greta',
+      quirk: 'Biker grandma: impatient, but tips double',
+      patience: 0.85,
+      tip: 2,
+      story: [
+        'That is my motorbike outside. Yes, the pink one. No, you may not.',
+        'Jamal asked if I knit. I do. I knitted a cover for my motorbike.',
+        'I rode all along the coast and back. Nothing tasted as good as home.',
+      ],
+    },
+    {
+      name: 'Jamal',
+      quirk: 'Basketball star: fills the HEAT bar twice as fast',
+      heat: 2,
+      story: [
+        'I throw a hundred balls every morning. The seagulls keep the score.',
+        'Tomas lets the whole team ride for free if we sing. We are terrible singers.',
+        'We won the final! I told them my secret: dinner here, every single night.',
+      ],
+    },
+    {
+      name: 'Lucia',
+      quirk: 'Animal doctor: tips well and likes to wait',
+      tip: 1.5,
+      patience: 1.15,
+      story: [
+        'I patched up a seagull today. He said thank you by taking my sandwich.',
+        "Oscar's rabbit has the hiccups. It makes his magic tricks very surprising.",
+        'The seagull came back. He brought me a shell. I cried into my apron.',
+      ],
+    },
+    {
+      name: 'Oscar',
+      quirk: 'Magician: pays extra when it pleases him',
+      pay: 1.25,
+      story: [
+        'Pick a card. Any card. Was it the menu? It was the menu!',
+        "I made Baxter's wrench vanish. I still do not know where it went.",
+        'Tonight I did my greatest trick: a full house! They all came from your place.',
+      ],
+    },
+    {
+      name: 'Yuki',
+      quirk: 'Kite maker: waits a lot longer',
+      patience: 1.35,
+      story: [
+        'The wind was perfect this morning. My kite is now in another town.',
+        'Lucia found my kite. A family of ducks is living in it. They may keep it.',
+        'Look up when you close tonight. The big one with your logo is mine.',
+      ],
+    },
+    {
+      name: 'Baxter',
+      quirk: 'Plumber: hates waiting, pays extra',
+      patience: 0.85,
+      pay: 1.3,
+      story: [
+        'If it drips, I fix it. If it does not drip, I wait a little.',
+        "I found my wrench! It was inside Oscar's hat, next to a very calm rabbit.",
+        'I checked all your pipes while you were cooking. No charge. You feed me well.',
+      ],
+    },
+    {
+      name: 'Maya',
+      quirk: 'Diver: scares the seagull away',
+      gull: true,
+      story: [
+        'There is an octopus under the pier. She waves. I wave back. We are friends.',
+        'Arlo and I pulled three bicycles out of the sea. One still works!',
+        'We found an old bell down there. I think it should hang above your door.',
+      ],
+    },
+    {
+      name: 'Emil',
+      quirk: 'Clockmaker: triple tip if you are fast',
+      fast: 3,
+      story: [
+        'You served that man in nine seconds. I know, because I know everything in seconds.',
+        'Bonnie put an engine in my clock. It is now four minutes ahead of everybody.',
+        'I made you a clock. It has no numbers. It just says: time to eat.',
+      ],
+    },
+    {
+      name: 'Bonnie',
+      quirk: 'Mechanic: fills the HEAT bar faster',
+      heat: 1.6,
+      story: [
+        'I can hear what is wrong with any engine. Yours just needs more customers.',
+        'Emil brought me a clock to fix. I gave it wheels. He was very quiet.',
+        'My race car is finished! It is fast, it is red, and it smells like your kitchen.',
+      ],
+    },
+    {
+      name: 'Arlo',
+      quirk: 'Beach cleaner: the review counts twice',
+      review: 2,
+      story: [
+        'I pick up what others drop. Yesterday it was a whole piano.',
+        'Maya cleans below the water and I clean above it. We meet in the middle.',
+        'The beach won a prize for being so clean! I put your bin in my speech.',
+      ],
+    },
   ],
-  /* Teams of four who know each other (their stories mention one another). Every restaurant gets two teams: the first six
-     restaurants have only new faces, later ones mix the teams so that the restaurants next to each other never share anybody. */
+  /* Teams of four who know each other (their stories mention one another). Every restaurant gets three teams: two of the
+     first twelve and one of the last four, mixed so that the restaurants next to each other never share anybody. */
   TEAMS: [
     [0, 5, 2, 10],
     [1, 3, 4, 9],
@@ -517,6 +682,10 @@ const Regulars = {
     [36, 37, 38, 39],
     [40, 41, 42, 43],
     [44, 45, 46, 47],
+    [48, 49, 50, 51],
+    [52, 53, 54, 55],
+    [56, 57, 58, 59],
+    [60, 61, 62, 63],
   ],
   SHOPS: [
     'hotdog',
@@ -542,8 +711,9 @@ const Regulars = {
       k = n % 6,
       lap = Math.floor(n / 6),
       one = this.TEAMS[2 * k],
-      two = this.TEAMS[(2 * k + 1 + 2 * lap) % 12];
-    return one.concat(two);
+      two = this.TEAMS[(2 * k + 1 + 2 * lap) % 12],
+      three = this.TEAMS[12 + (n % 4)];
+    return one.concat(two).concat(three);
   },
   /* visits per person in one restaurant. Older saves had one list for all restaurants: everyone keeps their hearts in the restaurants they live in. */
   book(shop = Save.data.shop) {

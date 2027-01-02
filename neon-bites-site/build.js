@@ -5,7 +5,7 @@ const copy = (a, b) => { fs.mkdirSync(path.dirname(path.join(O, b)), { recursive
 const shops = fs.readdirSync(G + '/js/songs').map(f => f.replace('.js', ''));
 const walk = (d, r = '') => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? walk(d + '/' + f.name, r + f.name + '/') : [r + f.name]));
 // the people of Top Dog, and the two rude ones
-const Regulars = new Function(fs.readFileSync(G + '/js/regulars.js', 'utf8') + ';return Regulars')(), folk = [...Regulars.here('hotdog'), 48, 49];
+const Regulars = new Function(fs.readFileSync(G + '/js/regulars.js', 'utf8') + ';return Regulars')(), folk = [...Regulars.here('hotdog'), 90, 91, 92, 93];
 const wanted = f => {
   const n = f.replace(/\.\w+$/, ''), who = n.match(/^(person|acts)(\d+)$/);
   if (who) return folk.includes(+who[2]);

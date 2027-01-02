@@ -588,7 +588,7 @@ const UI = {
           if (Regulars.visits(i))
             this.btn(
               42 + (k % 3) * 296,
-              88 + Math.floor(k / 3) * 122,
+              76 + Math.floor(k / 3) * 96,
               286,
               90,
               r.name,
@@ -754,7 +754,7 @@ const UI = {
           const lvl = Save.upg(key),
             max = lvl >= u.costs.length,
             cost = u.costs[lvl];
-          if (max) return; // finished upgrades show a MAX badge instead
+          if (max || CONFIG.barred(key)) return; // finished upgrades show a MAX badge instead
           const [x, y, w] = this.upgSpot(i);
           this.btn(
             x + w - 122,
@@ -846,10 +846,11 @@ const UI = {
 
   awardTab: 0, // EASY, MEDIUM or HARD achievements
   page: 0, // which dozen of levels is showing
-  upgSpot: i => [42 + (i === 12 ? 1 : i % 3) * 296, 73 + Math.floor(i / 3) * 77, 286], // x, y, width (the shop's special is last, in the middle)
+  upgSpot: i => [i > 11 ? 164 + (i - 12) * 346 : 42 + (i % 3) * 296, 73 + Math.floor(i / 3) * 77, 286], // x, y, width (the last two: one OR the other)
   UPG_ICONS: {
     speed: 'bolt',
     server: 'main',
+    chef: 'flame',
     plates: 'plate',
     value: 'coin',
     refill: 'soda',
@@ -1130,7 +1131,9 @@ const UI = {
           const lvl = Save.upg(key),
             n = u.costs.length,
             [x, y, cw] = this.upgSpot(i),
-            sp = !!u.key;
+            sp = !!u.key,
+            shut = CONFIG.barred(key);
+          ctx.globalAlpha = shut ? 0.5 : 1;
           GUI.card(ctx, x, y, cw, 73, sp);
           this.badge(ctx, x + 34, y + 29, sp ? 'star' : this.UPG_ICONS[key]);
           GUI.fit(ctx, u.name.replace('★ ', ''), x + 72, y + 15, 17.5, cw - 82, sp ? '#a83a08' : '#d8560e', 'left');
@@ -1146,6 +1149,11 @@ const UI = {
             ctx.strokeStyle = k < lvl ? '#2a7a1a' : '#c9a873';
             ctx.stroke();
           }
+          ctx.globalAlpha = 1;
+          if (shut) {
+            GUI.icon(ctx, 'lock', x + cw - 94, y + 55, 10);
+            Art.text(ctx, 'NOT PICKED', x + cw - 46, y + 56, 13, '#8a5a2a', 'center', 0, 900);
+          }
           if (lvl >= n) {
             const mx = x + cw - 106;
             Art.rr(ctx, mx, y + 41, 92, 28, 14);
@@ -1158,6 +1166,21 @@ const UI = {
             Art.text(ctx, 'MAX', mx + 58, y + 56, 18, '#ffffff', 'center', 5, 900);
           }
         });
+        // the last two are a choice
+        GUI.shade(ctx, 4, 2, () => {
+          ctx.beginPath();
+          ctx.arc(480, 417, 25, 0, 7);
+          ctx.fillStyle = '#ff4f86';
+          ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.arc(480, 417, 25, 0, 7);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+        Art.text(ctx, 'OR', 480, 418, 20, '#ffffff', 'center', 5, 900);
+        GUI.fit(ctx, 'PICK ONE', 92, 411, 17, 116, '#a83a08', 'center');
+        GUI.fit(ctx, 'for good!', 92, 428, 13, 116, TX, 'center', 0, 600);
         break;
     }
   },
@@ -1517,12 +1540,10 @@ const UI = {
     ctx.strokeStyle = GUI.INK;
     ctx.stroke();
     GUI.fit(ctx, `At ${CONFIG.shop().name}`, 139, 20.5, 17, 208, '#ffffff', 'center', 5);
-    GUI.card(ctx, 634, 332, 286, 90, false);
-    GUI.wrap(ctx, 'Every restaurant has its own regulars. Open a new one to meet new people!', 777, 377, 15, 256, 19, TX, 'center');
     Regulars.here().forEach((i, at) => {
       const r = Regulars.LIST[i],
         x = 42 + (at % 3) * 296,
-        y = 88 + Math.floor(at / 3) * 122,
+        y = 76 + Math.floor(at / 3) * 96,
         n = Regulars.visits(i),
         h = Regulars.hearts(i),
         next = Regulars.STEPS[h],
@@ -1624,7 +1645,9 @@ const UI = {
     return this.shopList().some(([id, s]) => !Save.owns(id) && Save.data.coins >= s.cost);
   },
   canUpgrade() {
-    return CONFIG.shopUpgrades().some(([k, u]) => Save.upg(k) < u.costs.length && Save.data.coins >= u.costs[Save.upg(k)]);
+    return CONFIG.shopUpgrades().some(
+      ([k, u]) => Save.upg(k) < u.costs.length && !CONFIG.barred(k) && Save.data.coins >= u.costs[Save.upg(k)],
+    );
   },
 
   /* ---------- loading screen when the game opens: the name, Chef Pip, food, a bar and a tip ---------- */

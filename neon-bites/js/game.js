@@ -36,6 +36,7 @@ class Game {
     this.hands = []; // what the player is dragging: one per finger
     this.trips = []; // what the auto server is carrying: { load: hand, aim: target, t: 0..1 }
     this.serverT = 0; // seconds until its next trip
+    this.chefT = 0; // seconds until the auto cook puts the next thing on
     this.crumbs = 0;
     this.served = 0;
     this.lost = 0;
@@ -80,6 +81,7 @@ class Game {
     this.warmer.update(dt, this);
     this.tickHands(dt);
     this.tickServer(dt);
+    this.tickChef(dt);
     if (this.introT > 0) {
       this.introT -= dt;
       return;
@@ -399,6 +401,56 @@ class Game {
     this.trips = [];
   }
 
+  /* ---------------- the auto cook ----------------
+     The upgrade puts something on now and then, turns or stirs what it put on, and saves it before it is ruined.
+     The cheat does that for everything at once, cooks fast and puts the food on the plates. It only cooks what is wanted. */
+  tickChef(dt) {
+    const fast = Secrets.on('chef'),
+      lvl = Save.upg('chef');
+    if (Save.locked || this.over || this.introT > 0 || (!fast && !lvl)) return;
+    const every = fast ? 0.1 : CONFIG.UPGRADES.chef.every[lvl];
+    this.chefT = Math.min(this.chefT, every) - dt;
+    let empty = null,
+      food = false; // food goes before drinks
+    for (const s of this.stations) {
+      if (!s.active || s.def.kind !== 'cook') continue;
+      for (const q of s.slots) {
+        if (q.grab) continue;
+        if (fast || q.byChef) {
+          if (q.stirShown || q.shakeShown) q.tap(this);
+          else if (q.state === 'flip' && (fast || q.flipT < s.def.flipWindow - 1)) q.tap(this);
+          else if (fast && q.state === 'burnt') q.tap(this);
+          else if (q.state === 'done' && s.def.id !== 'drinks' && (fast || q.warn)) {
+            if (this.deliverToPlate(s.def.produces, { flavor: q.flavor, crispy: q.crispy })) q.empty();
+          }
+        }
+        const eats = s.def.id !== 'drinks';
+        if (q.state === 'empty' && (!empty || (eats && !food)) && this.wanted(s.def.produces, q.flavor) > 0) {
+          empty = q;
+          food = eats;
+        }
+      }
+    }
+    if (this.chefT > 0 || !empty) return;
+    this.chefT = every;
+    empty.start(true);
+  }
+  /* How many more of this the waiting customers need than there are ready or cooking. */
+  wanted(item, flavor) {
+    const id = item === 'patty' ? 'burger' : item,
+      alike = o => !flavor || !o || !o.flavor || o.flavor === flavor;
+    let n = 0;
+    for (const c of this.customers)
+      if (c.state === 'waiting' || c.state === 'walkin') for (const o of c.order) if (o.id === id && !o.done && alike(o)) n++;
+    for (const s of this.stations)
+      if (s.active && s.def.kind === 'cook' && s.def.produces === item)
+        for (const q of s.slots) if (q.state !== 'empty' && q.state !== 'burnt' && (!flavor || q.flavor === flavor)) n--;
+    for (const p of this.plates) if (p.ready && p.dish.id === id) n--;
+    for (const r of this.racks) if (r.item === item) for (const c of r.cups) if (c && alike(c)) n--;
+    for (const e of this.warmer.items) if (e && e.item === item && e.state !== 'ruined') n--;
+    return n;
+  }
+
   /* ---------------- the auto server ----------------
      The upgrade carries finished food to a customer now and then. The cheat is very fast, does several things at once,
      and also puts the food on plates and adds the toppings. It uses the same hands and targets as the player. */
@@ -597,19 +649,17 @@ class Game {
     tip *= (r.tip || 1) * ((quick && r.fast) || 1);
     if (this.twist === 'rich') tip *= 4;
     tip = c.rude ? Talk.FEE : Math.round(tip * Reviews.tier().tips); // rude ones pay for the trouble; the restaurant's reputation
-    if (!c.rude)
-      Reviews.add(
-        this,
-        c,
-        Secrets.on('reviews')
-          ? Reviews.judge(1, c.food === null ? null : 0.5, true, false)
-          : Reviews.judge(
-              c.frac,
-              c.food,
-              this.combo > 0,
-              this.stations.some(s => s.slots && s.slots.some(k => k.state === 'burnt')),
-            ),
-      );
+    if (!c.rude) {
+      const said = Secrets.on('reviews')
+        ? Reviews.judge(1, c.food === null ? null : 0.5, true, false)
+        : Reviews.judge(
+            c.frac,
+            c.food,
+            this.combo > 0,
+            this.stations.some(s => s.slots && s.slots.some(k => k.state === 'burnt')),
+          );
+      Reviews.add(this, c, c.critic ? Shift.judge(c, said.kind) : said);
+    }
     if (this.fever > 0) tip *= 2; // Fever = Double Tips
     if (Secrets.on('tips')) tip *= 3;
     if (this.comboT > 0) this.combo++;

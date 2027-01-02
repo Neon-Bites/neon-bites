@@ -165,7 +165,7 @@ class PlayTest {
         Bench.start(1920, 1080); booted(); fresh(); Save.data["shop"] = "hotdog"; Save.data["owned"] = arr("hotdog", "sushi"); Save.data["pals"] = null; Save.data["heard"] = null; Save.data["friends"] = obj("0" to 9.0, "5" to 16.0, "6" to 4.0); CONFIG.useShop("hotdog")
         ok("old hearts", Regulars.visits(0.0) == 9.0 && Regulars.hearts(5.0) == 3.0 && Regulars.best() == 2.0, Regulars.best())
         val shops = (Regulars.SHOPS as Arr).map { str(it) }; val teams = shops.map { s -> Regulars.here(s).map { num(it).toInt() } }
-        ok("48 people", teams.flatten().toSet().size == 48 && Regulars.LIST.count == 48 && Talk.OWN.count == 48); ok("no neighbours share", teams.zipWithNext().all { (a, b) -> a.none { it in b } }); ok("eight each", teams.all { it.toSet().size == 8 })
+        ok("64 people", teams.flatten().toSet().size == 64 && Regulars.LIST.count == 64 && Talk.OWN.count == 64); ok("no neighbours share", teams.zipWithNext().all { (a, b) -> a.none { it in b } }); ok("twelve each", teams.all { it.toSet().size == 12 })
         for (i in 0..49) ok("picture $i", Host.pic("person$i") != null && Host.pic("acts$i") != null)
         Save.data["coins"] = 20000.0; Styles.open(null); wait(0.6); Bench.shot("styles_stove"); val gold = Styles.LOOKS[4] as Obj
         ok("buy", Styles.buy("stove", gold) && num(Save.data["coins"]) == 17000.0 && Styles.worn("stove") == "gold"); ok("not twice", !Styles.buy("stove", gold)); for (p in listOf("box", "drinks", "counter", "bin")) Styles.buy(p, gold); ok("30 percent", kotlin.math.abs(Styles.pay() - 1.3) < 1e-9, Styles.pay())
@@ -241,5 +241,38 @@ class PlayTest {
         for (k in CONFIG.SHOPS.keys()) { val (served, lost) = shift(str(k), true, 0.0); ok("fast server ${str(k)}", served >= 15 && lost == 0.0, "$served $lost") }
         Save.data["difficulty"] = "easy"; val none = shift("hotdog", false, 0.0).first; val slow = shift("hotdog", false, 1.0).first; val quick = shift("hotdog", false, 3.0).first; val cheat = shift("hotdog", true, 0.0).first
         ok("nobody serves without it", none == 0.0, none); ok("the upgrade is slow", slow in 1.0..8.0, slow); ok("the last step is still slower than the cheat", quick >= slow && quick < cheat, "$slow $quick $cheat"); println("served in a minute: $slow, $quick, cheat $cheat"); Bench.end("server")
+    }
+
+    /** the auto cook: with both cheats nobody has to touch anything; server or cook, never both */
+    @Test fun chef() {
+        Bench.start(); booted(); fresh(); val all = { Save.data["coins"] = 99999.0; App.go("upgrades"); wait(0.3) }
+        val shift = { shop: String, cheats: Obj, level: Double ->
+            val g = kitchen(shop, 5.0); Save.data["cheats"] = cheats; Save.setUpg("server", 0.0); Save.setUpg("chef", level); g.spawnT = 0.0; App.go("playing")
+            var t = 0; while (t++ < 60 * 60 && !g.over) g.update(1 / 60.0, null); Triple(num(g.served), num(g.lost), num(g.burnt))
+        }
+        for (k in CONFIG.SHOPS.keys()) { val r = shift(str(k), obj("server" to true, "chef" to true), 0.0); ok("runs itself ${str(k)}", r.first >= 15 && r.second == 0.0 && r.third == 0.0, r) }
+        Save.data["difficulty"] = "easy"; val none = shift("hotdog", obj("server" to true), 0.0).first; val slow = shift("hotdog", obj("server" to true), 1.0).first; val cheat = shift("hotdog", obj("server" to true, "chef" to true), 0.0).first
+        ok("nobody cooks without it", none == 0.0, none); ok("the upgrade is slow", slow in 1.0..8.0 && slow < cheat, "$slow $cheat"); println("cooked in a minute: $slow, cheat $cheat")
+        for ((a, b) in listOf("server" to "chef", "chef" to "server")) {
+            fresh(); Save.data["cheats"] = obj(); all(); val keys = CONFIG.shopUpgrades().map { u, _ -> str((u as Arr)[0]) }; val at = { key: String -> val i = (0 until num(keys.len).toInt()).first { keys[it] == key }; val q = UI.upgSpot(i.toDouble()) as Arr; tap(num(q[0]) + num(q[2]) - 60, num(q[1]) + 54); wait(0.2) }
+            at(a); ok("bought $a", num(Save.upg(a)) == 1.0); val had = Save.data.d("coins"); at(b); ok("$b can not be bought any more", num(Save.upg(b)) == 0.0 && Save.data.d("coins") == had); at(a); ok("$a goes on", num(Save.upg(a)) == 2.0); Bench.shot("pick_$a")
+            Save.switchShop("hotdog"); Secrets.cheat(Secrets.CHEATS.find { c, _ -> (c as Obj).s("key") == "upgrades" } as Obj); ok("max upgrades keeps the choice", num(Save.upg(a)) == 3.0 && num(Save.upg(b)) == 0.0, "${Save.upg(a)} ${Save.upg(b)}")
+        }
+        Bench.end("chef")
+    }
+
+    /** the food critic and the boss judge the food and the time */
+    @Test fun vips() {
+        Bench.start(); booted(); fresh()
+        for (i in 0..1) for ((age, left, stars) in listOf(Triple(0.0, 25.0, 5.0), Triple(0.0, 5.0, 3.0), Triple(99.0, 25.0, 3.0), Triple(99.0, 5.0, 1.5))) {
+            val g = kitchen("hotdog", 5.0); App.go("playing"); g.spawnT = 99.0; val c = Customer(1.0, num(g.slotX!![1]), arr("hotdog"), 30.0); c.x = c.tx; c.state = "waiting"; g.customers!!.push(c); Shift.makeVip(c, i.toDouble()); wait(0.5); Bench.shot("vip_$i"); val had = Save.data.d("coins")
+            c.patience = left; c.give("hotdog", obj("age" to age)); g.pay(c, false); val got = Save.data.d("coins") - had - num(g.earned); val last = g.reviews[num(g.reviews.len).toInt() - 1] as Obj
+            ok("stars $i $age $left", last.d("stars") == stars, last); ok("gift only for both $i $age $left", (got > 0.0) == (stars == 5.0), got); wait(0.9); Bench.shot("vip_${i}_${stars}_$left"); wait(5.0)
+        }
+        val g = kitchen("hotdog", 5.0); App.go("playing"); g.spawnT = 99.0; val c = Customer(1.0, num(g.slotX!![1]), arr("hotdog"), 30.0); c.x = c.tx; c.state = "waiting"; g.customers!!.push(c); Shift.makeVip(c, 1.0); c.patience = 0.1; wait(1.0); ok("left without food", num(g.lost) == 1.0)
+        var came = 0; repeat(200) { Shift.begin(g); if (num(g.criticT) > 0) came++ }; ok("only sometimes", came in 85..155, came)
+        val met = HashMap<Int, Int>(); val shops = CONFIG.SHOPS.keys(); for (k in shops) { val h = Regulars.here(str(k)); ok("twelve regulars ${str(k)}", num(h.len) == 12.0 && (0..11).map { num(h[it]) }.toSet().size == 12); for (j in 0..11) met.merge(num(h[j]).toInt(), 1, Int::plus) }; ok("all 64 live somewhere", met.size == 64, met.size)
+        for (j in 0..11) Regulars.book()!![str(num(Regulars.here("hotdog")[j]).toInt())] = 15.0; App.go("regulars"); wait(0.5); Bench.shot("regulars12"); tap(42 + 2 * 296 + 140.0, 76 + 3 * 96 + 45.0); wait(0.3); ok("opens the last one", num(UI.friend) == num(Regulars.here()[11]), UI.friend); Bench.shot("friend12"); UI.friend = -1.0
+        Bench.end("vips")
     }
 }

@@ -147,7 +147,8 @@ const CONFIG = {
     fever: { name: 'Party lights', desc: 'Fever (Double Tips) lasts +4s', costs: [180, 400] },
     keepwarm: { name: 'Better warmer', desc: 'Warmer food lasts longer', costs: [100, 220, 380], mult: [1, 1.4, 1.8, 2.2] },
     autobin: { name: 'Auto-bin', desc: 'Spoiled food bins itself', costs: [200] },
-    server: { name: 'Auto server', desc: 'Slowly serves ready food', costs: [400, 900, 1600], every: [0, 9, 7, 5] },
+    server: { name: 'Auto server', desc: 'Slowly serves ready food', costs: [400, 900, 1600], every: [0, 9, 7, 5], not: 'chef' },
+    chef: { name: 'Auto cook', desc: 'Slowly cooks the orders', costs: [400, 900, 1600], every: [0, 9, 7, 5], not: 'server' },
     pay: { name: 'Famous chef', desc: 'Customers pay 5% more', costs: [180, 360, 640, 1040, 1600], mult: [1, 1.05, 1.1, 1.15, 1.2, 1.25] },
   },
 
@@ -679,6 +680,26 @@ CONFIG.SERVER_UPGRADES = {
   paella: 'Dancing waiter',
   icecream: 'Penguin waiter',
 };
+/* Who cooks for you once the auto cook is bought. */
+CONFIG.CHEF_UPGRADES = {
+  hotdog: 'Parrot cook',
+  donut: 'Night baker',
+  pizza: 'Nonna Rosa',
+  beach: 'Crab with a spatula',
+  taco: 'Cactus cook',
+  ramen: 'Broth robot',
+  sushi: 'Octopus chef',
+  crepe: 'Crêpe machine',
+  waffle: 'Waffle robot',
+  kebab: 'Grill robot',
+  dumpling: 'Panda cook',
+  pho: 'Heron cook',
+  curry: 'Elephant cook',
+  fishchips: 'Otter at the fryer',
+  bbq: 'Bear pitmaster',
+  paella: 'Paella robot',
+  icecream: 'Polar bear',
+};
 /* What putting life back into food is called; ice cream and sushi don't get "reheated". */
 CONFIG.reheatWord = () => ({ icecream: 'CHILL', sushi: 'FRESHEN' })[Save.data.shop] || 'REHEAT';
 /* Cold food is kept in a freezer or a fridge instead of a warmer, and lasts longer there. '' = this shop has a warmer. */
@@ -739,12 +760,21 @@ CONFIG.shopUpgrades = () => {
       ],
       autobin: [bin, CONFIG.UPGRADES.autobin.desc],
       server: [CONFIG.SERVER_UPGRADES[Save.data.shop] || CONFIG.UPGRADES.server.name, CONFIG.UPGRADES.server.desc],
+      chef: [CONFIG.CHEF_UPGRADES[Save.data.shop] || CONFIG.UPGRADES.chef.name, CONFIG.UPGRADES.chef.desc],
       pay: [CONFIG.PAY_UPGRADES[Save.data.shop] || CONFIG.UPGRADES.pay.name, CONFIG.UPGRADES.pay.desc],
     };
-  return Object.entries(CONFIG.UPGRADES)
-    .map(([k, u]) => [k, { ...u, name: names[k][0], desc: names[k][1], costs: u.costs.map(c => Math.round((c * su.costMult) / 5) * 5) }])
-    .concat([[su.special.key, su.special]]); // + this shop's unique upgrade
+  const all = Object.entries(CONFIG.UPGRADES).map(([k, u]) => [
+    k,
+    { ...u, name: names[k][0], desc: names[k][1], costs: u.costs.map(c => Math.round((c * su.costMult) / 5) * 5) },
+  ]);
+  // then this shop's unique upgrade, and at the very end the two of which you can only have one
+  return all
+    .filter(([, u]) => !u.not)
+    .concat([[su.special.key, su.special]])
+    .concat(all.filter(([, u]) => u.not));
 };
+/* auto server or auto cook: whoever buys one can not buy the other in that restaurant */
+CONFIG.barred = key => !!(CONFIG.UPGRADES[key] && CONFIG.UPGRADES[key].not && Save.upg(CONFIG.UPGRADES[key].not) > 0);
 
 /* =====================================================================
    10 MORE SHOPS – built from one compact table so they're easy to tweak.

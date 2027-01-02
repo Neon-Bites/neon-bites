@@ -12,7 +12,7 @@ object Awards {
 
     fun setup() {
         TIERS = arr(obj("key" to "easy", "name" to "EASY", "color" to "#4cc832", "shells" to 60.0), obj("key" to "medium", "name" to "MEDIUM", "color" to "#ffb31a", "shells" to 200.0, "prize" to "double"), obj("key" to "hard", "name" to "HARD", "color" to "#f0382e", "shells" to 1000.0, "prize" to "gold", "extra" to "double"))
-        LIST = arr(obj("id" to "serve1", "tier" to 0.0, "name" to "First orders", "text" to "Serve 25 customers", "icon" to "happy", "n" to 25.0, "now" to { Awards.stat("served") }, "prize" to "time"), obj("id" to "five1", "tier" to 0.0, "name" to "Yummy!", "text" to "Get 10 five-star comments", "icon" to "star", "n" to 10.0, "now" to { Awards.stat("five") }, "prize" to "calm"), obj("id" to "fever1", "tier" to 0.0, "name" to "Heating up", "text" to "Start FEVER 3 times", "icon" to "flame", "n" to 3.0, "now" to { Awards.stat("fevers") }, "prize" to "cash"), obj("id" to "gull1", "tier" to 0.0, "name" to "Shoo!", "text" to "Chase away 3 seagulls", "icon" to "bolt", "n" to 3.0, "now" to { Awards.stat("gulls") }, "prize" to "time"), obj("id" to "upg1", "tier" to 0.0, "name" to "New gear", "text" to "Buy 3 upgrades", "icon" to "upgrade", "n" to 3.0, "now" to { Awards.upgrades() }, "prize" to "cash"), obj("id" to "level1", "tier" to 0.0, "name" to "Moving up", "text" to "Reach level 4", "icon" to "levels", "n" to 4.0, "now" to { Awards.level() }, "prize" to "calm"), obj("id" to "serve2", "tier" to 1.0, "name" to "Busy kitchen", "text" to "Serve 250 customers", "icon" to "happy", "n" to 250.0, "now" to { Awards.stat("served") }), obj("id" to "five2", "tier" to 1.0, "name" to "Crowd favourite", "text" to "Get 100 five-star comments", "icon" to "star", "n" to 100.0, "now" to { Awards.stat("five") }), obj("id" to "chal2", "tier" to 1.0, "name" to "Challenger", "text" to "Finish 10 shift challenges", "icon" to "check", "n" to 10.0, "now" to { Awards.stat("challenges") }), obj("id" to "critic2", "tier" to 1.0, "name" to "Under cover", "text" to "Impress the food critic 3 times", "icon" to "help", "n" to 3.0, "now" to { Awards.stat("critic") }), obj("id" to "own2", "tier" to 1.0, "name" to "Small empire", "text" to "Own 4 restaurants", "icon" to "home", "n" to 4.0, "now" to { Save.data.a("owned").len }), obj("id" to "clean2", "tier" to 1.0, "name" to "Spotless", "text" to "3 shifts: nothing ruined, no walk-outs", "icon" to "pan", "n" to 3.0, "now" to { Awards.stat("clean") }), obj("id" to "serve3", "tier" to 2.0, "name" to "Living legend", "text" to "Serve 1500 customers", "icon" to "happy", "n" to 1500.0, "now" to { Awards.stat("served") }), obj("id" to "earn3", "tier" to 2.0, "name" to "Shell tycoon", "text" to "Earn 50000 shells from orders", "icon" to "coin", "n" to 50000.0, "now" to { Awards.stat("earned") }), obj("id" to "hard3", "tier" to 2.0, "name" to "Master chef", "text" to "3 stars on HARD, 10 times", "icon" to "star", "n" to 10.0, "now" to { Awards.stat("hard3") }), obj("id" to "fame3", "tier" to 2.0, "name" to "Talk of the town", "text" to "Make 5 restaurants FAMOUS", "icon" to "heart", "n" to 5.0, "now" to { 
+        LIST = arr(obj("id" to "serve1", "tier" to 0.0, "name" to "First orders", "text" to "Serve 25 customers", "icon" to "happy", "n" to 25.0, "now" to { Awards.stat("served") }, "prize" to "time"), obj("id" to "five1", "tier" to 0.0, "name" to "Yummy!", "text" to "Get 10 five-star comments", "icon" to "star", "n" to 10.0, "now" to { Awards.stat("five") }, "prize" to "calm"), obj("id" to "fever1", "tier" to 0.0, "name" to "Heating up", "text" to "Start FEVER 3 times", "icon" to "flame", "n" to 3.0, "now" to { Awards.stat("fevers") }, "prize" to "cash"), obj("id" to "gull1", "tier" to 0.0, "name" to "Shoo!", "text" to "Chase away 3 seagulls", "icon" to "bolt", "n" to 3.0, "now" to { Awards.stat("gulls") }, "prize" to "time"), obj("id" to "upg1", "tier" to 0.0, "name" to "New gear", "text" to "Buy 3 upgrades", "icon" to "upgrade", "n" to 3.0, "now" to { Awards.upgrades() }, "prize" to "cash"), obj("id" to "level1", "tier" to 0.0, "name" to "Moving up", "text" to "Reach level 4", "icon" to "levels", "n" to 4.0, "now" to { Awards.level() }, "prize" to "calm"), obj("id" to "serve2", "tier" to 1.0, "name" to "Busy kitchen", "text" to "Serve 250 customers", "icon" to "happy", "n" to 250.0, "now" to { Awards.stat("served") }), obj("id" to "five2", "tier" to 1.0, "name" to "Crowd favourite", "text" to "Get 100 five-star comments", "icon" to "star", "n" to 100.0, "now" to { Awards.stat("five") }), obj("id" to "chal2", "tier" to 1.0, "name" to "Challenger", "text" to "Finish 10 shift challenges", "icon" to "check", "n" to 10.0, "now" to { Awards.stat("challenges") }), obj("id" to "critic2", "tier" to 1.0, "name" to "Top marks", "text" to "Impress the critic or the boss 3 times", "icon" to "help", "n" to 3.0, "now" to { Awards.stat("critic") }), obj("id" to "own2", "tier" to 1.0, "name" to "Small empire", "text" to "Own 4 restaurants", "icon" to "home", "n" to 4.0, "now" to { Save.data.a("owned").len }), obj("id" to "clean2", "tier" to 1.0, "name" to "Spotless", "text" to "3 shifts: nothing ruined, no walk-outs", "icon" to "pan", "n" to 3.0, "now" to { Awards.stat("clean") }), obj("id" to "serve3", "tier" to 2.0, "name" to "Living legend", "text" to "Serve 1500 customers", "icon" to "happy", "n" to 1500.0, "now" to { Awards.stat("served") }), obj("id" to "earn3", "tier" to 2.0, "name" to "Shell tycoon", "text" to "Earn 50000 shells from orders", "icon" to "coin", "n" to 50000.0, "now" to { Awards.stat("earned") }), obj("id" to "hard3", "tier" to 2.0, "name" to "Master chef", "text" to "3 stars on HARD, 10 times", "icon" to "star", "n" to 10.0, "now" to { Awards.stat("hard3") }), obj("id" to "fame3", "tier" to 2.0, "name" to "Talk of the town", "text" to "Make 5 restaurants FAMOUS", "icon" to "heart", "n" to 5.0, "now" to { 
             ((Save.data["rep"] as Obj?) ?: obj()).values().filter { _r, _ ->
                 val r = num(_r)
                 (r >= Reviews.TIERS.o(0).d("at"))
@@ -21,14 +21,14 @@ object Awards {
     }
 
     fun stat(k: String): Double {
-        return (((Save.data["stat"] as Obj?) ?: obj())[k] as Double?).let { _t256 -> if (truthy(_t256)) num(_t256) else 0.0 }
+        return (((Save.data["stat"] as Obj?) ?: obj())[k] as Double?).let { _t272 -> if (truthy(_t272)) num(_t272) else 0.0 }
     }
 
     fun add(k: String, n: Double = 1.0) {
         val s: Obj? = run { Save.data["stat"] = ((Save.data["stat"] as Obj?) ?: obj()); (Save.data["stat"] as Obj?) }
         val q: String = "${k}@${Save.data.s("difficulty")}"
-        s!![k] = ((s!![k] as Double?).let { _t258 -> if (truthy(_t258)) num(_t258) else 0.0 } + n)
-        s!![q] = ((s!![q] as Double?).let { _t260 -> if (truthy(_t260)) num(_t260) else 0.0 } + n)
+        s!![k] = ((s!![k] as Double?).let { _t274 -> if (truthy(_t274)) num(_t274) else 0.0 } + n)
+        s!![q] = ((s!![q] as Double?).let { _t276 -> if (truthy(_t276)) num(_t276) else 0.0 } + n)
     }
 
     fun upgrades(): Double {
@@ -53,7 +53,7 @@ object Awards {
     }
 
     fun state(a: Obj): Double {
-        return (((Save.data["awards"] as Obj?) ?: obj())[a.s("id")] as Double?).let { _t261 -> if (truthy(_t261)) num(_t261) else 0.0 }
+        return (((Save.data["awards"] as Obj?) ?: obj())[a.s("id")] as Double?).let { _t277 -> if (truthy(_t277)) num(_t277) else 0.0 }
     }
 
     fun mark(a: Obj, v: Double) {
@@ -93,7 +93,7 @@ object Awards {
 
     fun gifts(a: Obj): Arr {
         val T: Obj? = (Awards.TIERS[a.d("tier")] as Obj?)
-        return arr((a["prize"] as String?).let { _t263 -> if (truthy(_t263)) _t263 else (T!!["prize"] as String?) }, (T!!["extra"] as String?)).filter { _k, _ ->
+        return arr((a["prize"] as String?).let { _t279 -> if (truthy(_t279)) _t279 else (T!!["prize"] as String?) }, (T!!["extra"] as String?)).filter { _k, _ ->
             val k = (_k as String?)
             truthy(k)
         }

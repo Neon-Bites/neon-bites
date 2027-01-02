@@ -625,10 +625,10 @@ object GUI {
 
     fun poly(c: Ctx, pts: Arr) {
         c.beginPath()
-        pts.forEach { _t280, _i ->
-            val _t281 = (_t280 as Arr)
-            val x: Double = _t281.d(0)
-            val y: Double = _t281.d(1)
+        pts.forEach { _t296, _i ->
+            val _t297 = (_t296 as Arr)
+            val x: Double = _t297.d(0)
+            val y: Double = _t297.d(1)
             val i = num(_i)
             if (truthy(i)) {
                 c.lineTo(x, y)
@@ -653,10 +653,10 @@ object GUI {
     fun line(c: Ctx, draw: (Ctx) -> Unit, w: Double = 6.0) {
         c.lineCap = "round"
         c.lineJoin = c.lineCap
-        for (_t282 in arr(arr((w + 6.0), GUI.INK), arr(w, "#ffffff"))) {
-            val _t283 = (_t282 as Arr)
-            val lw: Double = _t283.d(0)
-            val col: String = _t283.s(1)
+        for (_t298 in arr(arr((w + 6.0), GUI.INK), arr(w, "#ffffff"))) {
+            val _t299 = (_t298 as Arr)
+            val lw: Double = _t299.d(0)
+            val col: String = _t299.s(1)
             c.beginPath()
             draw(c)
             c.lineWidth = lw
@@ -807,14 +807,14 @@ object GUI {
         ctx.stroke()
     }
 
-    fun bar(ctx: Ctx, x: Double, y: Double, w: Double, h: Double, k: Double, color: Any?) {
+    fun bar(ctx: Ctx, x: Double, y: Double, w: Any?, h: Double, k: Double, color: Any?) {
         Art.rr(ctx, x, y, w, h, (h / 2.0))
         ctx.fillStyle = SkinArt.lin(ctx, 0.0, y, 0.0, (y + h), arr(arr(0.0, "#4e2204"), arr(1.0, "#8a4614")))
         ctx.fill()
-        val fw: Double = (maxOf(0.0, minOf(1.0, k)) * (w - 4.0))
+        val fw: Double = (maxOf(0.0, minOf(1.0, k)) * (num(w) - 4.0))
         if ((fw > 1.0)) {
             ctx.save()
-            Art.rr(ctx, (x + 2.0), (y + 2.0), (w - 4.0), (h - 4.0), ((h - 4.0) / 2.0))
+            Art.rr(ctx, (x + 2.0), (y + 2.0), (num(w) - 4.0), (h - 4.0), ((h - 4.0) / 2.0))
             ctx.clip()
             ctx.fillStyle = (if ((typeOf(color) == "string")) GUI.gloss(ctx, (color as String), y, h) else (color as Grad))
             ctx.fillRect((x + 2.0), (y + 2.0), fw, (h - 4.0))
@@ -850,7 +850,7 @@ object GUI {
     }
 
     fun Art_button(ctx: Ctx, x: Any?, y: Double?, w: Any?, h: Double?, label: String?, size: Double, color: String?, off: Boolean?, o: Obj = obj()) {
-        val c: String? = (if ((off == true)) "#b5a999" else (GUI.SHADES[str(color)] as String?).let { _t287 -> if (truthy(_t287)) _t287 else color })
+        val c: String? = (if ((off == true)) "#b5a999" else (GUI.SHADES[str(color)] as String?).let { _t303 -> if (truthy(_t303)) _t303 else color })
         val r: Double = (if (((o["round"] as Boolean?) == true)) (num(h) / 2.0) else minOf(20.0, (num(h) * 0.42)))
         val e: Double = maxOf(3.0, (num(h) * 0.1))
         val pale: Boolean = (c == GUI.CREAM)
@@ -891,7 +891,7 @@ object GUI {
             GUI.icon(ctx, (o["icon"] as String?)!!, (num(x) + (num(w) / 2.0)), cy, (num(h) * 0.33), null)
             return
         }
-        val ir: Double = (o["iconSize"] as Double?).let { _t289 -> if (truthy(_t289)) num(_t289) else minOf((num(h) * 0.32), (size * 0.8)) }
+        val ir: Double = (o["iconSize"] as Double?).let { _t305 -> if (truthy(_t305)) num(_t305) else minOf((num(h) * 0.32), (size * 0.8)) }
         val tw: Double = minOf(GUI.width(ctx, label!!, size), ((num(w) - (ir * 2.0)) - 30.0))
         val x0: Double = (num(x) + ((((num(w) - tw) - (ir * 2.0)) - 9.0) / 2.0))
         ctx.save()

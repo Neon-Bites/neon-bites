@@ -66,23 +66,26 @@ static func line(kind = null):
 	return last
 
 static func add(game = null, c = null, r = null):
-	var text = Talk.fit(c, line(r.get("kind")))
+	var text = (r.get("text") if G.t(r.get("text")) else Talk.fit(c, line(r.get("kind"))))
 	var was = tier()
 	var n = (Shift.CRITIC.get("reviews") if G.t(c.get("critic")) else (c.get("reg").get("review") if G.t(c.get("reg").get("review")) else 1.0))
 	c.says = {"text": text, "stars": r.get("stars")}
 	c.stay = STAY
-	game.get("reviews").append({"name": ("the critic" if G.t(c.get("critic")) else c.get("reg").get("name")), "text": text, "stars": r.get("stars"), "kind": r.get("kind")})
+	game.get("reviews").append({"name": (c.get("reg").get("who") if G.t(c.get("critic")) else c.get("reg").get("name")), "text": text, "stars": r.get("stars"), "kind": r.get("kind")})
 	Save.data.rep = (Save.data.get("rep") if G.t(Save.data.get("rep")) else {})
 	var rep_2 = Save.data.get("rep")
 	var id = Save.data.get("shop")
 	for i in range(0, G.up(n)):
 		game.get("ratings").append(r.get("stars"))
 		G.si(rep_2, id, (rep(id) + ((r.get("stars") - rep(id)) * PULL)))
-	keep(id, {"w": c.get("who"), "n": ("The food critic" if G.t(c.get("critic")) else c.get("reg").get("name")), "t": text, "s": r.get("stars"), "k": r.get("kind")})
+	keep(id, {"w": c.get("who"), "n": (c.get("reg").get("who") if G.t(c.get("critic")) else c.get("reg").get("name")), "t": text, "s": r.get("stars"), "k": r.get("kind")})
 	if (r.get("stars") >= 4.5):
 		Awards.add("five")
-	if G.t(c.get("critic")):
-		Shift.verdict(game, c, r.get("stars"))
+	if (G.t(c.get("critic")) and G.t(r.get("text"))):
+		Shift.verdict(game, c, r)
+	else:
+		if G.t(c.get("critic")):
+			Shift.left(c)
 	var now = tier()
 	if ((not G.eq(now, was)) and (not G.includes(game.get("told"), now.get("name")))):
 		game.get("told").append(now.get("name"))

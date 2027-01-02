@@ -16,6 +16,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
     override var lid: Double? = null
     override var state: String? = null
     var t: Double = 0.0
+    var byChef: Boolean = false
     override var grab: Boolean? = null
     var held: Double = 0.0
     var flipped: Boolean = false
@@ -35,14 +36,14 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         this.flavor = flavor
         this.x = x
         this.y = y
-        this.r = (station.def!!["r"] as Double?).let { _t402 -> if (truthy(_t402)) num(_t402) else 50.0 }
+        this.r = (station.def!!["r"] as Double?).let { _t418 -> if (truthy(_t418)) num(_t418) else 50.0 }
         this.lid = 0.0
         this.clear()
     }
 
     val cookTime: Double
         get() {
-            return (if (Secrets.on("cook")) 0.25 else (num(this.def!!["cookTime"]) * num(((CONFIG.UPGRADES.o("speed")["mult"] as Arr?)!![Save.upg("speed")] as Double?))))
+            return (if (Secrets.on("cook")) 0.25 else (((if (Secrets.on("chef")) 0.3 else 1.0) * num(this.def!!["cookTime"])) * num(((CONFIG.UPGRADES.o("speed")["mult"] as Arr?)!![Save.upg("speed")] as Double?))))
         }
 
     val progress: Double
@@ -63,6 +64,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
     fun clear() {
         this.state = "empty"
         this.t = 0.0
+        this.byChef = false
         this.grab = false
         this.held = 0.0
         this.flipped = false
@@ -75,8 +77,10 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         this.stirT = 0.0
     }
 
-    fun start() {
+    fun start(chef_: Boolean?) {
+        val chef: Boolean = chef_ ?: false
         this.clear()
+        this.byChef = chef
         this.state = "cooking"
         Sfx.play((if (((this.def!!.s("id") == "drinks") || ((this.def!!["wet"] as Boolean?) == true))) "pour" else (if (((this.def!!["smoke"] as Boolean?) == true)) "place" else (if (same(this.def!!["produces"], "icecream")) "squish" else "sizzle"))), null)
     }
@@ -119,7 +123,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
                         this.stirShown = false
                         this.t = maxOf(0.0, (this.t - (this.cookTime * 0.35)))
                         FX.puff(this.x, (num(this.y) - 10.0), "#ffffffaa", 8.0, 10.0, 70.0)
-                        FX.float((d!!["overLabel"] as String?).let { _t404 -> if (truthy(_t404)) _t404!! else "BOILED OVER!" }, this.x, (num(this.y) - 60.0), CONFIG.COLORS.s("red"), 20.0)
+                        FX.float((d!!["overLabel"] as String?).let { _t420 -> if (truthy(_t420)) _t420!! else "BOILED OVER!" }, this.x, (num(this.y) - 60.0), CONFIG.COLORS.s("red"), 20.0)
                         Sfx.play("nope", null)
                         game!!.onBoilOver()
                     }
@@ -184,21 +188,21 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
     override fun tap(game: Any?, _p1: Double?, _p2: Any?): Boolean? {
         when (this.state) {
             "empty" -> {
-                this.start()
+                this.start(null)
             }
             "flip" -> {
                 this.flipAnim = (if (((this.def!!["smoke"] as Boolean?) == true)) 0.6 else 0.35)
                 this.flipped = true
                 this.state = "cooking"
                 Sfx.play("flip", null)
-                FX.float((this.def!!["flipLabel"] as String?).let { _t406 -> if (truthy(_t406)) _t406!! else "FLIP!" }, this.x, (num(this.y) - 50.0), CONFIG.COLORS.s("cyan"), 26.0)
+                FX.float((this.def!!["flipLabel"] as String?).let { _t422 -> if (truthy(_t422)) _t422!! else "FLIP!" }, this.x, (num(this.y) - 50.0), CONFIG.COLORS.s("cyan"), 26.0)
             }
             "cooking" -> {
                 if (this.stirShown) {
                     this.stirred = true
                     this.stirShown = false
                     Sfx.play("flip", null)
-                    FX.float((this.def!!["stirred"] as String?).let { _t408 -> if (truthy(_t408)) _t408!! else "STIRRED!" }, this.x, (num(this.y) - 50.0), CONFIG.COLORS.s("pink"), 22.0)
+                    FX.float((this.def!!["stirred"] as String?).let { _t424 -> if (truthy(_t424)) _t424!! else "STIRRED!" }, this.x, (num(this.y) - 50.0), CONFIG.COLORS.s("pink"), 22.0)
                 } else {
                     if (this.shakeShown) {
                         this.crispy = true
@@ -220,7 +224,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
     override fun empty(): Any? {
         this.clear()
         if ((same(this.def!!["twist"], "autorefill") && (Save.upg("refill") > 0.0))) {
-            this.start()
+            this.start(null)
         }
         return null
     }
@@ -230,7 +234,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         val d: Obj? = this.def
         val shakeX: Double = (if ((this.shakeT > 0.0)) (sin((t * 80.0)) * 5.0) else 0.0)
         val hot: Boolean = (this.state != "empty")
-        val base: Any? = (d!!["base"]).let { _t410 -> if (truthy(_t410)) _t410 else d!!.s("id") }
+        val base: Any? = (d!!["base"]).let { _t426 -> if (truthy(_t426)) _t426 else d!!.s("id") }
         if ((d!!.s("id") != "drinks")) {
             ctx.save()
             ctx.fillStyle = "rgba(0,0,0,.3)"
@@ -358,7 +362,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         }
         val fx: Double = (num(this.x) + shakeX)
         if ((this.state == "empty")) {
-            Sprites.Art_text(ctx, (if ((d!!.s("id") == "drinks")) "POUR" else (d!!["startLabel"] as String?).let { _t414 -> if (truthy(_t414)) _t414!! else "TAP" }), this.x, this.y, 18.0, (if (same(base, "grill")) "#ffffff88" else "#00000066"))
+            Sprites.Art_text(ctx, (if ((d!!.s("id") == "drinks")) "POUR" else (d!!["startLabel"] as String?).let { _t430 -> if (truthy(_t430)) _t430!! else "TAP" }), this.x, this.y, 18.0, (if (same(base, "grill")) "#ffffff88" else "#00000066"))
             return
         }
         if ((this.grab == true)) {
@@ -406,7 +410,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
             ctx.translate(num(this.x), (num(this.y) - 66.0))
             ctx.scale(pulse, pulse)
             Art.panel(ctx, -42.0, -18.0, 84.0, 36.0, 18.0, C.s("cyan"), C.s("white"), 16.0)
-            Sprites.Art_text(ctx, (d!!["flipLabel"] as String?).let { _t416 -> if (truthy(_t416)) _t416!! else "FLIP!" }, 0.0, 1.0, 22.0, C.s("ink"))
+            Sprites.Art_text(ctx, (d!!["flipLabel"] as String?).let { _t432 -> if (truthy(_t432)) _t432!! else "FLIP!" }, 0.0, 1.0, 22.0, C.s("ink"))
             ctx.restore()
         }
         if (this.stirShown) {
@@ -415,7 +419,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
             ctx.translate(num(this.x), (num(this.y) - 58.0))
             ctx.scale(pulse, pulse)
             Art.panel(ctx, -40.0, -17.0, 80.0, 34.0, 17.0, C.s("pink"), C.s("white"), 16.0)
-            Sprites.Art_text(ctx, (d!!["stirLabel"] as String?).let { _t418 -> if (truthy(_t418)) _t418!! else "STIR!" }, 0.0, 1.0, 20.0, C.s("ink"))
+            Sprites.Art_text(ctx, (d!!["stirLabel"] as String?).let { _t434 -> if (truthy(_t434)) _t434!! else "STIR!" }, 0.0, 1.0, 20.0, C.s("ink"))
             ctx.restore()
             Art.ring(ctx, this.x, this.y, (this.r + 10.0), (this.stirT / (num(d!!["stirWindow"]) * CONFIG.diff().d("burn"))), C.s("pink"))
         }
@@ -435,7 +439,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
             Sprites.Art_text(ctx, "✓", (num(this.x) + (this.r * 0.75)), (num(this.y) - (this.r * 0.8)), 26.0, C.s("green"), "center", 12.0)
         }
         if (burnt) {
-            Sprites.Art_text(ctx, (d!!["burntLabel"] as String?).let { _t420 -> if (truthy(_t420)) _t420!! else "BURNT" }, this.x, ((num(this.y) + this.r) - 8.0), 17.0, C.s("red"), "center", 10.0)
+            Sprites.Art_text(ctx, (d!!["burntLabel"] as String?).let { _t436 -> if (truthy(_t436)) _t436!! else "BURNT" }, this.x, ((num(this.y) + this.r) - 8.0), 17.0, C.s("red"), "center", 10.0)
         }
     }
 
@@ -447,7 +451,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         val C: Obj = CONFIG.COLORS
         val d: Obj? = this.def
         val shop: String? = (Save.data["shop"] as String?)
-        val base: Any? = (d!!["base"]).let { _t422 -> if (truthy(_t422)) _t422 else d!!.s("id") }
+        val base: Any? = (d!!["base"]).let { _t438 -> if (truthy(_t438)) _t438 else d!!.s("id") }
         val drinks: Boolean = (d!!.s("id") == "drinks")
         val sx: Double = (if ((this.shakeT > 0.0)) (sin((t * 80.0)) * 5.0) else 0.0)
         val x: Double = (num(this.x) + sx)
@@ -465,7 +469,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         if ((this.state == "empty")) {
             this.lid = 0.0
             ctx.globalAlpha = (0.6 + (0.25 * sin(((t * 3.0) + num(this.x)))))
-            word((if (drinks) "POUR" else (d!!["startLabel"] as String?).let { _t426 -> if (truthy(_t426)) _t426!! else "TAP" }), (num(y) + (if (drinks) -4.0 else 4.0)), (if (drinks) 14.0 else 19.0), "#ffffff")
+            word((if (drinks) "POUR" else (d!!["startLabel"] as String?).let { _t442 -> if (truthy(_t442)) _t442!! else "TAP" }), (num(y) + (if (drinks) -4.0 else 4.0)), (if (drinks) 14.0 else 19.0), "#ffffff")
             ctx.globalAlpha = 1.0
             return
         }
@@ -532,11 +536,11 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         }
         if ((this.state == "flip")) {
             ring((num(this.flipT) / num(d!!["flipWindow"])), C.s("cyan"), null)
-            prompt((d!!["flipLabel"] as String?).let { _t428 -> if (truthy(_t428)) _t428!! else "FLIP!" }, "#22b8ff")
+            prompt((d!!["flipLabel"] as String?).let { _t444 -> if (truthy(_t444)) _t444!! else "FLIP!" }, "#22b8ff")
         }
         if (this.stirShown) {
             ring((this.stirT / (num(d!!["stirWindow"]) * CONFIG.diff().d("burn"))), C.s("pink"), (this.r + 6.0))
-            prompt((d!!["stirLabel"] as String?).let { _t430 -> if (truthy(_t430)) _t430!! else "STIR!" }, "#ff4f9a")
+            prompt((d!!["stirLabel"] as String?).let { _t446 -> if (truthy(_t446)) _t446!! else "STIR!" }, "#ff4f9a")
         }
         if ((this.state == "done")) {
             if (!same(d!!["burnTime"], Double.POSITIVE_INFINITY)) {
@@ -548,7 +552,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
             Sprites.Art_text(ctx, "✓", bx, (by + 1.0), 16.0, "#ffffff")
         }
         if (burnt) {
-            word((d!!["burntLabel"] as String?).let { _t432 -> if (truthy(_t432)) _t432!! else "BURNT" }, ((num(y) + this.r) - 20.0), 18.0, "#ff5a4a")
+            word((d!!["burntLabel"] as String?).let { _t448 -> if (truthy(_t448)) _t448!! else "BURNT" }, ((num(y) + this.r) - 20.0), 18.0, "#ff5a4a")
         }
     }
 
@@ -562,6 +566,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         "lid" -> lid = (v as Double?)
         "state" -> state = (v as String?)
         "t" -> t = num(v)
+        "byChef" -> byChef = (v == true)
         "grab" -> grab = (v as Boolean?)
         "held" -> held = num(v)
         "flipped" -> flipped = (v == true)
@@ -586,6 +591,7 @@ class CookSlot(station: CookStation, x: Double, y: Double, flavor: String?) : En
         "lid" -> lid
         "state" -> state
         "t" -> t
+        "byChef" -> byChef
         "grab" -> grab
         "held" -> held
         "flipped" -> flipped

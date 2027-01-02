@@ -21,6 +21,7 @@ class CookSlot {
   clear() {
     this.state = 'empty'; // empty | cooking | flip | done | burnt
     this.t = 0; // cook progress in seconds
+    this.byChef = false; // the auto cook put it on, and looks after it
     this.grab = false; // the player is dragging it away right now
     this.held = 0; // seconds sitting done (burn timer)
     this.flipped = false;
@@ -33,7 +34,7 @@ class CookSlot {
     this.stirT = 0;
   }
   get cookTime() {
-    return Secrets.on('cook') ? 0.25 : this.def.cookTime * CONFIG.UPGRADES.speed.mult[Save.upg('speed')];
+    return Secrets.on('cook') ? 0.25 : (Secrets.on('chef') ? 0.3 : 1) * this.def.cookTime * CONFIG.UPGRADES.speed.mult[Save.upg('speed')];
   }
   get progress() {
     return this.t / this.cookTime;
@@ -45,8 +46,9 @@ class CookSlot {
     return this.state === 'done' && this.def.burnTime !== Infinity && this.held > this.burnTime * 0.55;
   }
 
-  start() {
+  start(chef = false) {
     this.clear();
+    this.byChef = chef;
     this.state = 'cooking';
     Sfx.play(
       this.def.id === 'drinks' || this.def.wet ? 'pour' : this.def.smoke ? 'place' : this.def.produces === 'icecream' ? 'squish' : 'sizzle',

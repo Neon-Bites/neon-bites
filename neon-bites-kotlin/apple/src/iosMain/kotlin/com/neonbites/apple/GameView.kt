@@ -15,7 +15,7 @@ import platform.UIKit.*
 /** Writes down how long things take, only when the test asks for it (NB_TIME). */
 internal object Clock {
     private val on = NSProcessInfo.processInfo.environment["NB_TIME"] != null; private val zero = CACurrentMediaTime(); private var n = 0; private var sum = 0.0; private var worst = 0.0
-    fun mark(what: String) { if (on) NSLog("NBTIME %s", "$what ${((CACurrentMediaTime() - zero) * 1000).toInt()} ms") }
+    fun mark(what: String) { if (on) NSLog("NBTIME $what ${((CACurrentMediaTime() - zero) * 1000).toInt()} ms") }
     fun frame(seconds: Double) { if (!on) return; n++; sum += seconds; worst = maxOf(worst, seconds); if (n == 1) mark("first picture"); if (n % 120 == 0) { mark("frames $n: average ${(sum / 1.2).toInt() / 100.0} ms, worst ${(worst * 1000).toInt()} ms, at"); sum = 0.0; worst = 0.0 } }
 }
 

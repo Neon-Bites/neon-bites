@@ -1,0 +1,69 @@
+@file:OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+package com.neonbites.apple
+
+import kotlinx.cinterop.*
+import platform.AVFAudio.*
+import platform.Foundation.*
+import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
+import platform.darwin.dispatch_get_main_queue
+
+/** Short sounds, and the ones that repeat (songs, the sea, frying). Repeating ones are unpacked first, so there is no gap when they start again. */
+class Sounds {
+    private val engine = AVAudioEngine()
+    private val mono = AVAudioFormat(standardFormatWithSampleRate = 44100.0, channels = 1u)
+    private class Voice { val node = AVAudioPlayerNode(); val speed = AVAudioUnitVarispeed() }
+    private val voices = List(12) { Voice() }; private var next = 0
+    private val short = HashMap<String, AVAudioPCMBuffer>()
+    private val loops = HashMap<String, Loop>()
+    private var held = false
+
+    init {
+        val session = AVAudioSession.sharedInstance(); session.setCategory(AVAudioSessionCategoryAmbient, null); session.setActive(true, null)          // the silent switch works, and the player's own music keeps playing
+        for (v in voices) { engine.attachNode(v.node); engine.attachNode(v.speed); engine.connect(v.node, v.speed, mono); engine.connect(v.speed, engine.mainMixerNode, mono) }
+        for (f in NSFileManager.defaultManager.contentsOfDirectoryAtPath("$files/snd", null).orEmpty().map { it.toString() }) if (f.endsWith(".wav")) unpack("$files/snd/$f")?.let { short[f.removeSuffix(".wav")] = it }
+        val main = NSOperationQueue.mainQueue; val news = NSNotificationCenter.defaultCenter
+        news.addObserverForName(AVAudioEngineConfigurationChangeNotification, engine, main) { _ -> again() }          // headphones in or out
+        news.addObserverForName(AVAudioSessionInterruptionNotification, null, main) { _ -> again() }                  // a phone call began or ended
+        again()
+    }
+    private fun unpack(path: String): AVAudioPCMBuffer? {
+        val f = AVAudioFile(forReading = NSURL.fileURLWithPath(path), error = null); val n = f.length; if (n <= 0) return null
+        val b = AVAudioPCMBuffer(pCMFormat = f.processingFormat, frameCapacity = n.toUInt()); return if (f.readIntoBuffer(b, null)) b else null
+    }
+    /** true when the engine runs; asking it to play while it stands still would crash */
+    private fun awake(): Boolean = !held && (engine.running || engine.startAndReturnError(null))
+    private fun again() { for (l in loops.values) l.silent(); if (awake()) for (l in loops.values) l.apply() }
+
+    fun play(name: String, volume: Float, rate: Float) {
+        val b = short[name] ?: return; if (volume <= 0f || !awake()) return
+        val v = voices[next]; next = (next + 1) % voices.size
+        v.node.stop(); v.node.volume = volume; v.speed.rate = rate.coerceIn(0.5f, 2f); v.node.scheduleBuffer(b, null); v.node.play()
+    }
+    fun stopEffects() { for (v in voices) if (v.node.playing) v.node.stop() }
+
+    private inner class Loop(name: String) {
+        var volume = 0f; private val node = AVAudioPlayerNode(); private var sound: AVAudioPCMBuffer? = null; private var on = false; private var gone = false
+        init {
+            val path = if (name.startsWith("song_")) "$files/music/songs/${name.substring(5)}.m4a" else "$files/music/$name.m4a"
+            dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
+                val b = if (NSFileManager.defaultManager.fileExistsAtPath(path)) unpack(path) else null
+                dispatch_async(dispatch_get_main_queue()) { if (b != null && !gone) { engine.attachNode(node); engine.connect(node, engine.mainMixerNode, b.format); sound = b; apply() } }
+            }
+        }
+        fun apply() {
+            val b = sound ?: return; node.volume = volume
+            if (volume <= 0f) silent() else if (!on && awake()) { node.scheduleBuffer(b, null, AVAudioPlayerNodeBufferLoops, null); node.play(); on = true }
+        }
+        fun silent() { if (on) { node.stop(); on = false } }
+        fun end() { silent(); gone = true; if (sound != null) { engine.detachNode(node); sound = null } }
+    }
+    fun loop(name: String, volume: Float) {
+        if (volume > 0f && name !in loops && name.startsWith("song_")) for (k in loops.keys.filter { it.startsWith("song_") }) loops.remove(k)!!.end()      // one song at a time in memory
+        val l = loops[name] ?: if (volume > 0f) Loop(name).also { loops[name] = it } else return
+        l.volume = volume; l.apply()
+    }
+    /** the app went to the background (true) or came back (false) */
+    fun hold(on: Boolean) { if (on == held) return; held = on; if (on) engine.pause() else if (!awake()) again() }
+}

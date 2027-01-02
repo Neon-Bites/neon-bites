@@ -32,3 +32,7 @@ __pycache__/
 *.idsig
 local.properties
 /neon-bites-android/assets/
+/neon-bites-kotlin/tests/apple-shots/
+/neon-bites-kotlin/iosApp/out/
+*.xcresult
+xcuserdata/

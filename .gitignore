@@ -7,6 +7,8 @@
 !/neon-bites-android/
 !/art3d/
 !/release.sh
+!/release_files.sh
+!/claude_page.py
 !/version-name.txt
 !/neon-bites-site/
 !/README.md

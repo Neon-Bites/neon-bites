@@ -1,0 +1,36 @@
+# The release button: Actions > Release > Run workflow.
+# It takes the finished, signed app and the text from the branch "release-files" (release_files.sh puts them there)
+# and makes the release from them. It only runs when a person presses the button.
+name: Release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the finished app
+        uses: actions/checkout@v5
+        with:
+          ref: release-files
+      - name: Check it
+        run: |
+          sha256sum -c NeonBites.apk.sha256
+          grep -qxE '[0-9]+\.[0-9]+' version.txt
+          test -s notes.md
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          V=$(cat version.txt)
+          if gh release view "v$V" > /dev/null 2>&1; then
+            echo "::error::Version $V is already released. There is nothing new to release."
+            exit 1
+          fi
+          gh release create "v$V" NeonBites.apk --target "$(cat commit.txt)" --title "Neon Bites $V" --notes-file notes.md --latest
+          echo "Neon Bites $V is released: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$V" >> "$GITHUB_STEP_SUMMARY"

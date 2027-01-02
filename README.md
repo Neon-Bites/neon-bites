@@ -28,5 +28,6 @@ Android may warn you because the game does not come from the Play Store. To upda
 | `neon-bites-play` | The Google Play page: texts, answers and pictures. |
 | `art3d` | The scripts that make the pictures in Blender. |
 | `release.sh` | Builds everything into `releases/`. |
+| `release_files.sh` | Puts the finished app on the branch `release-files`. After that, [the release button](https://github.com/Neon-Bites/neon-bites/actions/workflows/release.yml) makes the release. |
 
 The signing key for the Android app is not in this repository, on purpose. Without `neonbites.keystore` and `key.properties` in `neon-bites-android`, the Android builds can't be signed.

@@ -8,6 +8,8 @@ A bright, cartoony cooking game by the sea. Cook, drag the food to hungry custom
 
 <p align="center">Free, 31 MB, for Android 7 or newer</p>
 
+<p align="center"><a href="https://neon-bites.github.io/neon-bites/"><b>Try the free demo in your browser</b></a></p>
+
 ## How to install it
 1. On your Android phone, tap the green button above.
 2. Open **NeonBites.apk** when the download is done.

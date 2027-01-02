@@ -1,7 +1,7 @@
 /* The download buttons: they always point at the newest Android and Windows files among the releases on GitHub. */
 const PLAY = ''; // the link to Neon Bites on Google Play. Put it between the quotes once the game is there, and every button follows
 const REPO = 'Neon-Bites/neon-bites';
-const files = { apk: `https://github.com/${REPO}/releases`, pc: '' };
+const files = { apk: `https://github.com/${REPO}/releases/latest/download/NeonBites.apk`, pc: '' };
 const phone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'apple' : /Android/.test(navigator.userAgent) ? 'android' : 'pc';
 function links() {
   for (const a of document.querySelectorAll('[data-get=play]')) {

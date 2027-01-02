@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Bites: a cooking game on the beach</title>
+<meta name="description" content="Cook, serve and build up 17 beach restaurants. Try it in your browser or download the full game.">
+<meta property="og:title" content="Neon Bites"><meta property="og:description" content="Cook, serve and build up 17 beach restaurants."><meta property="og:image" content="https://neon-bites.github.io/neon-bites/pics/banner.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+body{margin:0;background:var(--cream);color:var(--wood);font:600 19px/1.5 Fredoka,sans-serif}
+header{position:relative;min-height:min(88vh,760px);display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:24px;padding:28px max(24px,7vw) 72px;box-sizing:border-box;background:url(img/menu.webp) center 60%/cover;border-bottom:8px solid var(--wood);box-shadow:inset 0 -10px 0 var(--orange)}
+.logo{width:min(440px,100%);height:auto;display:block;margin:0 auto 4px}
+h1{margin:0 auto 22px;max-width:17em;text-align:center;font:400 clamp(23px,2.6vw,33px)/1.2 "Lilita One",sans-serif;color:#fff;text-shadow:0 3px 0 var(--wood),0 0 6px var(--wood),0 0 6px var(--wood)}
+.row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.chef{justify-self:center;align-self:end;width:min(390px,86%);margin-bottom:-72px}
+main{max-width:1120px;margin:0 auto;padding:44px 24px 20px}
+h2{margin:0 0 6px;font:400 34px/1.15 "Lilita One",sans-serif;color:#d9480f}
+.lead{max-width:38em;margin:0 0 24px}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border:5px solid var(--wood);border-radius:20px;box-sizing:border-box}
+figcaption{padding:8px 6px 0}
+.both{display:grid;grid-template-columns:1fr 1fr;margin:48px 0 28px;border:5px solid var(--wood);border-radius:26px;overflow:hidden}
+.both>div{padding:22px 26px}.both>div+div{background:linear-gradient(#ffd873,var(--gold))}
+.both h3{margin:0 0 6px;font:400 25px/1.2 "Lilita One",sans-serif}.both ul{margin:0;padding-left:1.1em}
+footer{padding:20px 24px 44px;text-align:center}footer a:not(.get){color:#a13a06}
+.note{margin:14px 0 0;font-size:17px}
+@media (max-width:760px){header{grid-template-columns:1fr;min-height:0;padding-bottom:0;gap:8px}.chef{width:210px;margin-bottom:0}.shots,.both{grid-template-columns:1fr}.get{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <img class="logo" src="pics/logo.webp" width="960" height="600" alt="Neon Bites">
+    <h1>Cook fast, serve happy customers, and take over the beach.</h1>
+    <div class="row"><a class="get sky" data-get="play"><span>Google Play</span><small>coming soon</small></a><a class="get" data-get="apk">Download for Android</a><a class="get plain" data-get="pc" hidden>Download for Windows</a><a class="get plain" href="play.html">Try the demo</a></div>
+  </div>
+  <img class="chef" src="pics/chef.webp" alt="Chef Pip waving">
+</header>
+<main>
+  <h2>Seventeen restaurants to run</h2>
+  <p class="lead">Start with a hot dog stand. Grill, pour, add the toppings people asked for and hand it over before they lose patience. Then spend your shells on the next place.</p>
+  <div class="shots">
+    <figure><img src="pics/1.jpg" width="960" height="540" loading="lazy" alt="A busy hot dog kitchen with customers waiting"><figcaption>Every restaurant cooks its own food.</figcaption></figure>
+    <figure><img src="pics/4.jpg" width="960" height="540" loading="lazy" alt="The town map with restaurants to buy"><figcaption>Buy new restaurants on the town map.</figcaption></figure>
+    <figure><img src="pics/3.jpg" width="960" height="540" loading="lazy" alt="The pizza kitchen at night with neon lights"><figcaption>In the Neon Rush everyone pays 50% more.</figcaption></figure>
+    <figure><img src="pics/6.jpg" width="960" height="540" loading="lazy" alt="Choosing a new look for the stove"><figcaption>Dress up your kitchen.</figcaption></figure>
+  </div>
+  <div class="both">
+    <div><h3>The demo, in your browser</h3><ul><li>Learn to cook with Chef Pip</li><li>A short trial game at Top Dog</li><li>Nothing to install</li></ul></div>
+    <div><h3>The full game, free to download</h3><ul><li>All 17 restaurants and the town map</li><li>Upgrades, kitchen styles and boosts</li><li>Missions, daily gifts, regulars and hidden surprises</li><li>Works offline, no ads</li></ul></div>
+  </div>
+</main>
+<footer>
+  <div class="row"><a class="get sky" data-get="play"><span>Google Play</span><small>coming soon</small></a><a class="get" data-get="apk">Download for Android</a><a class="get plain" href="play.html">Try the demo</a></div>
+  <p class="note">Android may ask if you trust the file, because it does not come from the Play Store. The iPhone version is still being made.</p>
+  <p class="note"><a href="https://github.com/Neon-Bites/neon-bites/blob/main/PRIVACY.md">Privacy policy</a></p>
+</footer>
+<script src="get.js"></script>
+</body>
+</html>

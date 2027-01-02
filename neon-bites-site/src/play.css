@@ -1,0 +1,10 @@
+/* the demo: what lies on top of the game */
+#badge{position:fixed;left:max(10px,env(safe-area-inset-left));top:10px;min-height:44px;padding:0 14px;border-width:3px;border-radius:16px;font-size:16px}
+#wall{width:min(560px,92vw);max-height:94vh;overflow:auto;box-sizing:border-box;padding:22px 26px 24px;border:5px solid #6b3410;border-radius:28px;outline:6px solid #f4a53a;background:linear-gradient(#fff9ec,#ffe9c2);color:#6b3410;text-align:center;font:600 18px/1.4 Fredoka,sans-serif;touch-action:auto}
+#wall::backdrop{background:#1a0a04b0}
+#wall h2{margin:0 0 4px;font:400 32px/1.1 "Lilita One",sans-serif;color:#d9480f}
+#wall p{margin:6px 0 12px}#wall .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#wall>small{display:block;margin-top:12px;font-size:15px}
+#turn{display:none}
+@media (orientation:portrait) and (max-width:700px){#turn{display:block;position:fixed;left:0;right:0;bottom:12vh;text-align:center;color:#fff;font:600 20px/1.4 Fredoka,sans-serif;padding:0 24px}}
+@media (max-height:420px){#wall{padding:12px 20px 14px}#wall h2{font-size:25px}#wall p{margin:2px 0 8px;font-size:16px}#wall .get{min-height:46px;font-size:19px}#wall>small{margin-top:7px}}

@@ -1,0 +1,31 @@
+# Puts the website (neon-bites-site: the front page and the small demo) on GitHub Pages
+name: Website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['neon-bites-site/**', 'neon-bites/**', '.github/workflows/website.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: website, cancel-in-progress: true }
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: github-pages, url: '${{ steps.put.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - run: node neon-bites-site/build.js
+      - id: on
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if [ "$(gh api repos/$GITHUB_REPOSITORY/pages --jq .build_type 2>/dev/null)" = workflow ]; then echo "on=yes" >> $GITHUB_OUTPUT
+          else echo "::warning::The website is switched off. Open Settings, Pages, choose GitHub Actions under Source, then run this again."; fi
+      - if: steps.on.outputs.on == 'yes'
+        uses: actions/upload-pages-artifact@v4
+        with: { path: neon-bites-site/out, include-hidden-files: true }
+      - if: steps.on.outputs.on == 'yes'
+        id: put
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,11 @@
+@font-face{font-family:"Lilita One";src:url(css/lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fredoka";font-weight:600;src:url(css/fredoka.woff2) format("woff2");font-display:swap}
+:root{--wood:#6b3410;--cream:#fff3dc;--gold:#ffc44a;--orange:#f08a24;--green:#4cc22e;--deep:#2f8f1a;--sea:#1ba6df}
+.get{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:56px;padding:.35em 1.3em;border:4px solid var(--wood);border-radius:20px;background:linear-gradient(#8fe86a,var(--green) 52%,var(--deep));box-shadow:inset 0 3px 0 #ffffff80,0 5px 0 #43200a;color:#fff;font:400 23px/1.1 "Lilita One",sans-serif;text-shadow:0 2px 0 #1d5a0e,0 0 3px #1d5a0e;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.get.sky{background:linear-gradient(#7fdcff,#2aa4ea 52%,#1775bd);text-shadow:0 2px 0 #0d4677,0 0 3px #0d4677}
+.get.plain{background:linear-gradient(#fff,#fbeed6);color:var(--wood);text-shadow:none}
+.get:hover{filter:brightness(1.07)}.get:active{transform:translateY(3px);box-shadow:inset 0 3px 0 #ffffff80,0 2px 0 #43200a}
+.get:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.get small{font:600 14px/1 Fredoka,sans-serif;text-shadow:none}.get.soon{flex-direction:column;gap:2px;cursor:default;filter:saturate(.45)}
+.get.soon:hover{filter:saturate(.45)}.get.soon:active{transform:none}

@@ -19,7 +19,7 @@ Android may warn you because the game does not come from the Play Store. To upda
 | Folder | What it is |
 |---|---|
 | `neon-bites` | The game itself (web version, plain JavaScript). **Every change starts here.** Open `index.html` in a browser to play. |
-| `neon-bites-kotlin` | The Android app. Its game rules are converted from `neon-bites`. |
+| `neon-bites-kotlin` | The Android app, and the iPhone app in the making. The game rules are converted from `neon-bites`. |
 | `neon-bites-godot` | The Windows PC version, also converted from `neon-bites`. |
 | `neon-bites-android` | An older Android build that wraps the web version. |
 | `neon-bites-play` | The Google Play page: texts, answers and pictures. |

@@ -46,6 +46,10 @@ class LookTest : Platform {
         repeat(4) { g.spawnT = 0.0; g.update(0.016, null) }
         for (st in (g.stations[0] as CookStation).slots!!) (st as CookSlot).tap(g, null, null)
         wait(1.6); shot("play"); g.time = 25.0; wait(1.8); shot("rush"); App.go("paused"); wait(0.5); shot("paused"); App.go("playing"); g.time = 0.01; wait(1.0); shot("results")
+        /* a long iPhone: 2556 x 1179, with the camera in the first 177 dots from the left or the right */
+        page = Surface.makeRasterN32Premul(2556, 1179); ctx.canvas = page.canvas; game.resize(2556.0, 1179.0)
+        for (w in listOf("title", "map")) { if (w == "map") App.openMap() else App.go(w); wait(0.8); shot("long_$w") }
+        App.startLevel(8.0); App.game!!.introT = 0.0; wait(1.5); shot("long_play")
         println("iPhone pictures: $n made")
     }
 }
